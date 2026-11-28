@@ -119,20 +119,20 @@
                 <div class="h-16 p-4 mx-auto hidden sm:flex justify-center items-center w-full text-red-600 hover:text-yellow-600 focus:text-purple-600 bg-yellow-50 border-gray-500 hover:bg-yellow-100 focus:outline-none">
                 <form method="POST" style="display:inline" action="{{ route('logout') }}">
                     @csrf
-                    <button class="h-16 p-4 mx-auto hidden sm:flex justify-center items-center w-full">
+                    <button class="h-16 p-4 mx-auto hidden sm:flex justify-center items-center w-full" title="Se déconnecter">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-8">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m-3 0-3-3m0 0 3-3m-3 3H15" />
                         </svg>
-                        <span class="text-xs pl-1">Bye</span>
+                        <span class="text-xs pl-1">Quitter</span>
                     </button>
                 </form>
                 </div>
             @else
-                <a href="{{ route('login') }}" class="h-12 p-2 transition-colors mx-auto flex justify-center items-center w-full text-red-600 hover:text-yellow-600 focus:text-purple-600 bg-yellow-50 border-gray-500 hover:bg-yellow-100 focus:outline-none">
+                <a href="{{ route('login') }}" title="Se connecter" class="h-12 p-2 transition-colors mx-auto flex justify-center items-center w-full text-red-600 hover:text-yellow-600 focus:text-purple-600 bg-yellow-50 border-gray-500 hover:bg-yellow-100 focus:outline-none">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-8">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" />
                     </svg>
-                    <span class="text-xs pl-1">Log</span>
+                    <span class="text-xs pl-1">Connexion</span>
                 </a>
             @endauth
         @endif
@@ -181,6 +181,28 @@
                     <span class="text-lg pl-2">Forums</span>
                 </a>
             </li>
+
+            <!-- Compte : la barre du haut et le menu latéral sont masqués sur smartphone -->
+            @if (Route::has('login'))
+                <li class="mt-4 pt-2 border-t border-gray-300 text-base">
+                    @auth
+                        @if (Auth::user()->role->value === App\Enums\UserRole::USER->value)
+                            <a href="{{ url('/user') }}" class="h-10 flex items-center pl-1 underline text-gray-700">Mon compte</a>
+                        @else
+                            <a href="{{ url('/admin') }}" class="h-10 flex items-center pl-1 underline text-gray-700">Administration</a>
+                        @endif
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button class="h-10 flex items-center pl-1 underline text-red-600" title="Se déconnecter">Quitter</button>
+                        </form>
+                    @else
+                        <a href="{{ route('login') }}" class="h-10 flex items-center pl-1 underline text-red-600" title="Se connecter">Connexion</a>
+                        @if (Route::has('register'))
+                            <a href="{{ route('register') }}" class="h-10 flex items-center pl-1 underline text-gray-700" title="Créer un compte">Inscription</a>
+                        @endif
+                    @endauth
+                </li>
+            @endif
             </menu>
         </div>
     </div>

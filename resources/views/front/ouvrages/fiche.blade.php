@@ -112,20 +112,14 @@
     @if ($results->cycle)
         <div class='text-base'>
             Série : <span class='font-semibold'>
-            <!-- TODO :
-                Si $results->cycle id $results->'title's[0]->cycles[0]->name
-                    Série : <lien> - n°
-                Sinon
-                    Série : <$results->cycle> - n° (voir <lien>)
-            -->
             @if (isset($results->titles[0]))
-            @if (count ($results->titles[0]->cycles) > 0)
-                @if ($results->cycle == $results->titles[0]->cycles[0]->name)
-                    <a class='border-b border-dotted border-purple-700 hover:text-purple-700 focus:text-purple-900' href='/series/{{ $results->titles[0]->cycles[0]->slug }}'>{{ $results->cycle }}</a> - {{ StrConvCycleNum($results->cyclenum) }}
-                @else
-                     {{ $results->cycle }}  {{ $results->cyclenum }} (<a class='border-b border-dotted border-purple-700 hover:text-purple-700 focus:text-purple-900' href='/series/{{ $results->titles[0]->cycles[0]->slug }}'>{{ $results->titles[0]->cycles[0]->name }} </a>)
+                @if (count ($results->titles[0]->cycles) > 0)
+                    @if ($results->cycle == $results->titles[0]->cycles[0]->name)
+                        <a class='border-b border-dotted border-purple-700 hover:text-purple-700 focus:text-purple-900' href='/series/{{ $results->titles[0]->cycles[0]->slug }}'>{{ $results->cycle }}</a> - {{ StrConvCycleNum($results->cyclenum) }}
+                    @else
+                         {{ $results->cycle }}  {{ $results->cyclenum }} (<a class='border-b border-dotted border-purple-700 hover:text-purple-700 focus:text-purple-900' href='/series/{{ $results->titles[0]->cycles[0]->slug }}'>{{ $results->titles[0]->cycles[0]->name }} </a>)
+                    @endif
                 @endif
-            @endif
             @endif
         </div>
     @endif

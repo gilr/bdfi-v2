@@ -40,7 +40,7 @@
                                 <li><x-admin.link lien='formulaires/ajout-auteur'>Ajouter un auteur non en base</x-admin.link></li>
                                 <li><x-admin.link lien='formulaires/ajout-publication'>Ajouter une publication parue</x-admin.link>
                                     ou <x-admin.link lien='formulaires/ajout-publication?statut=annonce'>à paraître</x-admin.link>, non déjà recensée (hors sommaire, et éditeur et collection doivent pré-exister)</li>
-                                <li><span class="font-semibold text-red-800 bg-yellow-200">(Nouveau - à tester) </span><x-admin.link lien='formulaires/modifier-sommaire'>Ajouter, compléter ou corriger un sommaire</x-admin.link></li>
+                                <li><x-admin.link lien='formulaires/modifier-sommaire'>Ajouter, compléter ou corriger un sommaire</x-admin.link></li>
                                 <li><x-admin.link lien='formulaires/ajout-editeur'>Ajouter un éditeur non déjà référencé</x-admin.link></li>
                                 <li><x-admin.link lien='formulaires/ajout-collection'>Ajouter une collection non déjà référencée</x-admin.link></li>
                             </ul>

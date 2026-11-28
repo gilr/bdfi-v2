@@ -8,11 +8,25 @@
 </div>
 
 <div class='text-base p-2 m-5 mx:4 md:mx-40 bg-yellow-200 border-l-4 border-red-600'>
-    Les grandes lignes des évolutions de la version V2 du site. - Bientôt 5 ans de développement, mais avec énormément de discussions durant les deux premières années, puis souvent en pointillé, et avec des périodes d'arrêt parfois très longues.
+    Les grandes lignes des évolutions de la version V2 du site. - Plus de 5 ans de développement, mais avec énormément de discussions durant les deux-trois premières années, puis souvent en pointillé, avec des périodes d'arrêt pouvant avoir été très longues.
 </div>
 
 <div class='grid grid-cols-1 pb-12 mx-2 sm:ml-5 sm:mr-2 md:ml-10 md:mr-4 px-2 sm:pl-5 sm:pr-2 md:pl-10 md:pr-4'>
 
+    <div class='text-lg font-bold text-purple-900'>
+        Version V2 bêta 10 - 28/11/2026
+    </div>
+    <div class='grid grid-cols-1 text-base px-2 mx-2 md:mx-12 self-center'>
+        <ul class="list-disc pl-4 ml-4">
+            <li>Révision des rôles et de la gestion des droits par rôle, « Proposant » est renommé « Contributeur ».</li>
+            <li>Travaux importants sur l'administration, avec ajout de plusieurs "formulaires rapides" pour les membres, et la gestion des propositions d'ouvrages pour les contributeurs.</li>
+            <li>Révision de la zones des rapports et outils, avec un nouveau rapport sur les variantes de textes, et parfois des liens ou widgets de corrections.</li>
+            <li>Révision de la gestion des évènements, avec d'une part l'évènement générique, et d'autres part les occurences (annuelles par exemple).</li>
+            <li>Le coin "Ma biblio" propose une gestion plus propre et plus dynamique des collections, avec ajout du suivi des ouvrages en mauvais état</li>
+            <li>Ajout de tests automatiques couvrant plusieurs parties du site, notemment la question des droits et les nouveaux formulaires.</li>
+            <li>Ajout de deux courbes statistiques en zone 'analyse'.</li>
+        </ul>
+    </div>
     <div class='text-lg font-bold text-purple-900'>
         Version V2 bêta 9 - 13/02/2026
     </div>
@@ -88,7 +102,7 @@
             <li>Publication des feuilletons affichée proprement, aussi bien le texte entier que les épisodes, avec liens entre eux - La solution retenue est de gérer les liens feuilleton-épisode avec la même info de "variants" (avec le risque de pb si feuilleton d'un déjà variant, donc 2 niveaux possibles... à voir - Si pb il faudra revoir l'approche)</li>
             <li>Nettoyage du label de "type / contenu principal d'ouvrage"  principal" d'une fiche ouvrage. Il faut être synthétique mais propre, ce n'est pas si simple. Solution choisie pour l'instant assez proche de celle d'ISFDB</li>
             <li>Administration "maison" : ajout des backup de la dizaine de tables autour des publications et textes.</li>
-            <li>Admin "filament" : révision des actions utiles ou non selon le contexte, ajustement de labels, nombreux fix et reprises suites aux modifs de table. Pas encore fini !</li>
+            <li>Admin "filament" : révision des actions utiles ou non selon le contexte, ajustement de labels, nombreux fix et reprises suites aux modifs de table.</li>
         </ul>
     </div>
 
@@ -116,7 +130,7 @@
         Version V2 bêta 3 - 22/12/2023
     </div>
     <div class='grid grid-cols-1 text-base px-2 mx-2 md:mx-12 self-center'>
-        On quitte les versions "alpha", les bases de la plupart des zones du site et de l'admin sont posées. Difficile d'être exhaustif vu le nombre d'ajout, cependant le fonctionnel reste incomplet, avec surtout des parties encore approximatives et de très nombreux bugs.
+        On quitte les versions "alpha", les bases de la plupart des zones du site et de l'admin sont posées. Difficile d'être exhaustif vu le nombre d'ajout, cependant le fonctionnel n'est pas complet, avec surtout des parties encore approximatives et de très nombreux bugs.
         <ul class="list-disc pl-4 ml-4">
             <li>Reprise globale pour homogénéiser les pages, le look, les fontes utilisées...</li>
             <li>Bibliographies : amélioration du pavé de données biographiques</li>

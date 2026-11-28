@@ -41,6 +41,8 @@ class LivewireTraceMiddleware
         'PublicationsByFormatChart',
         'PublicationsByGenreChart',
         'PublicationsBySupportChart',
+        'PublicationsByAuthorGenderChart',
+        'PublicationsByNoveltyChart',
         'DynamicSelect',
     ];
 

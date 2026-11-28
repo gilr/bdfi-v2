@@ -102,11 +102,29 @@ class CycleController extends Controller
         }
     }
 
+    /**
+     * Pré-chargement des relations lues par la fiche série (évite une série de requêtes par titre)
+     */
+    private function loadFiche(Cycle $cycle): void
+    {
+        $cycle->load([
+            'parent.parent',
+            'subseries.subseries',
+            'titles.authors',
+            'titles.publications.publisher',
+            'titles.publications.collections',
+            'titles.variants.authors',
+            'titles.variants.publications.publisher',
+            'titles.variants.publications.collections',
+        ]);
+    }
+
     public function page(Request $request, $text)
     {
         if ($results=Cycle::firstWhere('slug', $text))
         {
             // /series/{slug}
+            $this->loadFiche($results);
             $this->context['page'] = $results->name;
             $info = buildRecordInfo($this->context['filament'], $this->context['area'], $results);
             return view ('front._generic.fiche', compact('results', 'info'), $this->context);
@@ -146,6 +164,7 @@ class CycleController extends Controller
             {
                 // Un résultat unique, on redirige gentiment vers lui avec un éventuel avertissement
                 $results = $results[0];
+                $this->loadFiche($results);
                 if (strtolower($text) != strtolower($results->name)) {
                     $this->context['page'] = "/$text/ ⇒ $results->name";
                     $request->session()->flash('warning', 'Le nom demandé ("' . $text . '") n\'existe pas exactement sous cette forme. Mais comme chez BDFI on est cool, on a fouillé un peu et on vous a trouvé un résultat possible. Essayez quand même d\'indiquer un nom exact la prochaine fois, ou passez par le moteur de recherche.');

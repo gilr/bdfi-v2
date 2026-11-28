@@ -43,7 +43,7 @@ class AwardController extends Controller
         $types = $this->types;
         $annees = $this->annees();
         $pays = $this->listepays();
-        $prix = Award::orderBy('name', 'asc')->orderBy('country_id', 'asc')->get();
+        $prix = Award::orderBy('name', 'asc')->orderBy('country_id', 'asc')->with('country')->get();
 
         return view('front.prix.welcome', compact('annees', 'types', 'genres', 'pays', 'prix'), $this->context);
     }
@@ -56,7 +56,7 @@ class AwardController extends Controller
         // Récupération de l'ordre des types (suit la définition de l'enum)
         $liste = AwardCategoryType::getOrder();
         // Ou en dur : orderByRaw("FIELD(award_categories.type, 'roman', 'novella', 'nouvelle', 'anthologie', 'recueil', 'texte', 'auteur', 'special')") ...
-        $laureats = AwardWinner::where('year', $annee)->where('position', 1)->join('award_categories', 'award_categories.id', '=', 'award_category_id')->orderByRaw("FIELD(award_categories.type, $liste)")->select('award_winners.*', 'award_categories.type')->get()->groupBy('type');
+        $laureats = AwardWinner::where('year', $annee)->where('position', 1)->join('award_categories', 'award_categories.id', '=', 'award_category_id')->orderByRaw("FIELD(award_categories.type, $liste)")->select('award_winners.*', 'award_categories.type')->with(['award_category.award', 'author', 'author2', 'author3'])->get()->groupBy('type');
 
         // Limitation du range aux années existantes, et sauter les non existantes
         // En dur, ahum... Mais bon, paraît que le passé ne devrait plus trop bouger, donc acceptable.

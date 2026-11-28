@@ -52,7 +52,7 @@ class PublicationController extends Controller
             'icon'     => 'programme.png',
             'page'     => '',
         ];
-        $results = Publication::where('status', PublicationStatus::ANNONCE->value)->orderBy('approximate_parution', 'asc')->get();
+        $results = Publication::where('status', PublicationStatus::ANNONCE->value)->orderBy('approximate_parution', 'asc')->with('authors')->get();
         return view('front.programme.welcome', compact('results'), $context);
     }
 
@@ -118,6 +118,7 @@ class PublicationController extends Controller
         {
             $this->context['page'] = 'Index ' . strtoupper($initial);
             $results = Publication::where('name', 'like', $initial.'%')
+                ->with('publisher')
                 ->orderBy('name', 'asc')
                 ->simplePaginate($pagin)
                 ->withQueryString();
@@ -128,6 +129,7 @@ class PublicationController extends Controller
         {
             $this->context['page'] = 'Index 0-9';
             $results = Publication::whereBetween('name', ['0','9'])
+                ->with('publisher')
                 ->orderBy('name', 'asc')
                 ->simplePaginate($pagin)
                 ->withQueryString();

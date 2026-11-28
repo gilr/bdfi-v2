@@ -33,7 +33,7 @@ class CollectionController extends Controller
     {
         $results = Collection::orderBy('updated_at', 'desc')
             ->limit(25)
-            ->with('publisher')
+            ->with(['publisher', 'publisher2', 'publisher3'])
             ->get();
 
         return view('front._generic.welcome', compact('results'), $this->context);
@@ -45,7 +45,7 @@ class CollectionController extends Controller
     public function v2beta()
     {
         $results = Collection::where('is_in_v2beta', 1)
-                ->with('publisher')
+                ->with(['publisher', 'publisher2', 'publisher3'])
                 ->orderBy('name', 'asc')
                 ->get();
 

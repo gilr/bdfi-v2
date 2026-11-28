@@ -35,7 +35,10 @@
     <div class='grid grid-cols-1 text-base px-2 mx-2 md:mx-12 self-center'>
         @foreach($results2 as $result)
         <?php
-            $pubtitle = class_exists($class = $result->revisionable_type) ? $class::withTrashed()->find($result->revisionable_id)->name : "...";
+            // La fiche peut avoir disparu (suppression définitive) : la révision reste, sans fiche associée
+            $pubtitle = class_exists($class = $result->revisionable_type)
+                ? ($class::withTrashed()->find($result->revisionable_id)?->name ?? "(fiche supprimée)")
+                : "...";
             $old = Str::limit($result->old_value, 40, "...");
             $new = Str::limit($result->new_value, 40, "...");
         ?>

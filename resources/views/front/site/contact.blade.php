@@ -18,7 +18,7 @@
     </div>
     <div class='text-base px-2 mx-2 md:mx-12 self-center'>
         Vous pourrez discuter avec l'ensemble des membres en rejoignant notre
-        <a class='font-semibold border-purple-300 border-b hover:bg-orange-100 border-b hover:border-purple-600' href='/forums'>Forum</a> (il faudra vous inscrire ou ré-inscrire sur le forum lui-même, qui ne partage pas le même système de comptes).
+        <a class='font-semibold text-purple-800 border-b border-purple-400 hover:bg-orange-100 hover:text-purple-600 hover:border-purple-600' href='https://forums.bdfi.net'>Forum</a> (il faudra vous inscrire ou ré-inscrire sur le forum lui-même, qui ne partage pas le même système de comptes).
     </div>
 
     <div class='text-lg font-bold text-purple-900 pt-6'>

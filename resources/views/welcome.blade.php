@@ -97,8 +97,8 @@
             <div class='text-center font-bold mb-2'>Discussions actives forum</div>
                 @foreach($forum_last_topics as $result)
                     <div>
-                        <!-- TO DO TODO A FAIRE Exclure les privés !! -->
-                        <x-front.lien-standard link='/tbd'>{{ Str::limit($result->subject, 50) }}</x-front.lien-standard>
+                        {{-- Forums privés exclus dans HomeController (liste en dur) --}}
+                        <x-front.lien-standard link='https://forums.bdfi.net/viewtopic.php?id={{ $result->id }}'>{{ Str::limit($result->subject, 50) }}</x-front.lien-standard>
                     </div>
             @endforeach
         </div>

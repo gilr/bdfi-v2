@@ -136,10 +136,6 @@ Route::middleware(['public.maintenance'])->group(function () {
     Route::get('/site/contact', [SiteController::class, 'contact']);
     Route::get('/site/faq', [SiteController::class, 'faq']);
     Route::get('/site/historique-v2', [SiteController::class, 'histov2']);
-
-    // Forums => redirection sur sous-domaine en PHP 5.6
-    // Temporaire
-    Route::get('/forums', function () { return view('forums', ['area'  => 'forums', 'title'  => '', 'page'  => '']); });
 });
 
 // Authentification

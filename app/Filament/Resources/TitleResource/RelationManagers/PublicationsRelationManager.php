@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\TitleResource\RelationManagers;
 
 use Filament\Forms;
+use Filament\Forms\Components\Tabs;
 use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
@@ -19,42 +20,47 @@ class PublicationsRelationManager extends RelationManager
 
     public function form(Form $form): Form
     {
-        if ($form->getOperation() === 'edit')
-        {
-            return $form
-                ->schema([
-                Forms\Components\TextInput::make('order')
-                    ->label ('ordre de l\'élément dans l\'ouvrage.')
-                    ->numeric()
-                    ->required(),
-                Forms\Components\TextInput::make('start_page')
-                    ->label ('Numéro de première page du titre ou début du texte.')
-                    ->helperText('Indiquer le numéro de page du titre s\'il est une ou plusieurs pages avant le début de texte.')
-                    ->maxLength(8),
-                Forms\Components\TextInput::make('end_page')
-                    ->label ('Numéro de dernière page du texte.')
-                    ->maxLength(8),
-                Forms\Components\TextInput::make('level')
-                    ->label ('"Niveau" de l\'élément')
-                    ->helperText('"0.0" pour l\'équivalent à la publication elle même. "1.0" pour un texte, collection ou section de premier niveau. "2.0" pour un élément de second niveau, etc...')
-                    ->numeric()
-                    ->default(0)
-                    ->required(),
-                ]);
-        }
-        else
-        {
-            // Re-utilisation de la form de vue/modification
-            return PublicationResource::form($form);
-        }
-
+        // Création, consultation et modification partagent le même formulaire : les onglets de la publication
+        // (PublicationResource) plus un onglet "Rattachement" pour les données de la liaison (table_of_content).
+        // Filament remplit/enregistre tout seul les champs du bon côté (publication ou pivot) selon leur nom ;
+        // "Voir" reste lecture seule automatiquement (comportement Filament standard en mode "view").
+        return $form
+            ->schema([
+                Tabs::make('Label')
+                    ->tabs([
+                        ...PublicationResource::formTabs(),
+                        Tabs\Tab::make('Rattachement')
+                            ->schema([
+                                Forms\Components\TextInput::make('order')
+                                    ->label('Ordre de l\'élément dans l\'ouvrage')
+                                    ->helperText('L\'ordre commence à 1')
+                                    ->numeric()
+                                    ->required(),
+                                Forms\Components\TextInput::make('start_page')
+                                    ->label('Numéro de première page du titre ou début du texte')
+                                    ->helperText('Indiquer le numéro de page du titre s\'il est une ou plusieurs pages avant le début de texte.')
+                                    ->maxLength(8),
+                                Forms\Components\TextInput::make('end_page')
+                                    ->label('Numéro de dernière page du texte')
+                                    ->maxLength(8),
+                                Forms\Components\TextInput::make('level')
+                                    ->label('"Niveau" de l\'élément')
+                                    ->helperText('"0.0" pour l\'équivalent à la publication elle même. "1.0" pour un texte, collection ou section de premier niveau. "2.0" pour un élément de second niveau, etc...')
+                                    ->numeric()
+                                    ->default(0)
+                                    ->required(),
+                            ]),
+                    ])
+                    ->columnSpanFull(),
+            ]);
     }
 
     public function table(Table $table): Table
     {
         return $table
 //            ->recordTitleAttribute('name')
-            ->recordTitle(fn (Publication $record): string => "{$record->name} - {$record->type->getLabel()} ({$record->publisher->name} {$record->approximate_parution})")
+            ->recordTitle(fn (Publication $record): string => "{$record->name} - {$record->type->getLabel()} ("
+                . ($record->publisher->name ?? 'éditeur non renseigné') . " {$record->approximate_parution})")
             ->paginated(false)
             ->columns([
                 Tables\Columns\TextColumn::make('name')

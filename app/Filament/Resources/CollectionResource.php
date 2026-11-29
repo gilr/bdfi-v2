@@ -79,7 +79,7 @@ class CollectionResource extends Resource
                         ->label('Collection "parente"')
                         ->helperText('A utiliser pour les sous-groupes ou séries d\'une collection principale')
                         ->relationship('parent', 'name')
-                        ->getOptionLabelFromRecordUsing(fn (Collection $record) => "{$record->name} ( {$record->publisher->name} )")
+                        ->getOptionLabelFromRecordUsing(fn (Collection $record) => "{$record->name} ( " . ($record->publisher->name ?? 'éditeur non renseigné') . ' )')
                         ->searchable(['name']),
                     Forms\Components\Select::make('publisher_id')
                         ->label('Editeur')

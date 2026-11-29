@@ -2,12 +2,13 @@
 
 namespace App\Filament\Resources\TitleResource\RelationManagers;
 
-use App\Enums\CycleType;
-use App\Enums\QualityStatus;
+use App\Filament\Resources\CycleResource;
 use Filament\Forms;
+use Filament\Forms\Components\Section;
 use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
+use Filament\Tables\Actions\AttachAction;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
@@ -16,21 +17,32 @@ class CyclesRelationManager extends RelationManager
 {
     protected static string $relationship = 'cycles';
 
+    /** Champs de la liaison (table cycle_title) : repris par le formulaire et par AttachAction */
+    private static function pivotFields(): array
+    {
+        return [
+            Forms\Components\TextInput::make('number')
+                ->label('Numéro dans le cycle')
+                ->maxLength(16),
+            Forms\Components\TextInput::make('order')
+                ->label('Ordre')
+                ->numeric()
+                ->default(0),
+        ];
+    }
+
     public function form(Form $form): Form
     {
+        // Création, consultation et modification partagent le même formulaire : les sections du cycle
+        // (CycleResource) plus une section "Rattachement" pour les données de la liaison (cycle_title).
+        // Filament remplit/enregistre tout seul les champs du bon côté (cycle ou pivot) selon leur nom ;
+        // "Voir" reste lecture seule automatiquement (comportement Filament standard en mode "view").
         return $form
             ->schema([
-                Forms\Components\TextInput::make('name')
-                    ->required()
-                    ->maxLength(255),
-                // type : NOT NULL sans défaut en base, comme sur CycleResource (fiche cycle)
-                Forms\Components\Select::make('type')
-                    ->enum(CycleType::class)
-                    ->options(CycleType::class)
-                    ->required(),
-                // quality : NOT NULL sans défaut en base ; pas affiché ici, valeur par défaut comme CycleResource
-                Forms\Components\Hidden::make('quality')
-                    ->default(QualityStatus::VIDE),
+                ...CycleResource::formSections(),
+                Section::make('Rattachement')
+                    ->schema(static::pivotFields())
+                    ->columns(2),
             ]);
     }
 
@@ -40,13 +52,22 @@ class CyclesRelationManager extends RelationManager
             ->recordTitleAttribute('name')
             ->columns([
                 Tables\Columns\TextColumn::make('name'),
+                Tables\Columns\TextColumn::make('number')
+                    ->label('Numéro dans le cycle'),
+                Tables\Columns\TextColumn::make('order')
+                    ->label('Ordre'),
             ])
             ->filters([
                 Tables\Filters\TrashedFilter::make()
             ])
             ->headerActions([
                 Tables\Actions\CreateAction::make(),
-                Tables\Actions\AttachAction::make(),
+                Tables\Actions\AttachAction::make()
+                    ->recordSelectSearchColumns(['name'])
+                    ->form(fn (AttachAction $action): array => [
+                        $action->getRecordSelect(),
+                        ...static::pivotFields(),
+                    ]),
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
@@ -66,7 +87,12 @@ class CyclesRelationManager extends RelationManager
             ])
             ->emptyStateActions([
                 Tables\Actions\CreateAction::make(),
-                Tables\Actions\AttachAction::make(),
+                Tables\Actions\AttachAction::make()
+                    ->recordSelectSearchColumns(['name'])
+                    ->form(fn (AttachAction $action): array => [
+                        $action->getRecordSelect(),
+                        ...static::pivotFields(),
+                    ]),
             ])
             ->modifyQueryUsing(fn (Builder $query) => $query->withoutGlobalScopes([
                 SoftDeletingScope::class,

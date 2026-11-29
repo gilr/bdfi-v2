@@ -47,8 +47,13 @@ class CycleResource extends Resource
 
     public static function form(Form $form): Form
     {
-        return $form
-            ->schema([
+        return $form->schema(static::formSections());
+    }
+
+    /** Sections du formulaire : extraites pour être réutilisées par TitleResource\RelationManagers\CyclesRelationManager */
+    public static function formSections(): array
+    {
+        return [
                 Section::make()
                     ->schema([
                         Forms\Components\TextInput::make('name')
@@ -153,7 +158,7 @@ class CycleResource extends Resource
                 ->visibleOn('view')
                 ->columns(2)
                 ->collapsed()
-            ]);
+        ];
     }
 
     public static function table(Table $table): Table

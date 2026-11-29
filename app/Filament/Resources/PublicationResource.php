@@ -69,7 +69,15 @@ class PublicationResource extends Resource
         return $form
         ->schema([
             Tabs::make('Label')
-                ->tabs([
+                ->tabs(static::formTabs())
+                ->columnSpanFull(),
+        ]);
+    }
+
+    /** Onglets du formulaire : extraits pour être réutilisés par PublicationsRelationManager (création depuis une fiche titre) */
+    public static function formTabs(): array
+    {
+        return [
                 Tabs\Tab::make('Général')
                     ->badge('!')
                     ->schema([
@@ -345,9 +353,7 @@ class PublicationResource extends Resource
                     ])
                     ->visibleOn('view')
                     ->columns(2)
-                ])
-                ->columnSpanFull(),
-            ]);
+        ];
     }
 
     public static function table(Table $table): Table

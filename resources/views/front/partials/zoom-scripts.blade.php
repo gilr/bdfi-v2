@@ -1,18 +1,23 @@
 <script>
+    // Agrandissement d'une couverture de galerie : clic n'importe où (ou touche Échap) pour refermer
     function openZoomedImage(imageSrc) {
+        closeZoom();
         const zoomedImage = document.createElement("div");
         zoomedImage.classList.add("zoomed-wrapper");
-
-        zoomedImage.innerHTML = `<div class="zoomed-container">
-            <img src="${imageSrc}" class="zoomed-img">
-            <span class="close-btn" onclick="closeZoom()">✖</span>
-        </div>`;
+        zoomedImage.title = "Refermer";
+        zoomedImage.innerHTML = `<span class="close-btn" title="Refermer">&times;</span>
+            <img src="${imageSrc}" class="zoomed-img" alt="couverture" title="Refermer">`;
+        zoomedImage.addEventListener("click", closeZoom);
         document.body.appendChild(zoomedImage);
+        document.addEventListener("keydown", closeZoomOnEscape);
     }
     function closeZoom() {
-        const zoomedImage = document.querySelector(".zoomed-wrapper");
-        if (zoomedImage) {
-            zoomedImage.remove();
+        document.querySelectorAll(".zoomed-wrapper").forEach(el => el.remove());
+        document.removeEventListener("keydown", closeZoomOnEscape);
+    }
+    function closeZoomOnEscape(event) {
+        if (event.key === "Escape") {
+            closeZoom();
         }
     }
 </script>

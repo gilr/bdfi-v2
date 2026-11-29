@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\TitleResource\RelationManagers;
 
+use App\Enums\CycleType;
+use App\Enums\QualityStatus;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -21,6 +23,14 @@ class CyclesRelationManager extends RelationManager
                 Forms\Components\TextInput::make('name')
                     ->required()
                     ->maxLength(255),
+                // type : NOT NULL sans défaut en base, comme sur CycleResource (fiche cycle)
+                Forms\Components\Select::make('type')
+                    ->enum(CycleType::class)
+                    ->options(CycleType::class)
+                    ->required(),
+                // quality : NOT NULL sans défaut en base ; pas affiché ici, valeur par défaut comme CycleResource
+                Forms\Components\Hidden::make('quality')
+                    ->default(QualityStatus::VIDE),
             ]);
     }
 

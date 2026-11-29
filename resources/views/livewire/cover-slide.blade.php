@@ -2,7 +2,8 @@
     {{-- Liste des images, la première plus grande et les autres en miniature dessous --}}
     @foreach ($covers as $mycover)
         @if ($loop->first)
-            <img style="max-width: 250px; max-height:450px" class='p-1 mx-auto hover-shadow border border-purple-800' src="{{ $mycover['url'] }}" wire:click="openCover(0)" alt="couverture" title="{{ $mycover['name'] }}">
+            {{-- min(250px, 100%) : l'image ne déborde pas de sa colonne quand celle-ci rétrécit (zoom, petits écrans) --}}
+            <img style="max-width: min(250px, 100%); max-height:450px" class='p-1 mx-auto hover-shadow border border-purple-800' src="{{ $mycover['url'] }}" wire:click="openCover(0)" alt="couverture" title="{{ $mycover['name'] }}">
             <div class="grid grid-cols-{{ $loop->count - 1 }} mx-auto max-w-fit">
         @else
             <div class="w-14 h-20 flex items-center justify-center cursor-pointer py-2 px-0.5" wire:click="openCover({{ $loop->iteration - 1 }})">

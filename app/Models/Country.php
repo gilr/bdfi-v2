@@ -44,6 +44,13 @@ class Country extends Model
         ];
     }
 
+    /** Id du pays "?" (nationalité inconnue), utilisé comme pays par défaut quand elle n'est pas connue */
+    public static function unknownId(): int
+    {
+        return self::where('name', '?')->value('id')
+            ?? throw new \RuntimeException('Pays "?" (nationalité inconnue) introuvable en base.');
+    }
+
     /*
      * Accesseurs supplémentaires
     */

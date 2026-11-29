@@ -10,7 +10,9 @@
         Type : <span>{{ $results->publication->type->getLabel() }}</span>
     </div>
         <div class='text-base'>
-            Editeur : <span class='font-semibold'><a class='border-b border-dotted border-purple-700 hover:text-purple-700 focus:text-purple-900' href='/editeurs/{{ $results->publication->publisher->slug }}'>{{ $results->publication->publisher->name }}</a></span>
+            @if ($results->publication->publisher)
+                Editeur : <span class='font-semibold'><a class='border-b border-dotted border-purple-700 hover:text-purple-700 focus:text-purple-900' href='/editeurs/{{ $results->publication->publisher->slug }}'>{{ $results->publication->publisher->name }}</a></span>
+            @endif
         </div>
         <div class='text-base'>
             Collection : <span class='font-semibold'><a class='border-b border-dotted border-purple-700 hover:text-purple-700 focus:text-purple-900' href='/collections/{{ $results->publication->collections[0]->slug }}'>{{ $results->publication->collections[0]->name }}</a></span>

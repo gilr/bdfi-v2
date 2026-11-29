@@ -28,7 +28,7 @@
                         @foreach($publications as $publication)
                             <div>
                                 <x-admin.link-ext lien='/ouvrages/{{ $publication->slug }}'>
-                                    {{ $publication->name }}, {{ $publication->approximate_parution }} {{ $publication->publisher->name }}
+                                    {{ $publication->name }}, {{ $publication->approximate_parution }} {{ $publication->publisher->name ?? 'éditeur non renseigné' }}
                                 </x-admin.link-ext>
                             </div>
                         @endforeach

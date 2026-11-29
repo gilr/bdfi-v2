@@ -9,6 +9,7 @@ use App\Enums\QualityStatus;
 use App\Enums\TitleVariantType;
 use App\Models\Author;
 use App\Models\Collection;
+use App\Models\Country;
 use App\Models\Cycle;
 use App\Models\Publication;
 use App\Models\Publisher;
@@ -193,7 +194,15 @@ final class BookImporter
             // ??= : la recherche/création n'a lieu qu'une fois par auteur, même présent plusieurs fois
             // author_id fourni : auteur existant (vérifié par BookValidator) ; sinon recherche par nom
             $map[$a['key']] ??= $this->lookup->findAuthor($a)
-                ?? Author::create(['name' => $a['last'], 'first_name' => $a['first'] !== '' ? $a['first'] : null]);
+                // is_pseudonym / is_visible / quality : colonnes NOT NULL sans défaut en base (écart avec la
+                // migration) ; fixées ici comme AuthorController::store(), seul autre endroit qui crée un auteur.
+                // country_id : non nullable en pratique (toutes les vues du site l'affichent sans vérifier
+                // qu'il existe) ; le COL/CSV ne donne pas la nationalité, mis au pays "?" comme ailleurs l'inconnu.
+                ?? Author::create([
+                    'name' => $a['last'], 'first_name' => $a['first'] !== '' ? $a['first'] : null,
+                    'is_pseudonym' => false, 'is_visible' => true, 'quality' => QualityStatus::VIDE->value,
+                    'country_id' => Country::unknownId(),
+                ]);
         }
 
         return $map;

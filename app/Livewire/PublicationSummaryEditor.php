@@ -8,10 +8,12 @@ use App\Enums\AudienceTarget;
 use App\Enums\GenreAppartenance;
 use App\Enums\GenreStat;
 use App\Enums\IsNovelization;
+use App\Enums\QualityStatus;
 use App\Enums\TitleType;
 use App\Enums\TitleVariantType;
 use App\Livewire\Concerns\SearchesPublications;
 use App\Models\Author;
+use App\Models\Country;
 use App\Models\Publication;
 use App\Models\TableOfContent;
 use App\Models\Title;
@@ -461,7 +463,13 @@ class PublicationSummaryEditor extends Component
             return;
         }
 
-        $author = Author::create(['name' => $last, 'first_name' => $first !== '' ? $first : null]);
+        // is_pseudonym / is_visible / quality / country_id : comme AuthorController::store() — colonnes
+        // obligatoires (country_id : toutes les vues du site l'affichent sans vérifier qu'il existe)
+        $author = Author::create([
+            'name' => $last, 'first_name' => $first !== '' ? $first : null,
+            'is_pseudonym' => false, 'is_visible' => true, 'quality' => QualityStatus::VIDE->value,
+            'country_id' => Country::unknownId(),
+        ]);
         $this->newAuthors[$author->id] = trim($first . ' ' . $last);
         $this->reset('newAuthorLast', 'newAuthorFirst');
     }

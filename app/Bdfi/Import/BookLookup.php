@@ -157,17 +157,18 @@ final class BookLookup
 
     /**
      * Titre d'un texte du sommaire : title_id contrôlé (mêmes critères que title() : libellé, titre VO,
-     * traducteurs, ensemble exact d'auteurs), sinon recherche par title().
+     * traducteurs, type, ensemble exact d'auteurs), sinon recherche par title().
      */
     public function findTitle(array $text, array $authorIds): ?Title
     {
         $name = self::norm($text['titre'] ?? '');
         $titleVo = self::norm($text['titre_vo'] ?? '');
         $translators = self::translators($text);
+        $type = (string) ($text['type_texte'] ?? '');
 
         if (($id = self::id($text['title_id'] ?? null)) !== null) {
             $expected = collect($authorIds)->sort()->values()->all();
-            $title = $this->titleQuery($name, $titleVo, $translators)->whereKey($id)->with('authors:id')->first();
+            $title = $this->titleQuery($name, $titleVo, $translators, $type)->whereKey($id)->with('authors:id')->first();
 
             if ($title && $title->authors->pluck('id')->sort()->values()->all() === $expected) {
                 return $title;
@@ -175,7 +176,7 @@ final class BookLookup
             $this->noteIdMismatch('titre', $id, $name);
         }
 
-        return $this->title($name, $authorIds, $titleVo, $translators);
+        return $this->title($name, $authorIds, $titleVo, $translators, $type);
     }
 
     /** Cycle (élément de series()) : id contrôlé (même nom), sinon recherche par nom */
@@ -464,11 +465,13 @@ final class BookLookup
     }
 
     /**
-     * Titre existant : même libellé, même titre original, mêmes traducteurs, et associé EXACTEMENT à cet
-     * ensemble d'auteurs (comme le faisait le Perl : une autre traduction est un autre titre).
-     * Un texte sans auteur (section, chronique...) n'est jamais rapproché d'un titre existant.
+     * Titre existant : même libellé, même titre original, mêmes traducteurs, même type (un roman et le
+     * recueil/omnibus qui le reprend sous le même nom et les mêmes auteurs restent deux titres distincts),
+     * et associé EXACTEMENT à cet ensemble d'auteurs (comme le faisait le Perl : une autre traduction est
+     * un autre titre). Un texte sans auteur (section, chronique...) n'est jamais rapproché d'un titre existant.
+     * $type vide (type non connu de l'appelant) : critère ignoré, par souplesse.
      */
-    public function title(string $title, array $authorIds, string $titleVo = '', string $translators = ''): ?Title
+    public function title(string $title, array $authorIds, string $titleVo = '', string $translators = '', string $type = ''): ?Title
     {
         if ($authorIds === []) {
             return null;
@@ -476,19 +479,20 @@ final class BookLookup
 
         $expected = collect($authorIds)->sort()->values()->all();
 
-        return $this->titleQuery($title, $titleVo, $translators)
+        return $this->titleQuery($title, $titleVo, $translators, $type)
             ->whereHas('authors', fn ($q) => $q->whereIn('authors.id', $expected))
             ->with('authors:id')
             ->get()
             ->first(fn (Title $t) => $t->authors->pluck('id')->sort()->values()->all() === $expected);
     }
 
-    /** Critères d'identité d'un titre, hors auteurs : libellé, titre VO, traducteurs (vide = vide) */
-    private function titleQuery(string $title, string $titleVo, string $translators)
+    /** Critères d'identité d'un titre, hors auteurs : libellé, titre VO, traducteurs (vide = vide), type (vide = ignoré) */
+    private function titleQuery(string $title, string $titleVo, string $translators, string $type = '')
     {
         return Title::where('name', $title)
             ->where(fn ($q) => self::equalsOrEmpty($q, 'title_vo', $titleVo))
-            ->where(fn ($q) => self::equalsOrEmpty($q, 'translators', $translators));
+            ->where(fn ($q) => self::equalsOrEmpty($q, 'translators', $translators))
+            ->when($type !== '', fn ($q) => $q->where('type', $type));
     }
 
     private static function equalsOrEmpty($query, string $column, string $value): void

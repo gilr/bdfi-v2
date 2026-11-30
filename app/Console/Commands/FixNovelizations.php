@@ -109,7 +109,7 @@ class FixNovelizations extends Command
                     $ids[] = $authorCache[$a['key']];
                 }
 
-                $title = $lookup->title($name, $ids, BookLookup::norm($text['titre_vo'] ?? ''), BookLookup::translators($text));
+                $title = $lookup->title($name, $ids, BookLookup::norm($text['titre_vo'] ?? ''), BookLookup::translators($text), (string) ($text['type_texte'] ?? ''));
 
                 if (!$title) {
                     $notFound[] = ['book' => $index + 1, 'name' => $name, 'authors' => $label,

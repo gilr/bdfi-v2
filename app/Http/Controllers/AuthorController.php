@@ -38,7 +38,11 @@ class AuthorController extends Controller
             ->limit(25)
             ->get();
 
-        return view('front._generic.welcome', compact('countries', 'results'), $this->context);
+        // Anniversaires du jour (comme en page d'accueil du site), affichés en fin de page (_welcome-fin)
+        $births = Author::getBirthsOfDay();
+        $deaths = Author::getDeathsOfDay();
+
+        return view('front._generic.welcome', compact('countries', 'results', 'births', 'deaths'), $this->context);
     }
 
     /**

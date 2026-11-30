@@ -27,7 +27,7 @@
         </form>
     </div>
 
-    @includeIf('front.'. $area. '._welcome-specific')
+    @includeIf('front.'. $area. '._welcome-debut')
 
     <div class='text-base my-4 bold self-center'>
         Les dernières fiches modifiées :
@@ -40,5 +40,7 @@
             </div>
         @endforeach
     </div>
+
+    @includeIf('front.'. $area. '._welcome-fin')
 
 @endsection

@@ -18,6 +18,12 @@
         <input type="text" wire:model.live.debounce.400ms="search" placeholder="{{ $placeholder }}" autocomplete="off"
                class="w-full border rounded bg-yellow-100 max-w-xl">
 
+        @if ($dependsOn && $parentId === null && $parentName !== '')
+            <div class="text-xs text-gray-500 mt-1">Éditeur non encore référencé : il n'a pas de collection existante.</div>
+        @elseif ($dependsOn && $parentId !== null)
+            <div class="text-xs text-gray-500 mt-1">Collections de l'éditeur choisi seulement.</div>
+        @endif
+
         @if ($exactMatch && !$selectOnly)
             <div class="text-sm bg-red-100 border border-red-700 rounded p-1 mt-1 max-w-xl">
                 <span class="font-semibold">Attention :</span> « {{ $search }} » correspond exactement à un résultat proposé ci-dessous.

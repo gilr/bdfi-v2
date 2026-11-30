@@ -32,24 +32,6 @@
                 </div>
             @endif
 
-            {{-- Doublon possible : collection de même nom déjà en base --}}
-            @if (session('duplicates'))
-                <div class="p-2">
-                    <div class="p-2 bg-yellow-100 border border-yellow-600 rounded">
-                        <div class="font-semibold">Collection(s) déjà en base avec ce nom :</div>
-                        <ul class="list-disc pl-6 text-sm">
-                            @foreach (session('duplicates') as $d)
-                                <li>
-                                    <x-front.lien-standard link="/collections/{{ $d['slug'] }}">{{ $d['label'] }}</x-front.lien-standard>
-                                    (#{{ $d['id'] }}, créée en {{ $d['dates'] }}) —
-                                    <a class="text-red-700" href="/filament/{{ $filament }}/{{ $d['id'] }}" target="_blank">fiche Filament</a>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
-                </div>
-            @endif
-
             @if (!empty($status))
                 <div class="p-2">
                     <div class="p-2 text-xl border-b border-green-800 bg-green-100">
@@ -73,16 +55,24 @@
             <form method="POST" action="/admin/formulaires/ajout-collection" class="bg-white shadow-xl rounded p-4 m-1">
                 @csrf
 
-                <livewire:duplicate-name-check
-                    model="App\Models\Collection"
-                    field-name="name"
-                    label="Nom *"
-                    column="name"
-                    noun="une collection nommée"
-                    front-link="/collections/"
-                    placeholder="Nom de la collection"
-                    help="Nom complet, par exemple « La Loupe » ; pour une sous-collection, l'intégrer : « La Loupe, série épouvante »"
+                {{-- L'éditeur d'abord : le contrôle de doublon du nom en dépend (collections du même éditeur) --}}
+                <div class="mb-1">
+                    <livewire:entity-picker
+                        model="App\Models\Publisher"
+                        field-name="publisher"
+                        label="Éditeur"
+                        placeholder="Rechercher un éditeur existant par nom… (laisser vide : collection sans éditeur)"
+                        noun="un nouvel éditeur"
+                        :old-id="old('publisher_id')"
+                        :old-name="old('publisher_name')"
+                    />
+                </div>
+
+                <livewire:collection-name-check
                     :old-value="old('name')"
+                    :old-publisher-id="old('publisher_id')"
+                    :old-publisher-name="old('publisher_name')"
+                    :old-homonym="old('homonym')"
                 />
 
                 <div class="flex flex-wrap items-center gap-2 mb-1">
@@ -124,30 +114,9 @@
                     <span class="text-xs text-gray-500">« Non applicable » pour une collection ordinaire ; sinon la périodicité de la revue, du fanzine...</span>
                 </div>
 
-                <div class="mb-1">
-                    <livewire:entity-picker
-                        model="App\Models\Publisher"
-                        field-name="publisher"
-                        label="Éditeur"
-                        placeholder="Rechercher un éditeur existant par nom…"
-                        noun="un nouvel éditeur"
-                        :old-id="old('publisher_id')"
-                        :old-name="old('publisher_name')"
-                    />
-                </div>
-
-                {{-- Homonyme : proposé seulement après la détection d'une collection de même nom --}}
-                @if (session('duplicates') || old('homonym'))
-                    <div class="flex flex-wrap items-center gap-2 mb-1 p-1 bg-yellow-100 rounded">
-                        <label for="homonym" class="w-32 font-semibold">Homonyme</label>
-                        <input type="checkbox" id="homonym" name="homonym" value="1" @checked(old('homonym'))>
-                        <span class="text-sm">Créer quand même : il s'agit d'une autre collection portant le même nom</span>
-                    </div>
-                @endif
-
                 <div class="flex flex-wrap items-center gap-2 mt-2">
                     <button type="submit" @disabled(! auth()->user()->hasMemberRole())  class="bg-blue-400 font-semibold border border-blue-800 rounded px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed">Créer la collection</button>
-                    <span class="text-xs text-gray-500">* obligatoire. L'éditeur et les autres informations se complètent ensuite dans Filament.</span>
+                    <span class="text-xs text-gray-500">* obligatoire. Les autres informations (2ᵉ et 3ᵉ éditeurs, sigle...) se complètent ensuite dans Filament.</span>
                 </div>
             </form>
         </div>

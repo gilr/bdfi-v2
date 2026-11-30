@@ -15,6 +15,7 @@
             <div class="border border-blue-800 rounded-md p-1 m-1">
                 Proposition d'ajout d'un ouvrage <span class="font-semibold">déjà paru</span> et non recensé. Votre proposition sera étudiée par l'équipe BDFI avant d'être ajoutée à la base ; un ouvrage déjà référencé est refusé.
                 <livewire:publication-search intro="Avant de proposer, vérifiez l'absence" label="Recherche ouvrage" />
+                <div class="text-sm mt-1"><a class="text-red-700 underline" href="/admin/formulaires/mes-propositions">Voir mes propositions</a> (état, remarques de l'équipe, retrait)</div>
             </div>
 
             @if ($errors->any())
@@ -38,12 +39,9 @@
                         Proposition envoyée : {{ $sent }}
                     </div>
                     <div class="p-2">
-                        Merci ! Elle apparaît ci-dessous dans « Mes propositions ». Vous pouvez en proposer une autre.
+                        Merci ! Suivez-la dans <a class="text-red-700 underline" href="/admin/formulaires/mes-propositions">Voir mes propositions</a>. Vous pouvez en proposer une autre ci-dessous.
                     </div>
                 </div>
-            @endif
-            @if (session('withdrawn'))
-                <div class="p-2 bg-gray-100 border border-gray-400">Proposition retirée : {{ session('withdrawn') }}</div>
             @endif
         </div>
     </div>
@@ -149,6 +147,9 @@
                             placeholder="Rechercher une collection existante par nom…"
                             :select-only="true"
                             :old-id="old('collection_id')"
+                            depends-on="publisher"
+                            :old-parent-id="old('publisher_id')"
+                            :old-parent-name="old('publisher_name')"
                         />
                     </div>
                     <div>
@@ -192,45 +193,6 @@
                     <span class="text-xs text-gray-500">* obligatoire. Le sommaire se proposera séparément, une fois l'ouvrage référencé.</span>
                 </div>
             </form>
-
-            <div class="bg-white shadow-xl rounded p-4 m-1 mt-4">
-                <div class="text-xl border-b border-yellow-800 mb-2">Mes propositions</div>
-                @if ($mine->isEmpty())
-                    <p class="italic">Aucune proposition pour l'instant.</p>
-                @else
-                    <table class="table-auto border-collapse border border-blue-800 w-full">
-                        <thead>
-                            <tr class="bg-blue-50">
-                                <th class="p-1">Envoyée le</th>
-                                <th class="p-1">Ouvrage</th>
-                                <th class="p-1">Parution</th>
-                                <th class="p-1">État</th>
-                                <th class="p-1">Remarque de l'équipe</th>
-                                <th class="p-1"></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($mine as $p)
-                                <tr class="border border-blue-500">
-                                    <td class="py-1 px-2 border border-blue-500">{{ $p->created_at?->format('Y-m-d H:i') }}</td>
-                                    <td class="py-1 px-2 border border-blue-500">{{ $p->title }} <span class="text-sm italic text-red-700">{{ $p->publisher_name }}</span></td>
-                                    <td class="py-1 px-2 border border-blue-500 font-mono">{{ $p->approximate_parution }}</td>
-                                    <td class="py-1 px-2 border border-blue-500">{{ $p->status->getLabel() }}</td>
-                                    <td class="py-1 px-2 border border-blue-500">{{ $p->review_note }}</td>
-                                    <td class="py-1 px-2 border border-blue-500">
-                                        @if ($p->isPending())
-                                            <form method="POST" action="/admin/formulaires/proposer-publication/{{ $p->id }}/retirer" onsubmit="return confirm('Retirer cette proposition ?')">
-                                                @csrf
-                                                <button type="submit" class="bg-gray-500 text-white px-2 rounded">Retirer</button>
-                                            </form>
-                                        @endif
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                @endif
-            </div>
         </div>
     </div>
 </x-app-layout>

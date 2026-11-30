@@ -205,7 +205,7 @@ class User extends Authenticatable  implements FilamentUser
         $path = ltrim(parse_url($url, PHP_URL_PATH) ?? '', '/');
         $path = preg_replace('#^admin/#', '', $path);
 
-        return ! preg_match('#^(filament|outils|labs|telechargements)(/|$)|^formulaires/(?!proposer-publication)#', $path);
+        return ! preg_match('#^(filament|outils|labs|telechargements)(/|$)|^formulaires/(?!proposer-publication|mes-propositions)#', $path);
     }
 
     public function isGuest()

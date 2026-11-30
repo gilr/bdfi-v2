@@ -6,6 +6,7 @@ use App\Http\Requests\UpdateCollectionRequest;
 use App\Http\Requests\StoreCollectionRequest;
 use Illuminate\Http\Request;
 use App\Models\Collection;
+use App\Livewire\CollectionNameCheck;
 use Illuminate\Support\Facades\Auth;
 use App\Enums\QualityStatus;
 use App\Models\Publication;
@@ -252,21 +253,19 @@ class CollectionController extends Controller
         // Nom court = nom (cas sans sous-collection) si laissé vide
         $shortname = filled($validated['shortname'] ?? null) ? trim($validated['shortname']) : $name;
 
-        // Doublon : même nom déjà en base. Création seulement si l'homonymie est confirmée.
-        if (!$request->boolean('homonym')) {
-            $duplicates = Collection::where('name', $name)
-                ->get(['id', 'name', 'slug', 'year_start']);
+        // Doublon : collection de même nom chez le même éditeur (ou sans éditeur si aucun n'est choisi).
+        // Création seulement si l'homonymie est confirmée. Un éditeur à créer n'a encore aucune collection.
+        $publisherChosen = filled($validated['publisher_id'] ?? null);
+        $publisherToCreate = !$publisherChosen && filled($validated['publisher_name'] ?? null);
+        if (!$publisherToCreate && !$request->boolean('homonym')) {
+            $duplicates = CollectionNameCheck::exactMatches($name, $publisherChosen ? (int) $validated['publisher_id'] : null)
+                ->get(['id']);
 
             if ($duplicates->isNotEmpty()) {
                 return back()->withInput()
-                    ->with('duplicates', $duplicates->map(fn ($c) => [
-                        'id'    => $c->id,
-                        'label' => $c->name,
-                        'slug'  => $c->slug,
-                        'dates' => (string) $c->year_start,
-                    ])->all())
-                    ->withErrors(['name' => 'Une collection de même nom existe déjà : vérifiez ci-dessous, '
-                        . 'puis cochez « Créer quand même » s\'il s\'agit d\'une homonymie.']);
+                    ->withErrors(['name' => 'Une collection de même nom existe déjà '
+                        . ($publisherChosen ? 'chez cet éditeur' : 'sans éditeur') . ' (voir la liste ci-dessus) : '
+                        . 'cochez « Créer quand même » s\'il s\'agit d\'une homonymie.']);
             }
         }
 

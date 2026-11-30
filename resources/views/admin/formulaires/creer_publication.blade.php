@@ -178,6 +178,9 @@
                             placeholder="Rechercher une collection existante par nom…"
                             :select-only="true"
                             :old-id="old('collection_id')"
+                            depends-on="publisher"
+                            :old-parent-id="old('publisher_id')"
+                            :old-parent-name="old('publisher_name')"
                         />
                     </div>
                     <div>

@@ -74,6 +74,23 @@ class ProposalTest extends TestCase
         $this->assertSame(0, Proposal::count());
     }
 
+    public function test_my_proposals_page_lists_only_my_own_and_links_to_the_form(): void
+    {
+        $me = User::factory()->role(UserRole::PROPONENT)->create();
+        $other = User::factory()->role(UserRole::PROPONENT)->create();
+
+        $this->actingAs($me)->post('/admin/formulaires/proposer-publication', $this->validData(['name' => 'Mon livre', 'isbn' => '978-2-9999-0001-1']));
+        $this->actingAs($other)->post('/admin/formulaires/proposer-publication', $this->validData(['name' => 'Son livre', 'isbn' => '978-2-9999-0002-8']));
+
+        $this->actingAs($me)->get('/admin/formulaires/mes-propositions')
+            ->assertOk()->assertSee('Mon livre')->assertDontSee('Son livre')
+            ->assertSee('/admin/formulaires/proposer-publication');
+
+        // La page de proposition ne liste plus les propositions, mais renvoie vers elles
+        $this->get('/admin/formulaires/proposer-publication')
+            ->assertOk()->assertDontSee('Mon livre')->assertSee('/admin/formulaires/mes-propositions');
+    }
+
     public function test_only_the_author_can_withdraw_a_pending_proposal(): void
     {
         $author = User::factory()->role(UserRole::PROPONENT)->create();
@@ -83,7 +100,8 @@ class ProposalTest extends TestCase
         $proposal = Proposal::first();
 
         $this->actingAs($other)->post("/admin/formulaires/proposer-publication/{$proposal->id}/retirer")->assertForbidden();
-        $this->actingAs($author)->post("/admin/formulaires/proposer-publication/{$proposal->id}/retirer")->assertRedirect();
+        $this->actingAs($author)->post("/admin/formulaires/proposer-publication/{$proposal->id}/retirer")
+            ->assertRedirect('/admin/formulaires/mes-propositions');
 
         $this->assertSame(ProposalStatus::WITHDRAWN, $proposal->fresh()->status);
     }

@@ -73,7 +73,8 @@
                         </div>
                         <div class="p-2">
                             <ul class="list-disc pl-4">
-                                <li><x-admin.link lien='formulaires/proposer-publication'>Proposer l'ajout d'un ouvrage paru non recensé</x-admin.link> (sans sommaire ; suivi de vos propositions sur la même page)</li>
+                                <li><x-admin.link lien='formulaires/proposer-publication'>Proposer l'ajout d'un ouvrage paru non recensé</x-admin.link> (sans sommaire)</li>
+                                <li><x-admin.link lien='formulaires/mes-propositions'>Voir mes propositions</x-admin.link> (état, remarques de l'équipe, retrait d'une proposition en attente)</li>
                                 <li><span class="font-semibold text-red-800 bg-yellow-200">A DISCUTER</span> Proposer une modification d'un ouvrage recensé</li>
                                 <li><span class="font-semibold text-red-800 bg-yellow-200">A DISCUTER</span> Proposer un ajout ou complément de sommaire</li>
                                 @if (auth()->user()->hasGuestRole())

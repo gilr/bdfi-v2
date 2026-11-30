@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\UserRole;
 use App\Livewire\PublicationSummaryEditor;
 use App\Models\Author;
+use App\Models\Country;
 use App\Models\Publication;
 use App\Models\TableOfContent;
 use App\Models\Title;
@@ -24,6 +25,8 @@ class PublicationSummaryTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Pays "?" (nationalité inconnue) : pays par défaut d'un auteur créé depuis le formulaire (Country::unknownId)
+        Country::create(['name' => '?', 'nationality' => '?', 'code' => '??', 'internal_order' => 0]);
         $this->actingAs(User::factory()->role(UserRole::MEMBER)->create());
         $this->author = Author::create(['name' => 'Howey', 'first_name' => 'Hugh']);
         $this->publication = Publication::create([

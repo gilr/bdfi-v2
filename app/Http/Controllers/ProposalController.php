@@ -11,15 +11,18 @@ use Illuminate\Http\RedirectResponse;
 /** Propositions d'ajout d'un ouvrage par les contributeurs : formulaire, envoi, suivi et retrait */
 class ProposalController extends Controller
 {
-    /** Formulaire de proposition + propositions de l'utilisateur */
+    /** Formulaire de proposition */
     public function create()
     {
-        $mine = Proposal::where('user_id', auth()->id())->orderByDesc('id')->limit(50)->get();
+        return view('admin.formulaires.proposer-publication', ['sent' => session('sent')]);
+    }
 
-        return view('admin.formulaires.proposer-publication', [
-            'mine'    => $mine,
-            'sent'    => session('sent'),
-        ]);
+    /** Suivi des propositions de l'utilisateur (état, remarque de l'équipe, retrait) */
+    public function mine()
+    {
+        $mine = Proposal::where('user_id', auth()->id())->orderByDesc('id')->limit(100)->get();
+
+        return view('admin.formulaires.mes-propositions', ['mine' => $mine]);
     }
 
     public function store(StoreProposalRequest $request, PublicationProposalService $service): RedirectResponse
@@ -51,6 +54,6 @@ class ProposalController extends Controller
 
         $proposal->update(['status' => ProposalStatus::WITHDRAWN->value]);
 
-        return redirect('/admin/formulaires/proposer-publication')->with('withdrawn', $proposal->title);
+        return redirect('/admin/formulaires/mes-propositions')->with('withdrawn', $proposal->title);
     }
 }

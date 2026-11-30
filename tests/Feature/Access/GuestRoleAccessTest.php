@@ -47,6 +47,7 @@ class GuestRoleAccessTest extends AccessTestCase
         '/admin/formulaires/ajout-publication',
         '/admin/formulaires/ajout-publication?statut=annonce',
         '/admin/formulaires/proposer-publication',
+        '/admin/formulaires/mes-propositions',
         '/admin/formulaires/modifier-publication',
         '/admin/formulaires/verifier-publication',
         '/admin/formulaires/ajout-annee-prix',

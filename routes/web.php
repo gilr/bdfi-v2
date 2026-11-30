@@ -172,6 +172,7 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
         Route::get('/admin/formulaires/proposer-publication', [ProposalController::class, 'create']);
         Route::post('/admin/formulaires/proposer-publication', [ProposalController::class, 'store']);
         Route::post('/admin/formulaires/proposer-publication/{id}/retirer', [ProposalController::class, 'withdraw']);
+        Route::get('/admin/formulaires/mes-propositions', [ProposalController::class, 'mine']);
 
         // Rapports : listes d'éléments potentiellement erronés ou à compléter
         Route::get('/admin/rapports', [ReportController::class, 'index'])->name('admin/rapports');

@@ -5,6 +5,13 @@
 @endphp
 @extends('front.layout')
 
+@push('styles')
+    @include('front.partials.zoom-styles')
+@endpush
+@push('scripts')
+    @include('front.partials.zoom-scripts')
+@endpush
+
 @section('content')
 
     <div class='text-2xl mt-4 self-center sm:px-20 px-2 text-center'>
@@ -14,8 +21,11 @@
         <b>soit vous avez suivi une de nos routes commerciales, mais un évènement inattendu vous a fait dévier du chemin prévu, traverser un champ d'astéroides, et atterrir en catastrophe en ce lieu perdu.</b>
     </div>
 
-    <div class='text-xs mt-8 self-center w-1/2'>
-        <img src="/img/anticipationSOS404.jpg" class="w-full" />
+    {{-- Même taille que la couverture d'une fiche ouvrage ; clic pour agrandir (même zoom que les galeries) --}}
+    <div class='text-xs mt-8 self-center'>
+        <img style="max-width: min(250px, 100%); max-height:450px" class='p-1 mx-auto border border-purple-800 hover-shadow cursor-pointer'
+             src="/img/anticipationSOS404.jpg" alt="SOS" title="Agrandir l'image"
+             onclick="openZoomedImage('/img/anticipationSOS404.jpg')" />
     </div>
 
     <div class='text-xl mt-2 self-center sm:px-20 px-2'>

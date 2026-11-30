@@ -26,6 +26,15 @@
     display: block;
 }
 
+/* Ombre au survol d'une image cliquable (comme la couverture de la fiche ouvrage) */
+.hover-shadow {
+    transition: 0.3s;
+}
+.hover-shadow:hover {
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 12px 0 rgba(0, 0, 0, 0.19);
+    cursor: pointer;
+}
+
 /* Couverture agrandie : même comportement que l'agrandissement de la fiche ouvrage (cover-slide) :
    l'image tient toujours dans l'écran, la croix reste visible, et un clic n'importe où referme. */
 .zoomed-wrapper {

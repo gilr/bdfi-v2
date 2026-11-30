@@ -41,6 +41,24 @@ class AuthorController extends Controller
         return view('front._generic.welcome', compact('countries', 'results'), $this->context);
     }
 
+    /**
+     * Condition de recherche sur le nom et le prénom : chaque mot du texte doit figurer
+     * dans le nom ou dans le prénom, quel que soit l'ordre ("Stephen King", "King Stephen",
+     * "Ursula Le Guin"...). Avec un seul mot, équivaut à : name LIKE %mot% OR first_name LIKE %mot%.
+     */
+    private function whereNameMatches($query, ?string $text): void
+    {
+        $words = preg_split('/\s+/', trim((string) $text), -1, PREG_SPLIT_NO_EMPTY) ?: [''];
+        $query->where(function ($q) use ($words) {
+            foreach ($words as $word) {
+                $q->where(function ($w) use ($word) {
+                    $w->where('name', 'like', '%' . $word . '%')
+                      ->orWhere('first_name', 'like', '%' . $word . '%');
+                });
+            }
+        });
+    }
+
     public function search(Request $request)
     {
 
@@ -55,9 +73,8 @@ class AuthorController extends Controller
         $large = $request->input('m');
 
         $results = Author::where(function($query) use($text, $large) {
-            // Recherche sur nom et prénom
-            $query->where('name', 'like', '%' . $text .'%')
-                ->orWhere('first_name', 'like', '%' . $text .'%');
+            // Recherche sur nom et prénom (dans n'importe quel ordre : "Stephen King", "King Stephen"...)
+            $this->whereNameMatches($query, $text);
 
             if ($large === "on")
             {
@@ -271,8 +288,7 @@ class AuthorController extends Controller
             // /auteurs/{pattern}
             // Recherche de tous les auteurs avec le pattern fourni
             $results = Author::where('is_visible', 1)->where(function($query) use($text) {
-                                $query->where ('name', 'like', '%' . $text .'%')
-                                ->orWhere('first_name', 'like', '%' . $text .'%');
+                                $this->whereNameMatches($query, $text);
                             })
                             ->orderBy('name', 'asc')
                             ->paginate(60)->withQueryString();
@@ -284,72 +300,13 @@ class AuthorController extends Controller
             }
             else if($results->count() == 1)
             {
-                // Un résultat unique, on redirige gentiment vers lui avec un éventuel avertissement
-                $results = $results[0];
-                if (strtolower($text) != strtolower($results->name)) {
-                    $this->context['page'] = "/$text/ ⇒ $results->fullName";
+                // Un résultat unique, on redirige gentiment vers sa fiche avec un éventuel avertissement
+                // (la fiche complète - bibliographie, pseudonymes, prix - n'est construite que par l'accès direct par slug)
+                $author = $results[0];
+                if (strtolower($text) != strtolower($author->name)) {
                     $request->session()->flash('warning', 'Le nom demandé ("' . $text . '") n\'existe pas exactement sous cette forme. Mais comme chez BDFI on est cool, on a fouillé un peu et on vous a trouvé un résultat possible. Essayez quand même d\'indiquer un nom exact la prochaine fois, ou passez par le moteur de recherche.');
                 }
-                else {
-                    $this->context['page'] = "$text";
-                }
-                $id = $results->id;
-
-                // Envoi du type pour simplifier le code de la vue d'affichage
-                $refs = $results->references()->get();
-                if ($results->ReferencesCount == 0)
-                {
-                    $type = 'normal';
-                }
-                else if ($results->ReferencesCount == 1)
-                {
-                    $type = 'redirect';
-                }
-                else if ($results->ReferencesCount == 2)
-                {
-                    $type = 'collaboration';
-                }
-                else if ($results->ReferencesCount > 2)
-                {
-                    $type = 'multi';
-                }
-
-                // Détermination des autres pseudonyme de la ou des auteurs "références"
-                $autres_pseudos = NULL;
-                if ($results->ReferencesCount > 0)
-                {
-                    $premier = 0;
-                    $query = "";
-                    foreach ($refs as $ref)
-                    {
-                        if ($premier == 0)
-                        {
-                            $query = sprintf("SELECT * FROM authors a INNER JOIN signatures ON a.id = signature_id WHERE (author_id='%s'", $ref->id);
-                        }
-                        else
-                        {
-                            $query = $query . sprintf(" OR author_id='%s'", $ref->id);
-                        }
-                        $premier += 1;
-                    }
-                    // Bien entendu, exclure la signature courante !
-                    $query = $query . sprintf(") AND signature_id<>'%s'", $id);
-                    // ... et les "Trashed" !!!
-                    $query = $query . sprintf(" AND signatures.deleted_at is NULL");
-                    $rrr = DB::select($query);
-                    // Moyen détourné pour caster le résultat stdClass en modèle Laravel :
-                    $autres_pseudos = Author::hydrate($rrr);
-                }
-                $award_years = AwardWinner::where('author_id', $id)
-                    ->orWhere('author2_id', $id)
-                    ->orWhere('author3_id', $id)
-                    ->get('year')
-                    ->sort()
-                    ->unique('year')
-                    ->toArray();
-
-                $info = buildRecordInfo($this->context['filament'], $this->context['area'], $results);
-                return view ('front._generic.fiche', compact('results', 'award_years', 'type', 'autres_pseudos', 'info'), $this->context);
+                return redirect('auteurs/' . $author->slug);
             }
             else
             {

@@ -26,6 +26,9 @@
         <img style="max-width: min(250px, 100%); max-height:450px" class='p-1 mx-auto border border-purple-800 hover-shadow cursor-pointer'
              src="/img/anticipationSOS404.jpg" alt="SOS" title="Agrandir l'image"
              onclick="openZoomedImage('/img/anticipationSOS404.jpg')" />
+        <div class='text-center'>
+            <x-front.livre-3d front="/img/anticipationSOS404.jpg" back="/img/SOS404back.jpg" spine="/img/SOS404spine.jpg" />
+        </div>
     </div>
 
     <div class='text-xl mt-2 self-center sm:px-20 px-2'>

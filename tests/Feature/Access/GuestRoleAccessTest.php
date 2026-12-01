@@ -62,6 +62,7 @@ class GuestRoleAccessTest extends AccessTestCase
         '/admin/outils/conversion-content',
         // Rapports
         '/admin/rapports/dates-bizarres',
+        '/admin/rapports/dates-circa',
         '/admin/rapports/manque-date-naissance',
         '/admin/rapports/manque-date-deces',
         '/admin/rapports/etat-biographies-0',

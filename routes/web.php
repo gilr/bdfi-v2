@@ -177,6 +177,7 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
         // Rapports : listes d'éléments potentiellement erronés ou à compléter
         Route::get('/admin/rapports', [ReportController::class, 'index'])->name('admin/rapports');
         Route::get('/admin/rapports/dates-bizarres', [ReportController::class, 'getStrangeDates']);
+        Route::get('/admin/rapports/dates-circa', [ReportController::class, 'getCircaDates']);
         Route::get('/admin/rapports/manque-date-naissance', [ReportController::class, 'getMissingBirthdates']);
         Route::get('/admin/rapports/manque-date-deces', [ReportController::class, 'getMissingDeathdates']);
         Route::get('/admin/rapports/etat-biographies-{i}', [ReportController::class, 'getBioStatus']);

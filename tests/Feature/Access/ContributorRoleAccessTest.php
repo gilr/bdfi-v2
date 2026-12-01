@@ -29,6 +29,7 @@ class ContributorRoleAccessTest extends AccessTestCase
         ['POST', 'admin/formulaires/proposer-publication/{id}/retirer'],
         ['GET',  'admin/rapports'],
         ['GET',  'admin/rapports/dates-bizarres'],
+        ['GET',  'admin/rapports/dates-circa'],
         ['GET',  'admin/rapports/manque-date-naissance'],
         ['GET',  'admin/rapports/manque-date-deces'],
         ['GET',  'admin/rapports/etat-biographies-{i}'],

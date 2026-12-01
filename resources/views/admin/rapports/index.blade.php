@@ -30,7 +30,8 @@
                     </div>
                     <div class="p-2">
                         <ul class="list-disc pl-4">
-                            <li><x-admin.link lien='rapports/dates-bizarres'>Dates de naissance bizarres</x-admin.link></li>
+                            <li><x-admin.link lien='rapports/dates-bizarres'>Dates de naissance ou décès erronées</x-admin.link></li>
+                            <li><x-admin.link lien='rapports/dates-circa'>Dates de naissance ou décès "circa"</x-admin.link></li>
                             <li><x-admin.link lien='rapports/manque-date-naissance'>Dates de naissance inconnues</x-admin.link> (mais décès connu)</li>
                             <li><x-admin.link lien='rapports/manque-date-deces'>Dates de décès inconnues</x-admin.link> (et naissance connue)</li>
                             <li><x-admin.link lien='rapports/manque-nationalite'>Nationalités manquantes</x-admin.link></li>

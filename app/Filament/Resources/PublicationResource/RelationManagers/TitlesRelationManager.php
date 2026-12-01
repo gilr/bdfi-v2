@@ -9,6 +9,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Filament\Tables\Actions\AttachAction;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use App\Filament\Resources\TitleResource;
 use App\Models\Title;
@@ -16,6 +17,23 @@ use App\Models\Title;
 class TitlesRelationManager extends RelationManager
 {
     protected static string $relationship = 'titles';
+
+    // Pastille de l'onglet : nombre de textes, en rouge s'il n'y en a aucun (le contenu principal est indispensable ;
+    // une publication dupliquée n'a pas encore ses liens)
+    public static function getBadge(Model $ownerRecord, string $pageClass): ?string
+    {
+        return (string) $ownerRecord->titles()->count();
+    }
+
+    public static function getBadgeColor(Model $ownerRecord, string $pageClass): ?string
+    {
+        return $ownerRecord->titles()->exists() ? 'gray' : 'danger';
+    }
+
+    public static function getBadgeTooltip(Model $ownerRecord, string $pageClass): ?string
+    {
+        return $ownerRecord->titles()->exists() ? null : 'Aucun contenu : le contenu principal est indispensable.';
+    }
 
     public function form(Form $form): Form
     {

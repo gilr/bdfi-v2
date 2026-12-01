@@ -36,6 +36,7 @@ class ContributorRoleAccessTest extends AccessTestCase
         ['GET',  'admin/rapports/erreur-nationalite'],
         ['GET',  'admin/rapports/prix-{an}'],
         ['GET',  'admin/rapports/erreurs-variantes'],
+        ['GET',  'admin/rapports/publications-sans-contenu'],
         ['GET',  'admin/rapports/evenements-a-completer'],
         ['POST', 'admin/rapports/evenements-a-completer/clore'],   // route ouverte, action réservée aux membres
         ['GET',  'admin/rapports/anniversaires-fb-jour'],

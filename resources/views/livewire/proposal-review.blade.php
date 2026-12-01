@@ -1,6 +1,16 @@
 <div>
     @if($notice !== '')
-        <div class="p-2 mb-2 text-green-800 bg-green-100 border border-green-500">{{ $notice }}</div>
+        <div class="p-2 mb-2 text-green-800 bg-green-100 border border-green-500">
+            {{ $notice }}
+            @if($createdId)
+                <span class="whitespace-nowrap">—
+                    <x-admin.link-ext lien='/admin/formulaires/modifier-publication?id={{ $createdId }}'>Formulaire publication</x-admin.link-ext>
+                    <x-admin.link-ext lien='/admin/formulaires/verifier-publication?id={{ $createdId }}'>Formulaire vérification</x-admin.link-ext>
+                    <x-admin.link-ext lien='/admin/formulaires/modifier-sommaire?id={{ $createdId }}'>Sommaire</x-admin.link-ext>
+                    <x-admin.link-ext lien='/filament/publications/{{ $createdId }}'>Fiche Filament</x-admin.link-ext>
+                </span>
+            @endif
+        </div>
     @endif
     @if($error !== '')
         <div class="p-2 mb-2 text-red-700 bg-red-100 border border-red-300">{{ $error }}</div>
@@ -122,8 +132,10 @@
                     @if($selected->reviewer) par {{ $selected->reviewer->name }} le {{ $selected->reviewed_at?->format('Y-m-d H:i') }} @endif
                     @if($selected->review_note) — {{ $selected->review_note }} @endif
                     @if($selected->result_id)
-                        — <x-admin.link-ext lien='/admin/formulaires/modifier-publication?id={{ $selected->result_id }}'>Formulaire</x-admin.link-ext>
-                        <x-admin.link-ext lien='/filament/publications/{{ $selected->result_id }}'>Table</x-admin.link-ext>
+                        — <x-admin.link-ext lien='/admin/formulaires/modifier-publication?id={{ $selected->result_id }}'>Formulaire publication</x-admin.link-ext>
+                        <x-admin.link-ext lien='/admin/formulaires/verifier-publication?id={{ $selected->result_id }}'>Formulaire vérification</x-admin.link-ext>
+                        <x-admin.link-ext lien='/admin/formulaires/modifier-sommaire?id={{ $selected->result_id }}'>Sommaire</x-admin.link-ext>
+                        <x-admin.link-ext lien='/filament/publications/{{ $selected->result_id }}'>Fiche Filament</x-admin.link-ext>
                     @endif
                 </div>
             @endif

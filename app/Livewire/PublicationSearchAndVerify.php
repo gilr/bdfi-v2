@@ -54,6 +54,14 @@ class PublicationSearchAndVerify extends Component
         return Publication::with('publisher')->where('status', PublicationStatus::PUBLIE->value);
     }
 
+    /** Lien direct depuis une page : /admin/formulaires/verifier-publication?id=123 */
+    public function mount(): void
+    {
+        if (is_numeric(request()->query('id'))) {
+            $this->selectPublication((int) request()->query('id'));
+        }
+    }
+
     public function updated($property): void
     {
         $this->success = '';

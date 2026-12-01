@@ -21,6 +21,7 @@
                             </div>
                         @endif
                         <ul class="list-disc pl-4">
+                            <li><x-admin.link lien='rapports/publications-sans-contenu'>Publications sans contenu</x-admin.link> (aucun texte au sommaire : critique, le contenu principal est indispensable)</li>
                             <li><x-admin.link lien='rapports/erreurs-variantes'>Erreurs sur les variantes de textes</x-admin.link> (rattachements incohérents)</li>
                         </ul>
                     </div>

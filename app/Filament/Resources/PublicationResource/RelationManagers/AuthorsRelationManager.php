@@ -9,6 +9,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Filament\Tables\Actions\AttachAction;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use App\Filament\Resources\AuthorResource;
 use App\Enums\AuthorPublicationRole;
@@ -17,6 +18,23 @@ use App\Models\Author;
 class AuthorsRelationManager extends RelationManager
 {
     protected static string $relationship = 'authors';
+
+    // Pastille de l'onglet : nombre d'auteurs, en orange s'il n'y en a aucun (possible pour une anthologie ou une
+    // revue, mais c'est aussi ce qui manque à une publication dupliquée)
+    public static function getBadge(Model $ownerRecord, string $pageClass): ?string
+    {
+        return (string) $ownerRecord->authors()->count();
+    }
+
+    public static function getBadgeColor(Model $ownerRecord, string $pageClass): ?string
+    {
+        return $ownerRecord->authors()->exists() ? 'gray' : 'warning';
+    }
+
+    public static function getBadgeTooltip(Model $ownerRecord, string $pageClass): ?string
+    {
+        return $ownerRecord->authors()->exists() ? null : 'Aucun auteur (normal pour une anthologie ou une revue, sinon à renseigner).';
+    }
 
     public function form(Form $form): Form
     {

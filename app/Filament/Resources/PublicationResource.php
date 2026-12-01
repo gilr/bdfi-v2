@@ -502,12 +502,20 @@ class PublicationResource extends Resource
     public static function getRelations(): array
     {
         return [
+            // Les onglets sont des groupes : la pastille se définit sur le groupe (et non sur le gestionnaire de relation).
+            // Nombre d'éléments liés ; orange (auteurs) ou rouge (sommaire) s'il n'y en a aucun, par exemple après duplication.
             RelationGroup::make('Auteurs', [
                 RelationManagers\AuthorsRelationManager::class,
-            ]),
+            ])
+                ->badge(fn ($ownerRecord, $pageClass) => RelationManagers\AuthorsRelationManager::getBadge($ownerRecord, $pageClass))
+                ->badgeColor(fn ($ownerRecord, $pageClass) => RelationManagers\AuthorsRelationManager::getBadgeColor($ownerRecord, $pageClass))
+                ->badgeTooltip(fn ($ownerRecord, $pageClass) => RelationManagers\AuthorsRelationManager::getBadgeTooltip($ownerRecord, $pageClass)),
             RelationGroup::make('Sommaire', [
                 RelationManagers\TitlesRelationManager::class,
-            ]),
+            ])
+                ->badge(fn ($ownerRecord, $pageClass) => RelationManagers\TitlesRelationManager::getBadge($ownerRecord, $pageClass))
+                ->badgeColor(fn ($ownerRecord, $pageClass) => RelationManagers\TitlesRelationManager::getBadgeColor($ownerRecord, $pageClass))
+                ->badgeTooltip(fn ($ownerRecord, $pageClass) => RelationManagers\TitlesRelationManager::getBadgeTooltip($ownerRecord, $pageClass)),
             RelationGroup::make('Collections', [
                 RelationManagers\CollectionsRelationManager::class,
             ]),

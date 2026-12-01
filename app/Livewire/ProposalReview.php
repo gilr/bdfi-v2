@@ -32,18 +32,19 @@ class ProposalReview extends Component
     public ?int $selectedId = null;
     public string $rejectNote = '';
     public string $notice = '';
+    public ?int $createdId = null;   // ouvrage créé par la dernière acceptation (liens vers ses formulaires)
     public string $error = '';
 
     public function updatedFilter(): void
     {
         $this->selectedId = null;
-        $this->reset('rejectNote', 'notice', 'error');
+        $this->reset('rejectNote', 'notice', 'error', 'createdId');
     }
 
     public function select(int $id): void
     {
         $this->selectedId = $id;
-        $this->reset('rejectNote', 'notice', 'error');
+        $this->reset('rejectNote', 'notice', 'error', 'createdId');
     }
 
     public function close(): void
@@ -55,7 +56,7 @@ class ProposalReview extends Component
     private function pending(): ?Proposal
     {
         abort_unless(auth()->user()?->hasMemberRole(), 403);
-        $this->reset('notice', 'error');
+        $this->reset('notice', 'error', 'createdId');
 
         $proposal = Proposal::where('type', ProposalType::PUBLICATION_ADD->value)->find($this->selectedId);
         if (!$proposal || !$proposal->isPending()) {
@@ -121,6 +122,7 @@ class ProposalReview extends Component
                 'reviewed_by' => auth()->id(), 'reviewed_at' => now(),
             ]);
             $this->notice = "Proposition acceptée : l'ouvrage « {$created['title']} » a été créé (#{$created['id']}).";
+            $this->createdId = (int) $created['id'];
             $this->selectedId = null;
         } catch (Throwable $e) {
             $this->error = "Import interrompu, rien n'a été enregistré pour ce livre : " . Str::limit($e->getMessage(), 400);

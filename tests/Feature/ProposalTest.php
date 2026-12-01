@@ -91,6 +91,32 @@ class ProposalTest extends TestCase
             ->assertOk()->assertDontSee('Mon livre')->assertSee('/admin/formulaires/mes-propositions');
     }
 
+    public function test_accepting_shows_links_to_the_new_publication_forms(): void
+    {
+        \App\Models\Country::create(['name' => '?', 'nationality' => '?', 'code' => '??', 'internal_order' => 0]);
+        $publisher = \App\Models\Publisher::create(['name' => 'Éditeur A', 'year_start' => 2000, 'type' => 'editeur', 'country_id' => null, 'quality' => 'vide']);
+        $proposer = User::factory()->role(UserRole::PROPONENT)->create();
+
+        $this->actingAs($proposer)->post('/admin/formulaires/proposer-publication',
+            $this->validData(['publisher_id' => $publisher->id, 'publisher_name' => null]))->assertSessionHasNoErrors();
+        $proposal = Proposal::first();
+
+        $this->actingAs(User::factory()->role(UserRole::MEMBER)->create());
+        $component = \Livewire\Livewire::test(\App\Livewire\ProposalReview::class)
+            ->set('selectedId', $proposal->id)
+            ->call('accept')
+            ->assertSet('error', '');
+
+        $id = Publication::first()->id;
+        $component->assertSet('createdId', $id)
+            ->assertSee("/admin/formulaires/modifier-publication?id={$id}", false)
+            ->assertSee("/admin/formulaires/verifier-publication?id={$id}", false)
+            ->assertSee("/filament/publications/{$id}", false);
+
+        // Le formulaire de vérification s'ouvre directement sur l'ouvrage
+        $this->get("/admin/formulaires/verifier-publication?id={$id}")->assertOk()->assertSee('Un roman proposé');
+    }
+
     public function test_only_the_author_can_withdraw_a_pending_proposal(): void
     {
         $author = User::factory()->role(UserRole::PROPONENT)->create();

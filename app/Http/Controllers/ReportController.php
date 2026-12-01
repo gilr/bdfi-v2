@@ -12,6 +12,7 @@ use App\Models\Title;
 use App\Models\Event;
 use App\Enums\EventPeriodicity;
 use App\Enums\TitleVariantType;
+use App\Bdfi\Reports\AuthorDateErrors;
 use App\Bdfi\Reports\PublicationsWithoutContent;
 use App\Bdfi\Reports\VariantErrors;
 use App\Bdfi\VariantDates;
@@ -47,126 +48,15 @@ class ReportController extends Controller
         return view('admin/rapports/dates-circa', compact('auteurs'));
      }
 
-    /** Durées de vie (en années) en dehors desquelles une fiche est signalée (max constaté fin 2026 : 105 ans, min : 24 ans) */
-    private const LIFESPAN_MIN = 18;
-    private const LIFESPAN_MAX = 110;
-
-    /**
-     * Découpe une date au format BDFI (AAAA-MM-JJ, avec 0000 / 00 pour les parties inconnues, ou AAAA-circa ;
-     * l'année peut être négative : -0120-00-00, -800-circa).
-     * Retourne null si la date est absente ou entièrement inconnue, un message (chaîne) si elle est invalide,
-     * sinon ['y' => année, 'm' => mois (0 si inconnu), 'd' => jour (0 si inconnu)].
-     */
-    private function parseBdfiDate(?string $date): array|string|null
-    {
-        static $months = [1 => 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-
-        if ($date === null || $date === '') {
-            return null;
-        }
-        // Année : 4 caractères comme à la saisie Filament (1983, 0315, -800), ou -0120 (rappel du rapport)
-        // Toute autre forme (modification directe en base...) est signalée comme format invalide.
-        if (preg_match('/^([012]\d{3}|-\d{3,4})-circa$/', $date, $m)) {
-            return ((int) $m[1] === 0) ? null : ['y' => (int) $m[1], 'm' => 0, 'd' => 0];
-        }
-        if (!preg_match('/^([012]\d{3}|-\d{3,4})-(\d{2})-(\d{2})$/', $date, $m)) {
-            return 'format invalide (attendu : AAAA-MM-JJ ou AAAA-circa)';
-        }
-        [$y, $mo, $d] = [(int) $m[1], (int) $m[2], (int) $m[3]];
-        if ($mo > 12) {
-            return "mois inexistant ($mo)";
-        }
-        if ($mo === 0 && $d !== 0) {
-            return 'jour indiqué sans mois';
-        }
-        // Nombre de jours du mois, 29 février compris selon l'année (années négatives : traitées comme bissextiles)
-        if ($mo !== 0 && $d !== 0 && !checkdate($mo, $d, $y > 0 ? $y : 2000)) {
-            $max = (int) (new \DateTime(sprintf('%04d-%02d-01', $y > 0 ? $y : 2000, $mo)))->format('t');
-            return "le $d {$months[$mo]}" . ($y > 0 ? " $y" : '') . " n'existe pas ($months[$mo] : $max jours"
-                . (($mo === 2 && $d === 29) ? ', année non bissextile' : '') . ')';
-        }
-        return ($y === 0) ? null : ['y' => $y, 'm' => $mo, 'd' => $d];
-    }
-
-    /**
-     * Compare deux dates découpées, en ne tenant compte que des parties connues des deux côtés.
-     * Retourne -1, 0 ou 1 (0 si l'ordre ne peut pas être établi : même année et mois ou jour inconnu).
-     */
-    private function compareBdfiDates(array $a, array $b): int
-    {
-        foreach (['y', 'm', 'd'] as $part) {
-            if ($part !== 'y' && ($a[$part] === 0 || $b[$part] === 0)) {
-                return 0;
-            }
-            if ($a[$part] !== $b[$part]) {
-                return $a[$part] <=> $b[$part];
-            }
-        }
-        return 0;
-    }
-
     /**
      * Rapport des dates de naissance et de décès potentiellement erronées (les "circa" ont leur propre rapport) :
-     *  - format invalide (ne respectant pas AAAA-MM-JJ ou AAAA-circa, par exemple après une modification
-     *    directe en base) ou date inexistante (2001-02-30, 1880-07-1O...)
-     *  - date de naissance ou de décès postérieure à aujourd'hui
-     *  - naissance postérieure au décès
-     *  - durée de vie anormale (moins de LIFESPAN_MIN ans ou plus de LIFESPAN_MAX ans)
+     * voir App\Bdfi\Reports\AuthorDateErrors (également compté dans les erreurs critiques de l'accueil admin)
      */
     public function getStrangeDates()
     {
-        $today = ['y' => (int) date('Y'), 'm' => (int) date('m'), 'd' => (int) date('d')];
-
-        $candidates = DB::table('authors')
-            ->whereNull('deleted_at')
-            ->where(function ($q) {
-                $q->whereNotNull('birth_date')->orWhereNotNull('date_death');
-            })
-            ->select('id', 'nom_bdfi', 'name', 'first_name', 'birth_date', 'date_death', 'slug')
-            ->orderBy('name')->orderBy('first_name')
-            ->get();
-
-        $auteurs = [];
-        foreach ($candidates as $author) {
-            $birth = $this->parseBdfiDate($author->birth_date);
-            $death = $this->parseBdfiDate($author->date_death);
-            $problems = [];
-
-            if (is_string($birth)) {
-                $problems[] = 'Date de naissance : ' . $birth;
-            }
-            if (is_string($death)) {
-                $problems[] = 'Date de décès : ' . $death;
-            }
-            if (is_array($birth) && $this->compareBdfiDates($birth, $today) > 0) {
-                $problems[] = 'Naissance dans le futur';
-            }
-            if (is_array($death) && $this->compareBdfiDates($death, $today) > 0) {
-                $problems[] = 'Décès dans le futur';
-            }
-            if (is_array($birth) && is_array($death)) {
-                if ($this->compareBdfiDates($birth, $death) > 0) {
-                    $problems[] = 'Naissance postérieure au décès';
-                }
-                else {
-                    $age = $death['y'] - $birth['y'];
-                    if ($age > self::LIFESPAN_MAX) {
-                        $problems[] = "Durée de vie de $age ans (plus de " . self::LIFESPAN_MAX . ' ans)';
-                    }
-                    elseif ($age < self::LIFESPAN_MIN) {
-                        $problems[] = "Durée de vie de $age ans (moins de " . self::LIFESPAN_MIN . ' ans)';
-                    }
-                }
-            }
-
-            if ($problems) {
-                $author->problems = $problems;
-                $auteurs[] = $author;
-            }
-        }
-
-        $lifespanMin = self::LIFESPAN_MIN;
-        $lifespanMax = self::LIFESPAN_MAX;
+        $auteurs = AuthorDateErrors::list();
+        $lifespanMin = AuthorDateErrors::LIFESPAN_MIN;
+        $lifespanMax = AuthorDateErrors::LIFESPAN_MAX;
         return view('admin/rapports/dates-bizarres', compact('auteurs', 'lifespanMin', 'lifespanMax'));
      }
 

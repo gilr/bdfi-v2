@@ -139,6 +139,7 @@ class UserController extends Controller
     public function addBiblioPublication(Request $request)
     {
         $user = Auth::user();
+        $completed = [];
 
         if ($request->filled('pub')) {
             $pub = $request->input('pub');
@@ -157,12 +158,14 @@ class UserController extends Controller
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
+                // Dernier ouvrage manquant d'une collection : passage automatique à "Complète"
+                $completed = $user->completeCollectionsWith($pub);
             }
         }
 
         // Appel sans rechargement depuis le Listing
         if ($request->expectsJson()) {
-            return response()->json(['owned' => true]);
+            return response()->json(['owned' => true, 'completed' => $completed]);
         }
         return redirect('/user/affiche-collection');
     }
@@ -193,7 +196,10 @@ class UserController extends Controller
                 ->where('publication_id', $pub)
                 ->update(['status' => $new, 'updated_at' => now()]);
 
-        return response()->json(['status' => $new]);
+        // Dernier ouvrage abîmé remis en bon état : passage automatique à "Complète"
+        $completed = $new === BiblioPublicationStatus::POSSEDE->value ? $user->completeCollectionsWith($pub) : [];
+
+        return response()->json(['status' => $new, 'completed' => $completed]);
     }
 
     public function removeBiblioPublication(Request $request)

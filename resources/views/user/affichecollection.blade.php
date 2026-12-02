@@ -21,10 +21,10 @@ $user->loadMissing([
 @endphp
 
     <div class="border-b-2 border-blue-400">
-        <a class="font-semibold bg-blue-200 border px-2 py-1 m-2 border-blue-600 hover:bg-purple-100 hover:text-purple-800 hover:border-blue-800 rounded-t shadow-lg" href="/user/bibliotheque">En bref</a>
-        <a class="font-semibold bg-blue-200 border px-2 py-1 m-2 border-blue-600 hover:bg-purple-100 hover:text-purple-800 hover:border-blue-800 rounded-t shadow-lg" href="/user/gestion-biblio">Gestion</a>
-        <span class="font-semibold bg-gray-100 border px-2 py-1 m-2 border-gray-600 rounded-t shadow-lg">Listing</span>
-        <a class="font-semibold bg-blue-200 border px-2 py-1 m-2 border-blue-600 hover:bg-purple-100 hover:text-purple-800 hover:border-blue-800 rounded-t shadow-lg" href="/user/mancoliste">Mancoliste</a>
+        <a class="font-semibold bg-gray-200 border px-2 py-1 m-2 border-blue-600 hover:bg-purple-100 hover:text-purple-800 hover:border-blue-800 rounded-t shadow-lg" href="/user/bibliotheque">En bref</a>
+        <a class="font-semibold bg-gray-200 border px-2 py-1 m-2 border-blue-600 hover:bg-purple-100 hover:text-purple-800 hover:border-blue-800 rounded-t shadow-lg" href="/user/gestion-biblio">Gestion</a>
+        <span class="font-semibold bg-blue-200 border px-2 py-1 m-2 border-gray-600 rounded-t shadow-lg">Listing</span>
+        <a class="font-semibold bg-gray-200 border px-2 py-1 m-2 border-blue-600 hover:bg-purple-100 hover:text-purple-800 hover:border-blue-800 rounded-t shadow-lg" href="/user/mancoliste">Mancoliste</a>
     </div>
 
     @if (count($user->collections) == 0)
@@ -70,6 +70,8 @@ $user->loadMissing([
                     this.apply(owned, damaged);
                     this.queue = this.queue.then(() => biblioPost(url, this.pub, extra).then(data => {
                         if (!data) this.apply(before.owned, before.damaged);
+                        // Collection(s) passée(s) automatiquement à "Complète" (tous ouvrages possédés, aucun abîmé)
+                        else if (data.completed?.length) window.dispatchEvent(new CustomEvent('biblio-complete', { detail: data.completed.map(c => c.id) }));
                     }));
                 },
                 add()           { this.call('/user/ajouter-publication', true, false); },

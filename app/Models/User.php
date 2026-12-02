@@ -282,6 +282,38 @@ class User extends Authenticatable  implements FilamentUser
                     ->count();
     }
 
+    /**
+     * Après l'ajout d'un ouvrage (ou son retour en bon état) : les collections suivies qui le contiennent, et dont
+     * tous les ouvrages sont désormais possédés en bon état (aucun abîmé), passent automatiquement à l'état
+     * "Complète". Seules les collections recherchées, quasi complètes ou en pause sont concernées (une
+     * collection cachée le reste). Renvoie les collections passées complètes : [['id' => …, 'name' => …], …].
+     */
+    public function completeCollectionsWith($publicationId): array
+    {
+        $candidates = $this->collections()
+                ->wherePivotIn('status', [
+                    \App\Enums\BiblioCollectionStatus::EN_COURS->value,
+                    \App\Enums\BiblioCollectionStatus::QUASI_OK->value,
+                    \App\Enums\BiblioCollectionStatus::EN_PAUSE->value,
+                ])
+                ->whereHas('publications', fn ($q) => $q->where('publications.id', $publicationId))
+                ->with('publications')
+                ->get();
+
+        $this->ownedPublicationIds = null; // l'ouvrage vient d'être ajouté ou modifié
+        $completed = [];
+        foreach ($candidates as $collection) {
+            $ids = $collection->publications->pluck('id')->unique();
+            $allGood = $ids->isNotEmpty() && $ids->every(fn ($id) => $this->ownsPublication($id) && !$this->ownsDamagedPublication($id));
+            if ($allGood) {
+                $this->collections()->updateExistingPivot($collection->id, ['status' => \App\Enums\BiblioCollectionStatus::TERMINEE->value]);
+                $completed[] = ['id' => $collection->id, 'name' => $collection->name];
+            }
+        }
+
+        return $completed;
+    }
+
     // Ouvrages de la collection non possédés (mancoliste), et optionnellement ceux possédés mais abîmés
     public function missingInCollection($collection, bool $withDamaged = false)
     {

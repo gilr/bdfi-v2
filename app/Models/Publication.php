@@ -90,8 +90,10 @@ class Publication extends Model
                     ->withTimestamps()
                     ->withPivot(['level', 'order', 'start_page', 'end_page', 'deleted_at'])
                     ->using('App\Models\TableOfContent')
-                    ->wherePivot('deleted_at', null);
-//                    ->orderByPivot('start_page', 'asc');
+                    ->wherePivot('deleted_at', null)
+                    // ordre du sommaire (puis ordre de création à égalité), comme l'éditeur de sommaire
+                    ->orderByPivot('order', 'asc')
+                    ->orderBy('table_of_content.id', 'asc');
     }
     public function authors(): BelongsToMany
     {

@@ -14,6 +14,8 @@ use App\Enums\EventPeriodicity;
 use App\Enums\TitleVariantType;
 use App\Bdfi\Reports\AuthorDateErrors;
 use App\Bdfi\Reports\PublicationsWithoutContent;
+use App\Bdfi\Reports\PublicationTextDateErrors;
+use App\Bdfi\Reports\TitleDateErrors;
 use App\Bdfi\Reports\VariantErrors;
 use App\Bdfi\VariantDates;
 use App\Enums\QualityStatus;
@@ -224,6 +226,30 @@ class ReportController extends Controller
             ->values();
 
         return view('admin/rapports/erreurs-variantes', compact('titles', 'errors'));
+    }
+
+    /**
+     * Respond to request get /admin/rapports/textes-dates
+     * Textes dont la 1ère parution française est antérieure au copyright (voir TitleDateErrors).
+     */
+    public function getTitleDateErrors()
+    {
+        $rows = TitleDateErrors::list();
+        $byId = Title::with('authors')->whereIn('id', array_column($rows, 'id'))->get()->keyBy('id');
+        $titles = collect($rows)->map(fn ($r) => $byId[$r->id])->values();   // même ordre que la liste
+
+        return view('admin/rapports/textes-dates', compact('titles'));
+    }
+
+    /**
+     * Respond to request get /admin/rapports/publications-dates-textes
+     * Publications datées avant un texte qu'elles contiennent (voir PublicationTextDateErrors).
+     */
+    public function getPublicationTextDateErrors()
+    {
+        $rows = PublicationTextDateErrors::list();
+
+        return view('admin/rapports/publications-dates-textes', compact('rows'));
     }
 
     /**

@@ -22,6 +22,8 @@ final class CriticalReports
             ['label' => 'Ouvrages sans contenu', 'count' => PublicationsWithoutContent::count(), 'url' => '/admin/rapports/publications-sans-contenu'],
             ['label' => 'Erreurs sur variantes', 'count' => VariantErrors::count(), 'url' => '/admin/rapports/erreurs-variantes'],
             ['label' => 'Dates auteurs erronées', 'count' => AuthorDateErrors::count(), 'url' => '/admin/rapports/dates-bizarres'],
+            ['label' => 'Textes : fr avant original', 'count' => TitleDateErrors::count(), 'url' => '/admin/rapports/textes-dates'],
+            ['label' => 'Ouvrages avant leurs textes', 'count' => PublicationTextDateErrors::count(), 'url' => '/admin/rapports/publications-dates-textes'],
         ]);
     }
 

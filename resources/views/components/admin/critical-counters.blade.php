@@ -4,8 +4,8 @@
     <div class="flex flex-wrap gap-2">
         @foreach (\App\Bdfi\Reports\CriticalReports::counters() as $c)
             <a href="{{ $c['url'] }}"
-               class="border-2 rounded px-3 py-1 text-center {{ $c['count'] > 0 ? 'bg-red-100 border-red-300 text-red-700' : 'bg-green-100 border-green-500 text-green-800' }}">
-                <span class="font-bold text-lg">{{ $c['count'] }}</span><br /><span class="font-bold text-xs">{{ $c['label'] }}</span>
+               class="border-2 w-32 rounded px-3 py-1 text-center {{ $c['count'] > 0 ? 'bg-red-100 border-red-300 text-red-700' : 'bg-green-100 border-green-500 text-green-800' }}">
+                <span class="font-bold text-xl">{{ $c['count'] }}</span><br /><span class="font-bold text-xs">{{ $c['label'] }}</span>
             </a>
         @endforeach
     </div>

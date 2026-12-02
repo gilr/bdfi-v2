@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Propositions de contributeurs (ajout d'un ouvrage, puis corrections, sommaires...), stockées au format JSON
  * dans une table à part : rien n'entre dans les tables "normales" avant l'acceptation par un membre.
- * Script SQL équivalent (production, sans artisan) : database/sql/2026_11_proposals.sql - les deux doivent rester identiques.
+ * Créée en production par un script SQL équivalent (sans artisan), supprimé du projet depuis : voir l'historique git.
  */
 return new class extends Migration
 {

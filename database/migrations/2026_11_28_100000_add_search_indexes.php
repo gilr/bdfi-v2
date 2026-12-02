@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Schema;
  *  - name : index par initiale, recherches par début de nom, tris
  *  - publications : statut et dates utilisés par l'accueil, le programme et les listes
  * Index simples (non uniques) : quelques slugs d'auteurs existent en double.
- * Script SQL équivalent (test et production, sans artisan) : database/sql/2026_11_search_indexes.sql - les deux doivent rester identiques.
+ * Index créés en test et en production par un script SQL équivalent (sans artisan), supprimé du projet depuis : voir l'historique git.
  */
 return new class extends Migration
 {

@@ -26,7 +26,7 @@ return new class extends Migration
                 ->on('publications')
                 ->onDelete('restrict');
 
-            // Voir enum BiblioPublicationStatus ['possede', 'abime'] (script SQL : database/sql/2026_11_user_publication_status.sql)
+            // Voir enum BiblioPublicationStatus ['possede', 'abime'] (colonne ajoutée en production par un script SQL, supprimé du projet : voir l'historique git)
             $table->string('status')->default('possede');
 
             $table->timestamps();

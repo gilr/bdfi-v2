@@ -13,6 +13,7 @@ use App\Models\Event;
 use App\Enums\EventPeriodicity;
 use App\Enums\TitleVariantType;
 use App\Bdfi\Reports\AuthorDateErrors;
+use App\Bdfi\Reports\PublicationContentTypeErrors;
 use App\Bdfi\Reports\PublicationsWithoutContent;
 use App\Bdfi\Reports\PublicationTextDateErrors;
 use App\Bdfi\Reports\TitleDateErrors;
@@ -250,6 +251,18 @@ class ReportController extends Controller
         $rows = PublicationTextDateErrors::list();
 
         return view('admin/rapports/publications-dates-textes', compact('rows'));
+    }
+
+    /**
+     * Respond to request get /admin/rapports/publications-types-contenus
+     * Cohérence entre le type de publication et les textes de niveau 0 de son sommaire : erreurs (critiques) et
+     * cas à examiner (voir PublicationContentTypeErrors).
+     */
+    public function getPublicationContentTypeErrors()
+    {
+        ['errors' => $errors, 'review' => $review] = PublicationContentTypeErrors::detect();
+
+        return view('admin/rapports/publications-types-contenus', compact('errors', 'review'));
     }
 
     /**

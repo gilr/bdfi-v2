@@ -24,6 +24,7 @@
                             <li><x-admin.link lien='rapports/publications-sans-contenu'>Publications sans contenu</x-admin.link> (aucun texte au sommaire : critique, le contenu principal est indispensable)</li>
                             <li><x-admin.link lien='rapports/erreurs-variantes'>Erreurs sur les variantes de textes</x-admin.link> (rattachements incohérents)</li>
                             <li><x-admin.link lien='rapports/textes-dates'>Textes : 1ère parution française avant le copyright</x-admin.link> (critique : une traduction ne précède pas l'original)</li>
+                            <li><x-admin.link lien='rapports/publications-types-contenus'>Type de publication et contenu incohérents</x-admin.link> (critique : texte de niveau 0 incompatible avec le type ; cas « à examiner » en second tableau)</li>
                             <li><x-admin.link lien='rapports/publications-dates-textes'>Publications datées avant un de leurs textes</x-admin.link> (critique : avant la 1ère parution française ou le copyright du texte)</li>
                         </ul>
                     </div>

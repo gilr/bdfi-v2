@@ -42,6 +42,29 @@ enum PublicationContent: string implements HasLabel {
         return $this === self::FICTION;
     }
 
+    /**
+     * Le sommaire peut-il avoir, au niveau 0, d'autres textes que le contenu principal (des paratextes : préface,
+     * postface...) ? Oui pour une publication à une œuvre (roman, fiction courte, non-fiction) et pour un recueil
+     * republié avec un paratexte d'éditeur, qui est à côté du recueil et non dedans. Non pour un omnibus ou un
+     * périodique : un seul texte au niveau 0, le conteneur.
+     */
+    public function allowsLevelZeroSiblings(): bool
+    {
+        return in_array($this, [self::ROMAN, self::FICTION, self::NON_FICTION, self::RECUEIL], true);
+    }
+
+    /**
+     * Types de texte reconnus comme paratextes (frères du contenu principal au niveau 0). Liste non figée : une
+     * biographie peut être une œuvre entière, et un type "paratexte" pourra venir.
+     *
+     * @return TitleType[]
+     */
+    public static function paratextTypes(): array
+    {
+        return [TitleType::PREFACE, TitleType::POSTFACE, TitleType::BIO, TitleType::BIBLIO, TitleType::LETTRE,
+                TitleType::ARTICLE, TitleType::CHANSON, TitleType::POEME];
+    }
+
     public function getLabel(): ?string
     {
         return match ($this) {

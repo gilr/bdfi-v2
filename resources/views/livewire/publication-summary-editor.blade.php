@@ -100,7 +100,7 @@
                             @php($isMain = $main && $main->id === $t->id)
                             <tr class="border border-blue-500 {{ $isMain ? 'bg-yellow-50' : '' }}" wire:key="toc-{{ $t->id }}">
                                 <td class="py-1 px-2 border border-blue-500">
-                                    @if($isMain)
+                                    @if($isMain && !$siblings)
                                         <span class="font-mono">1</span>
                                     @else
                                         <input type="text" wire:model="rows.{{ $t->id }}.order" maxlength="4" class="w-14 border rounded bg-yellow-100 font-mono">
@@ -112,7 +112,7 @@
                                     @else
                                         <select wire:model="rows.{{ $t->id }}.level" class="w-20 border rounded bg-yellow-100">
                                             @foreach ($levels as $l)
-                                                @if ($l !== '0')
+                                                @if ($l !== '0' || $siblings)
                                                     <option value="{{ $l }}">{{ $l }}</option>
                                                 @endif
                                             @endforeach
@@ -150,6 +150,11 @@
                 </table>
                 <div class="text-xs text-gray-500 mb-2">
                     Niveaux : 0 contenu principal (racine) · 0.5 et 1.5 sections · 1 texte du sommaire · 2 et plus sous-niveaux. Les ordres sont renumérotés de 1 à n à l'enregistrement.
+                    @if ($siblings)
+                        Pour ce type de publication, les paratextes (préface, postface, mot de l'éditeur...) se mettent aussi au niveau 0, à côté du contenu principal.
+                    @else
+                        Pour ce type de publication, seul le conteneur est au niveau 0 ; tous les autres textes sont dessous.
+                    @endif
                     « Retirer » rompt seulement le rattachement à cette publication.
                 </div>
                 <button wire:click="saveRows" @disabled(! auth()->user()?->hasMemberRole()) class="bg-blue-400 text-white px-3 py-1 rounded disabled:opacity-50 disabled:cursor-not-allowed">Enregistrer les rattachements</button>
@@ -269,7 +274,7 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-2 mb-1">
                         <label for="n_pub_vo" class="w-32 font-semibold">Publi. d'origine</label>
-                        <input id="n_pub_vo" wire:model="new.pub_vo" maxlength="256" class="w-full border rounded bg-yellow-100 max-w-xl" placeholder="Revue ou recueil de première publication">
+                        <input id="n_pub_vo" wire:model="new.pub_vo" maxlength="256" class="w-full border rounded bg-yellow-100 max-w-xl" placeholder="Support/revue de première publication en VO">
                     </div>
                     <div class="flex flex-wrap items-center gap-2 mb-1">
                         <label for="n_translators" class="w-32 font-semibold">Traducteur(s)</label>
@@ -316,10 +321,10 @@
                         @if($main)
                             <label for="n_level">Niveau</label>
                             <select id="n_level" wire:model="new.level" class="w-20 border rounded bg-yellow-100">
-                                @foreach ($levels as $l) @if ($l !== '0') <option value="{{ $l }}">{{ $l }}</option> @endif @endforeach
+                                @foreach ($levels as $l) @if ($l !== '0' || $siblings) <option value="{{ $l }}">{{ $l }}</option> @endif @endforeach
                             </select>
                         @else
-                            <span class="text-sm">contenu principal : niveau 0, en premier</span>
+                            <span class="text-sm">contenu principal : niveau 0{{ $siblings ? '' : ', en premier' }}</span>
                         @endif
                         <label for="n_sp" class="ml-2">Pages</label>
                         <input id="n_sp" wire:model="new.start_page" maxlength="8" class="w-14 border rounded bg-yellow-100 font-mono px-1" aria-label="Page de début">

@@ -92,10 +92,27 @@ class PublicationSummaryEditor extends Component
             ->with('title.authors')->orderBy('order')->orderBy('id')->get();
     }
 
-    /** Contenu principal : la première ligne de niveau 0 */
+    /** Le sommaire peut-il avoir d'autres textes que le contenu principal au niveau 0 (paratextes) ? Voir PublicationContent. */
+    private function siblings(): bool
+    {
+        return (bool) $this->publication()?->type->allowsLevelZeroSiblings();
+    }
+
+    /**
+     * Contenu principal : la première ligne de niveau 0 pour un omnibus ou un périodique (conteneur unique) ; pour
+     * les autres types, le premier texte de niveau 0 d'un type admis pour la publication (les paratextes, au même
+     * niveau, ne sont pas le contenu principal).
+     */
     private function mainOf(Collection $toc): ?TableOfContent
     {
-        return $toc->first(fn ($t) => (float) $t->level === 0.0);
+        $level0 = $toc->filter(fn ($t) => (float) $t->level === 0.0);
+        if (!$this->siblings()) {
+            return $level0->first();
+        }
+
+        $admitted = array_map(fn ($t) => $t->value, $this->publication()->type->mainContentTypes());
+
+        return $level0->first(fn ($t) => in_array($t->title->type?->value, $admitted, true));
     }
 
     private static function levelKey($level): string
@@ -166,9 +183,12 @@ class PublicationSummaryEditor extends Component
         $toc = $this->toc();
         $main = $this->mainOf($toc);
 
+        // Omnibus ou périodique : seul le conteneur est au niveau 0. Les autres types admettent des paratextes
+        // (préface, postface...) au niveau 0, à côté du contenu principal.
+        $siblings = $this->siblings();
         foreach ($toc as $t) {
             $row = $this->rows[$t->id] ?? null;
-            if ($row && $main?->id !== $t->id && (float) $row['level'] === 0.0) {
+            if (!$siblings && $row && $main?->id !== $t->id && (float) $row['level'] === 0.0) {
                 $this->addError("rows.{$t->id}.level", 'Seul le contenu principal est au niveau 0 : choisissez un niveau supérieur.');
             }
         }
@@ -176,7 +196,7 @@ class PublicationSummaryEditor extends Component
             return;
         }
 
-        DB::transaction(function () use ($toc, $main) {
+        DB::transaction(function () use ($toc, $main, $siblings) {
             foreach ($toc as $t) {
                 $row = $this->rows[$t->id] ?? null;
                 if (!$row) {
@@ -184,7 +204,8 @@ class PublicationSummaryEditor extends Component
                 }
                 $isMain = $main?->id === $t->id;
                 $values = [
-                    'order'      => $isMain ? 1 : (int) $row['order'],
+                    // Le contenu principal reste au niveau 0, et en premier sauf s'il a des frères (la préface peut le précéder)
+                    'order'      => $isMain && !$siblings ? 1 : (int) $row['order'],
                     'level'      => $isMain ? 0 : (float) $row['level'],
                     'start_page' => filled($row['start_page']) ? trim($row['start_page']) : null,
                     'end_page'   => filled($row['end_page']) ? trim($row['end_page']) : null,
@@ -201,12 +222,12 @@ class PublicationSummaryEditor extends Component
         $this->notice = 'Sommaire enregistré.';
     }
 
-    /** Ordres consécutifs à partir de 1, le contenu principal en premier */
+    /** Ordres consécutifs à partir de 1 ; le contenu principal en premier, sauf s'il peut avoir des frères au niveau 0 */
     private function renumber(): void
     {
         $toc = $this->toc();
         $main = $this->mainOf($toc);
-        $sorted = $main ? $toc->reject(fn ($t) => $t->id === $main->id)->prepend($main) : $toc;
+        $sorted = $main && !$this->siblings() ? $toc->reject(fn ($t) => $t->id === $main->id)->prepend($main) : $toc;
 
         foreach ($sorted->values() as $i => $t) {
             if ((int) $t->order !== $i + 1) {
@@ -306,8 +327,9 @@ class PublicationSummaryEditor extends Component
             return;
         }
 
+        // Au niveau 0 pour une publication qui admet des paratextes (préface, postface... à côté du contenu principal)
         TableOfContent::create([
-            'publication_id' => $this->publicationId, 'title_id' => $title->id, 'level' => 1,
+            'publication_id' => $this->publicationId, 'title_id' => $title->id, 'level' => $this->siblings() ? 0 : 1,
             'order' => (int) $toc->max('order') + 1,
         ]);
 
@@ -335,7 +357,9 @@ class PublicationSummaryEditor extends Component
         }
 
         DB::transaction(function () use ($title) {
-            TableOfContent::create(['publication_id' => $this->publicationId, 'title_id' => $title->id, 'level' => 0, 'order' => 1]);
+            $others = $this->toc();   // paratextes déjà présents : le contenu principal vient après, à ajuster
+            TableOfContent::create(['publication_id' => $this->publicationId, 'title_id' => $title->id, 'level' => 0,
+                'order' => $others->isEmpty() ? 1 : (int) $others->max('order') + 1]);
             $this->renumber();
         });
 
@@ -385,7 +409,7 @@ class PublicationSummaryEditor extends Component
             'synopsis'        => '',
             'information'     => '',
             'private'         => '',
-            'level'           => $isMain ? '0' : '1',
+            'level'           => $isMain ? '0' : ($publication->type->allowsLevelZeroSiblings() ? '0' : '1'),
             'start_page'      => '',
             'end_page'        => '',
         ];
@@ -525,7 +549,7 @@ class PublicationSummaryEditor extends Component
         // Contenu principal : titre et auteurs de la publication, niveau 0 ; les autres textes ne peuvent pas être au niveau 0
         $name = $isMain ? $publication->name : BookLookup::norm($this->new['name']);
         $authorIds = $isMain ? $publication->authors->pluck('id')->all() : array_keys($this->newAuthors);
-        if (!$isMain && (float) $this->new['level'] === 0.0) {
+        if (!$isMain && !$publication->type->allowsLevelZeroSiblings() && (float) $this->new['level'] === 0.0) {
             $this->addError('new.level', 'Seul le contenu principal est au niveau 0 : choisissez un niveau supérieur.');
 
             return;
@@ -574,7 +598,7 @@ class PublicationSummaryEditor extends Component
             TableOfContent::create([
                 'publication_id' => $this->publicationId, 'title_id' => $title->id,
                 'level'          => $isMain ? 0 : (float) $n['level'],
-                'order'          => $isMain ? 1 : (int) $toc->max('order') + 1,
+                'order'          => $isMain && $toc->isEmpty() ? 1 : (int) $toc->max('order') + 1,
                 'start_page'     => filled($n['start_page']) ? trim($n['start_page']) : null,
                 'end_page'       => filled($n['end_page']) ? trim($n['end_page']) : null,
             ]);
@@ -618,7 +642,8 @@ class PublicationSummaryEditor extends Component
                 ? Title::with('authors:id,name,first_name')->whereIn('id', $this->duplicates)->get()->map(fn ($t) => $this->titleCard($t))->all()
                 : [],
             'levels'         => self::LEVELS,
-            'newTypes'       => $publication ? $this->allowedTypes($main === null, $publication) : [],
+            'siblings'       => (bool) $publication?->type->allowsLevelZeroSiblings(),
+            'newTypes'      => $publication ? $this->allowedTypes($main === null, $publication) : [],
             'novelizations'  => IsNovelization::cases(),
         ]);
     }

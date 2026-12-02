@@ -24,6 +24,7 @@ final class CriticalReports
             ['label' => 'Dates auteurs erronées', 'count' => AuthorDateErrors::count(), 'url' => '/admin/rapports/dates-bizarres'],
             ['label' => 'Textes : fr avant original', 'count' => TitleDateErrors::count(), 'url' => '/admin/rapports/textes-dates'],
             ['label' => 'Ouvrages avant leurs textes', 'count' => PublicationTextDateErrors::count(), 'url' => '/admin/rapports/publications-dates-textes'],
+            ['label' => 'Type ouvrage / contenu', 'count' => PublicationContentTypeErrors::count(), 'url' => '/admin/rapports/publications-types-contenus'],
         ]);
     }
 

@@ -93,7 +93,7 @@ class CriticalReportsTest extends TestCase
             ->assertSee('/admin/rapports/erreurs-variantes', false)
             ->assertSee('/admin/rapports/dates-bizarres', false);
 
-        $this->assertSame([1, 1, 1, 0, 0], array_column(CriticalReports::counters(), 'count'));
+        $this->assertSame([1, 1, 1, 0, 0, 0], array_column(CriticalReports::counters(), 'count'));
     }
 
     public function test_author_date_errors_are_detected(): void

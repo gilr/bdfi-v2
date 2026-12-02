@@ -107,15 +107,61 @@ class PublicationSummaryTest extends TestCase
         $this->assertSame(3, (int) $a->fresh()->order);
     }
 
-    public function test_only_the_main_content_is_level_zero(): void
+    public function test_omnibus_and_periodical_have_a_single_level_zero_text(): void
     {
-        $this->attach($this->title('Silo'), 0, 1);
-        $a = $this->attach($this->title('Texte A'), 1, 2);
+        foreach (['omnibus', 'periodique'] as $type) {
+            $this->publication->update(['type' => $type]);
+            TableOfContent::where('publication_id', $this->publication->id)->delete();
+            $this->attach($this->title('Conteneur ' . $type, ['type' => $type === 'omnibus' ? 'omnibus' : 'magazine']), 0, 1);
+            $a = $this->attach($this->title('Texte A ' . $type), 1, 2);
+
+            $this->editor()
+                ->set("rows.{$a->id}.level", '0')
+                ->call('saveRows')
+                ->assertHasErrors("rows.{$a->id}.level");
+        }
+    }
+
+    public function test_novel_publication_accepts_paratexts_at_level_zero_in_the_chosen_order(): void
+    {
+        $preface = $this->attach($this->title('Préface', ['type' => 'preface']), 0, 1);
+        $novel = $this->attach($this->title('Silo'), 0, 2);   // le roman, après la préface
+        $postface = $this->attach($this->title('Postface', ['type' => 'postface']), 0, 3);
 
         $this->editor()
-            ->set("rows.{$a->id}.level", '0')
+            ->assertSet("rows.{$novel->id}.level", '0')
+            ->set("rows.{$postface->id}.start_page", '253')
             ->call('saveRows')
-            ->assertHasErrors("rows.{$a->id}.level");
+            ->assertHasNoErrors();
+
+        // Le contenu principal est le roman (type admis), pas la préface ; l'ordre saisi est respecté
+        $this->assertSame([1, 2, 3], [(int) $preface->fresh()->order, (int) $novel->fresh()->order, (int) $postface->fresh()->order]);
+        $this->assertSame('253', $postface->fresh()->start_page);
+        foreach ([$preface, $novel, $postface] as $row) {
+            $this->assertEquals(0.0, (float) $row->fresh()->level);
+        }
+    }
+
+    public function test_added_text_defaults_to_level_zero_for_a_novel_and_one_for_a_container(): void
+    {
+        $this->attach($this->title('Silo'), 0, 1);
+        $paratext = $this->title('Préface', ['type' => 'preface'], false);
+        $this->editor()->call('attach', $paratext->id);
+        $this->assertEquals(0.0, (float) TableOfContent::where('title_id', $paratext->id)->value('level'));
+
+        TableOfContent::query()->delete();
+        $this->publication->update(['type' => 'omnibus']);
+        $this->attach($this->title('Omnibus', ['type' => 'omnibus']), 0, 1);
+        $text = $this->title('Un roman du tome', [], false);
+        $this->editor()->call('attach', $text->id);
+        $this->assertEquals(1.0, (float) TableOfContent::where('title_id', $text->id)->value('level'));
+    }
+
+    public function test_main_content_is_missing_when_only_paratexts_are_at_level_zero(): void
+    {
+        $this->attach($this->title('Préface', ['type' => 'preface']), 0, 1);
+
+        $this->editor()->assertSee('pas de contenu principal');
     }
 
     public function test_remove_breaks_the_link_but_never_for_main_content(): void

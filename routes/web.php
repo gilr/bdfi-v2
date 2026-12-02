@@ -239,6 +239,7 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
 
             // Labs : essais divers
             Route::get('/admin/labs', [ToolController::class, 'labIndex'])->name('admin/labs');
+            Route::get('/admin/labs/livres-3d', [ToolController::class, 'labBooks3d']);
 
             // Gestion des Téléchargement tables - générique multi-modèle
             Route::get('/admin/telechargements', [DownloadController::class, 'index']);

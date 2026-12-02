@@ -255,10 +255,17 @@
 </script>
 @endonce
 
+@php($livre3dConfig = json_encode(compact('front', 'back', 'spine', 'spineColor', 'pages')))
+@if ($slot->isEmpty())
 <button type="button" {{ $attributes->merge(['class' => 'livre3d-btn']) }} title="Afficher le livre en volume"
-        onclick="Livre3D.open({{ json_encode(compact('front', 'back', 'spine', 'spineColor', 'pages')) }})">
+        data-livre3d onclick="Livre3D.open({{ $livre3dConfig }})">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/>
     </svg>
     {{ $label }}
 </button>
+@else
+{{-- Avec un contenu (<x-front.livre-3d ...>Titre</x-front.livre-3d>) : ce contenu devient le lien d'ouverture --}}
+<a href="#" {{ $attributes }} title="Afficher le livre en volume"
+   data-livre3d onclick="event.preventDefault(); event.stopPropagation(); Livre3D.open({{ $livre3dConfig }})">{{ $slot }}</a>
+@endif

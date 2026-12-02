@@ -105,6 +105,7 @@ class GuestRoleAccessTest extends AccessTestCase
         ['GET', '/admin/outils/telecharge-format'],
         // Labs : essais divers, pas de règle définie pour l'invité
         ['GET', '/admin/labs'],
+        ['GET', '/admin/labs/livres-3d'],
     ];
 
     private User $guest;

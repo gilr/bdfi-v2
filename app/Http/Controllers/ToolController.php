@@ -21,6 +21,21 @@ class ToolController extends Controller
         return view('admin.labs.index');   // zone Labs (essais divers)
     }
 
+    /** Labs : ouvrages disposant d'une couverture, d'une 4e et d'un dos, à afficher en livre 3D */
+    public function labBooks3d()
+    {
+        $publications = \App\Models\Publication::query()
+            ->where('cover_front', '<>', '')
+            ->where('cover_back', '<>', '')
+            ->where('cover_spine', '<>', '')
+            ->with(['publisher:id,name', 'collections:id,name'])
+            ->orderBy('approximate_parution')
+            ->orderBy('name')
+            ->get();
+
+        return view('admin.labs.livres-3d', compact('publications'));
+    }
+
     /**
      * Responds to requests post & get /tools/ConvertContent
      *

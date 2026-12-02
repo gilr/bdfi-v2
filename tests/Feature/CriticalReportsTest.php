@@ -86,9 +86,9 @@ class CriticalReportsTest extends TestCase
 
         $this->get('/admin')
             ->assertOk()
-            ->assertSee('Ouvrage sans contenu')
+            ->assertSee('Ouvrages sans contenu')
             ->assertSee('Erreurs sur variantes')
-            ->assertSee('Dates d&#039;auteurs erronées', false)
+            ->assertSee('Dates auteurs erronées', false)
             ->assertSee('/admin/rapports/publications-sans-contenu', false)
             ->assertSee('/admin/rapports/erreurs-variantes', false)
             ->assertSee('/admin/rapports/dates-bizarres', false);

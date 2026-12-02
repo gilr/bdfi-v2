@@ -19,9 +19,9 @@ final class CriticalReports
     public static function counters(): array
     {
         return Cache::remember(self::CACHE_KEY, self::CACHE_SECONDS, fn () => [
-            ['label' => 'Ouvrage sans contenu', 'count' => PublicationsWithoutContent::count(), 'url' => '/admin/rapports/publications-sans-contenu'],
+            ['label' => 'Ouvrages sans contenu', 'count' => PublicationsWithoutContent::count(), 'url' => '/admin/rapports/publications-sans-contenu'],
             ['label' => 'Erreurs sur variantes', 'count' => VariantErrors::count(), 'url' => '/admin/rapports/erreurs-variantes'],
-            ['label' => 'Dates d\'auteurs erronées', 'count' => AuthorDateErrors::count(), 'url' => '/admin/rapports/dates-bizarres'],
+            ['label' => 'Dates auteurs erronées', 'count' => AuthorDateErrors::count(), 'url' => '/admin/rapports/dates-bizarres'],
         ]);
     }
 

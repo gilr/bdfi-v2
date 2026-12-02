@@ -3,23 +3,13 @@
         <x-application-logo />
     </div>
 
-    <div class="mt-4 text-lg">
+    <div class="mt-4">
         @if (auth()->user()->hasGuestRole())
-        Zone générale de l'administration BDFI. Cette zone offre :
-        <ul class="list-inside list-disc text-sm text-gray-700">
-            <li> Des formulaires de création rapide : auteur ou ouvrage à paraître par exemple</li>
-            <li> Des outils  et rapports de détections d'erreurs potentielles</li>
-            <li> Le backup des tables au format CSV brut</li>
-            <li> L'accès à la gestion fine des tables au travers des menus Filament : <x-admin.link lien='/filament'>gestion des tables</x-admin.link></li>
-        </ul>
+            Cette zone propose des formulaires de création rapide et des rapports, permet le backup des tables au format CSV brut, et offre l'accès à la gestion fine des tables au travers des menus "Filament".
         @else
-        Espace contributeur BDFI. Cet espace vous permet :
-        <ul class="list-inside list-disc text-sm text-gray-700">
-            <li> De proposer l'ajout d'ouvrages non encore référencés, qui seront ensuite vérifiés et validés par l'équipe BDFI</li>
-            <li> De vérifier rapidement l'existence d'un auteur, d'un éditeur, d'une collection, d'un ouvrage ou d'un texte</li>
-            <li> De consulter les rapports listant les informations manquantes ou à vérifier</li>
-        </ul>
+            Cette espace contributeur vous permet de proposer l'ajout d'ouvrages non encore référencés, qui seront ensuite vérifiés et validés par l'équipe BDFI, de vérifier rapidement l'existence d'un auteur, d'un éditeur, d'une collection, d'un ouvrage ou d'un texte, et de consulter les rapports offert par l'administration.
         @endif
+        Passez par le menu ou via les quelques raccourcis ci-dessous.
     </div>
 </div>
 
@@ -30,21 +20,13 @@
         <div class="flex items-center">
             <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" class="w-8 h-8 text-gray-400"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
             @if (auth()->user()->hasGuestRole())
-            <div class="ml-4 text-lg text-gray-600 leading-7 font-semibold"><a href="admin/formulaires">Formulaires de modif rapide</a></div>
+            <div class="ml-4 text-lg text-gray-600 leading-7 font-semibold"><a href="admin/formulaires">Formulaires rapides</a></div>
             @else
             <div class="ml-4 text-lg text-gray-600 leading-7 font-semibold"><a href="admin/formulaires">Propositions</a></div>
             @endif
         </div>
 
         <div class="ml-12">
-            <div class="mt-2 text-sm text-gray-500">
-                @if (auth()->user()->hasGuestRole())
-                Création rapide de fiche, proposition pour les non-encore-membres, validation de propositions. Passer par le menu "formulaires" ou cliquer sur "Formulaires de modif rapide" ci-dessus pour la liste complète.
-                @else
-                Proposer l'ajout d'un ouvrage, après avoir vérifié qu'il n'est pas déjà référencé. Passer par le menu "formulaires" ou cliquer sur "Propositions" ci-dessus pour les vérifications rapides.
-                @endif
-            </div>
-
             @if (auth()->user()->hasGuestRole())
             <a href="admin/formulaires/ajout-auteur">
                 <div class="mt-2 flex items-center text-sm font-semibold text-indigo-700">
@@ -70,12 +52,28 @@
                     </div>
                 </div>
             </a>
+            <a href="admin/formulaires/ajout-editeur">
+                <div class="mt-2 flex items-center text-sm font-semibold text-indigo-700">
+                    Ajouter un éditeur
+                    <div class="ml-1 text-indigo-500">
+                        <svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+                    </div>
+                </div>
+            </a>
             @endif
 
             @if (auth()->user()->isProponent() || auth()->user()->isGuest())
             <a href="admin/formulaires/proposer-publication">
                 <div class="mt-2 flex items-center text-sm font-semibold text-indigo-700">
                     Proposer l'ajout d'une publication non référencée
+                    <div class="ml-1 text-indigo-500">
+                        <svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+                    </div>
+                </div>
+            </a>
+            <a href="admin/formulaires/mes-propositions">
+                <div class="mt-2 flex items-center text-sm font-semibold text-indigo-700">
+                    Voir l'état de mes propositions
                     <div class="ml-1 text-indigo-500">
                         <svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
                     </div>
@@ -92,13 +90,9 @@
         </div>
 
         <div class="ml-12">
-            <div class="mt-2 text-sm text-gray-500">
-                Ensemble de rapports listant des éléments potentiellement erronés ou à compléter. Cliquer sur "Rapports" ci-dessus pour la liste complète.
-            </div>
-
             <a href="admin/rapports/dates-bizarres">
                 <div class="mt-2 flex items-center text-sm font-semibold text-indigo-700">
-                    Dates circa ou à surveiller
+                    Dates "circa"
                     <div class="ml-1 text-indigo-500">
                         <svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
                     </div>
@@ -136,7 +130,7 @@
     <div class="p-6 border-t border-gray-200">
         <div class="flex items-center">
             <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" class="w-8 h-8 text-gray-400"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-            <div class="ml-4 text-lg text-gray-600 leading-7 font-semibold"><a href="filament">gestion des tables</a></div>
+            <div class="ml-4 text-lg text-gray-600 leading-7 font-semibold"><a href="filament">Gestion des tables</a></div>
         </div>
 
         <div class="ml-12">

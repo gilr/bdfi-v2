@@ -125,7 +125,7 @@ class ContributorRoleAccessTest extends AccessTestCase
             ->assertDontSee('href="' . route('admin/outils') . '"', false)
             ->assertDontSee('href="' . route('admin/labs') . '"', false)
             ->assertDontSee('href="' . url('/filament') . '"', false)
-            ->assertSee('Espace contributeur')
+            ->assertSee('espace contributeur')
             ->assertDontSee('Backup de tables');
     }
 

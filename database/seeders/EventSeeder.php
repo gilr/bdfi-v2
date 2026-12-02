@@ -50,7 +50,7 @@ class EventSeeder extends Seeder
                 'deleted_by'   => $record->deleted_by,
             ]);
 
-            // Une occurrence par évènement (cf. database/sql/2026_11_events_phase1.sql)
+            // Une occurrence par évènement (reprise des données de la table events)
             DB::table('event_occurrences')->insert([
                 'event_id'         => $record->id,
                 'start_date'       => $record->start_date,

@@ -6,8 +6,8 @@ use Illuminate\Support\Facades\Schema;
 
 /*
  * Occurrences (éditions) d'un évènement de la table 'events'.
- * En production (mutualisé, pas d'artisan), la table est créée par le script
- * database/sql/2026_11_events_phase1.sql : garder les deux strictement identiques.
+ * En production (mutualisé, pas d'artisan), la table a été créée par un script SQL équivalent,
+ * supprimé du projet depuis : voir l'historique git.
  */
 return new class extends Migration
 {

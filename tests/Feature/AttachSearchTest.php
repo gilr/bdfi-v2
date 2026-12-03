@@ -17,7 +17,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-/** Listes de recherche de l'action "attacher" dans la fiche publication Filament */
+/** Listes de recherche et rattachements de l'action "attacher" dans la fiche publication Filament */
 class AttachSearchTest extends TestCase
 {
     use RefreshDatabase;
@@ -37,6 +37,20 @@ class AttachSearchTest extends TestCase
             'is_genre' => 'oui', 'genre_stat' => 'sf', 'target_audience' => 'inconnu']);
     }
 
+    /** Texte déjà présent dans trois publications (ouvrage dupliqué), avec un id différent de ceux des liens (1 à 3) */
+    private function titleInSeveralPublications(): Title
+    {
+        for ($i = 0; $i < 9; $i++) {
+            $this->title("Autre texte {$i}");
+        }
+        $title = $this->title('Silo');
+        foreach (['Silo', 'Silo', 'Silo'] as $name) {
+            TableOfContent::create(['publication_id' => $this->publication($name)->id, 'title_id' => $title->id, 'level' => 0, 'order' => 1]);
+        }
+
+        return $title;
+    }
+
     /** Résultats de la recherche du champ "attacher" d'un onglet */
     private function searchResults(string $manager, Publication $owner, string $search): array
     {
@@ -52,15 +66,36 @@ class AttachSearchTest extends TestCase
 
     public function test_a_text_present_in_several_publications_is_listed_once_with_its_own_id(): void
     {
-        $this->title('Autre texte');                    // pour que l'id du texte ne se confonde pas avec celui d'un lien
-        $title = $this->title('Silo');
-        foreach (['Silo', 'Silo', 'Silo'] as $name) {   // même ouvrage dupliqué
-            TableOfContent::create(['publication_id' => $this->publication($name)->id, 'title_id' => $title->id, 'level' => 0, 'order' => 1]);
-        }
+        $title = $this->titleInSeveralPublications();
 
         $results = $this->searchResults(TitlesRelationManager::class, $this->publication('Autre ouvrage'), 'Silo');
 
         $this->assertSame([$title->id], array_keys($results));
+    }
+
+    public function test_attaching_a_text_present_elsewhere_links_that_very_text(): void
+    {
+        $title = $this->titleInSeveralPublications();
+        $target = $this->publication('Autre ouvrage');
+        $this->actingAs(User::factory()->role(UserRole::SYSADMIN)->create());
+
+        Livewire::test(TitlesRelationManager::class, ['ownerRecord' => $target, 'pageClass' => EditPublication::class])
+            ->callTableAction('attach', data: ['recordId' => $title->id, 'order' => 1, 'level' => 0])
+            ->assertHasNoTableActionErrors();
+
+        $this->assertSame([$title->id], TableOfContent::where('publication_id', $target->id)->pluck('title_id')->all());
+    }
+
+    public function test_the_order_of_a_link_defaults_to_one(): void
+    {
+        $this->actingAs(User::factory()->role(UserRole::SYSADMIN)->create());
+        $owner = $this->publication('Cible');
+
+        foreach ([TitlesRelationManager::class, CollectionsRelationManager::class] as $manager) {
+            Livewire::test($manager, ['ownerRecord' => $owner, 'pageClass' => EditPublication::class])
+                ->mountTableAction('attach')
+                ->assertTableActionDataSet(['order' => 1]);
+        }
     }
 
     public function test_an_author_present_in_several_publications_is_listed_once_with_its_own_id(): void

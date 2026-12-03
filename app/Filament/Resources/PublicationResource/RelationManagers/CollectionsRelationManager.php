@@ -23,7 +23,7 @@ class CollectionsRelationManager extends RelationManager
         {
             return $form
                 ->schema([
-                Forms\Components\TextInput::make('order')
+                Forms\Components\TextInput::make('order')->default(1)
                     ->label ('ordre')
                     ->helperText ('Ordre de l\'ouvrage dans la collection')
                     ->numeric()
@@ -43,7 +43,7 @@ class CollectionsRelationManager extends RelationManager
             return $form->schema([
                 Forms\Components\Section::make('Position de l\'ouvrage dans la collection')
                     ->schema([
-                        Forms\Components\TextInput::make('order')
+                        Forms\Components\TextInput::make('order')->default(1)
                             ->label('Ordre')
                             ->helperText('Ordre de l\'ouvrage dans la collection')
                             ->numeric()
@@ -84,7 +84,7 @@ class CollectionsRelationManager extends RelationManager
                     ->recordSelectSearchColumns(['name'])
                     ->form(fn (AttachAction $action): array => [
                         $action->getRecordSelect(),
-                        Forms\Components\TextInput::make('order')
+                        Forms\Components\TextInput::make('order')->default(1)
                             ->label ('ordre')
                             ->helperText ('Ordre de l\'ouvrage dans la collection')
                             ->numeric()
@@ -117,7 +117,7 @@ class CollectionsRelationManager extends RelationManager
                     ->recordSelectSearchColumns(['name'])
                     ->form(fn (AttachAction $action): array => [
                         $action->getRecordSelect(),
-                        Forms\Components\TextInput::make('order')
+                        Forms\Components\TextInput::make('order')->default(1)
                             ->label ('ordre')
                             ->helperText ('Ordre de l\'ouvrage dans la collection')
                             ->numeric()

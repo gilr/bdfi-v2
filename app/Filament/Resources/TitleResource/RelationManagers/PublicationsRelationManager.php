@@ -31,7 +31,7 @@ class PublicationsRelationManager extends RelationManager
                         ...PublicationResource::formTabs(),
                         Tabs\Tab::make('Rattachement')
                             ->schema([
-                                Forms\Components\TextInput::make('order')
+                                Forms\Components\TextInput::make('order')->default(1)
                                     ->label('Ordre de l\'élément dans l\'ouvrage')
                                     ->helperText('L\'ordre commence à 1')
                                     ->numeric()
@@ -89,7 +89,7 @@ class PublicationsRelationManager extends RelationManager
                     ->recordSelectSearchColumns(['name'])
                     ->form(fn (AttachAction $action): array => [
                         $action->getRecordSelect(),
-                        Forms\Components\TextInput::make('order')
+                        Forms\Components\TextInput::make('order')->default(1)
                             ->label ('ordre de l\'élément dans l\'ouvrage.')
                             ->helperText('L\'ordre commence à 1')
                             ->numeric()

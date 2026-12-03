@@ -37,7 +37,7 @@ class PublicationsRelationManager extends RelationManager
                     ->searchable(['name']),
                 Section::make('Position dans la relation avec la collection')
                     ->schema([
-                        Forms\Components\TextInput::make('order')->required(),
+                        Forms\Components\TextInput::make('order')->default(1)->required(),
                         Forms\Components\TextInput::make('number')->required(),
                      ])
                     ->columns(2),
@@ -105,7 +105,7 @@ class PublicationsRelationManager extends RelationManager
                 Tables\Actions\AttachAction::make()
                     ->form(fn (AttachAction $action): array => [
                         $action->getRecordSelect(),
-                        Forms\Components\TextInput::make('order')
+                        Forms\Components\TextInput::make('order')->default(1)
                             ->numeric(),
                         Forms\Components\TextInput::make('number')
                             ->required(),
@@ -132,7 +132,7 @@ class PublicationsRelationManager extends RelationManager
                 Tables\Actions\AttachAction::make()
                     ->form(fn (AttachAction $action): array => [
                         $action->getRecordSelect(),
-                        Forms\Components\TextInput::make('order')
+                        Forms\Components\TextInput::make('order')->default(1)
                             ->numeric(),
                         Forms\Components\TextInput::make('number')
                             ->required(),

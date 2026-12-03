@@ -10,6 +10,7 @@ use Filament\Tables\Table;
 use Filament\Tables\Actions\AttachAction;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use App\Filament\Resources\TitleResource;
 use App\Models\Title;
@@ -36,13 +37,14 @@ class TitlesRelationManager extends RelationManager
     }
 
     /**
-     * Liste de recherche de l'action "attacher" : la requête de Filament joint la table du sommaire sans contrainte,
-     * donc un texte déjà présent dans plusieurs publications y apparaît une fois par publication. On ne garde que
-     * les colonnes du texte, une seule fois.
+     * La relation Publication->titles est triée sur des colonnes de la table du sommaire (order, id). Pour l'action
+     * "attacher", Filament recopie ces colonnes dans le SELECT sans les renommer : table_of_content.id remplaçait
+     * alors l'id du texte (liste en double, et rattachement du mauvais texte, ou clé étrangère invalide). Le tri
+     * de l'onglet est assuré par defaultSort('order') : on retire donc celui de la relation ici.
      */
-    public static function distinctOptions(Builder $query): Builder
+    public function getRelationship(): Relation | Builder
     {
-        return $query->reorder()->select('titles.*')->distinct();
+        return parent::getRelationship()->reorder();
     }
 
     public function form(Form $form): Form
@@ -51,7 +53,7 @@ class TitlesRelationManager extends RelationManager
         {
             return $form
                 ->schema([
-                Forms\Components\TextInput::make('order')
+                Forms\Components\TextInput::make('order')->default(1)
                     ->label ('ordre de l\'élément dans l\'ouvrage.')
                     ->numeric()
                     ->required(),
@@ -104,10 +106,9 @@ class TitlesRelationManager extends RelationManager
 //                Tables\Actions\CreateAction::make(),
                 Tables\Actions\AttachAction::make()
                     ->recordSelectSearchColumns(['name', 'title_vo'])
-                    ->recordSelectOptionsQuery(fn (Builder $query) => static::distinctOptions($query))
                     ->form(fn (AttachAction $action): array => [
                         $action->getRecordSelect(),
-                        Forms\Components\TextInput::make('order')
+                        Forms\Components\TextInput::make('order')->default(1)
                             ->label ('ordre de l\'élément dans l\'ouvrage.')
                             ->helperText('L\'ordre commence à 1')
                             ->numeric()
@@ -147,10 +148,9 @@ class TitlesRelationManager extends RelationManager
 //                Tables\Actions\CreateAction::make(),
                 Tables\Actions\AttachAction::make()
                     ->recordSelectSearchColumns(['name', 'title_vo'])
-                    ->recordSelectOptionsQuery(fn (Builder $query) => static::distinctOptions($query))
                     ->form(fn (AttachAction $action): array => [
                         $action->getRecordSelect(),
-                        Forms\Components\TextInput::make('order')
+                        Forms\Components\TextInput::make('order')->default(1)
                             ->label ('ordre de l\'élément dans l\'ouvrage.')
                             ->helperText('L\'ordre commence à 1')
                             ->numeric()

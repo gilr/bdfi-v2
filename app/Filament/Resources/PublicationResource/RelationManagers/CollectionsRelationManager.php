@@ -36,8 +36,28 @@ class CollectionsRelationManager extends RelationManager
         }
         else
         {
-            // Re-utilisation de la form de vue/modification
-            return CollectionResource::form($form);
+            // Re-utilisation de la form de vue/création, complétée des données de rattachement (table pivot) :
+            // à la création, elles sont enregistrées avec le lien ; en consultation, elles sont lues sur le pivot.
+            $form = CollectionResource::form($form);
+
+            return $form->schema([
+                Forms\Components\Section::make('Position de l\'ouvrage dans la collection')
+                    ->schema([
+                        Forms\Components\TextInput::make('order')
+                            ->label('Ordre')
+                            ->helperText('Ordre de l\'ouvrage dans la collection')
+                            ->numeric()
+                            ->required()
+                            ->afterStateHydrated(fn ($component, $record) => $record?->pivot ? $component->state($record->pivot->order) : null),
+                        Forms\Components\TextInput::make('number')
+                            ->label('Numéro')
+                            ->helperText('Numéro dans la collection - Ne renseigner que s\'il existe')
+                            ->maxLength(16)
+                            ->afterStateHydrated(fn ($component, $record) => $record?->pivot ? $component->state($record->pivot->number) : null),
+                    ])
+                    ->columns(2),
+                ...$form->getComponents(withHidden: true),
+            ]);
         }
     }
 

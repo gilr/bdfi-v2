@@ -53,8 +53,22 @@ class CriticalReportsTest extends TestCase
 
         $ids = PublicationsWithoutContent::query()->pluck('id')->all();
 
-        $this->assertEqualsCanonicalizing([$without->id, $announced->id], $ids);
-        $this->assertSame(2, PublicationsWithoutContent::count());
+        // Les annoncées ne sont pas critiques : listées à part, non comptées
+        $this->assertSame([$without->id], $ids);
+        $this->assertSame(1, PublicationsWithoutContent::count());
+        $this->assertSame([$announced->id], PublicationsWithoutContent::announcedQuery()->pluck('id')->all());
+    }
+
+    public function test_report_page_lists_announced_publications_apart(): void
+    {
+        $this->publication('Future sans contenu', 'annonce');
+        $this->actingAs(User::factory()->role(UserRole::MEMBER)->create());
+
+        $this->get('/admin/rapports/publications-sans-contenu')
+            ->assertOk()
+            ->assertSee('Aucune publication sans contenu')
+            ->assertSee('Future sans contenu')
+            ->assertSee('non critique');
     }
 
     public function test_report_page_lists_them_with_links(): void

@@ -35,6 +35,16 @@ class TitlesRelationManager extends RelationManager
         return $ownerRecord->titles()->exists() ? null : 'Aucun contenu : le contenu principal est indispensable.';
     }
 
+    /**
+     * Liste de recherche de l'action "attacher" : la requête de Filament joint la table du sommaire sans contrainte,
+     * donc un texte déjà présent dans plusieurs publications y apparaît une fois par publication. On ne garde que
+     * les colonnes du texte, une seule fois.
+     */
+    public static function distinctOptions(Builder $query): Builder
+    {
+        return $query->reorder()->select('titles.*')->distinct();
+    }
+
     public function form(Form $form): Form
     {
         if ($form->getOperation() === 'edit')
@@ -94,6 +104,7 @@ class TitlesRelationManager extends RelationManager
 //                Tables\Actions\CreateAction::make(),
                 Tables\Actions\AttachAction::make()
                     ->recordSelectSearchColumns(['name', 'title_vo'])
+                    ->recordSelectOptionsQuery(fn (Builder $query) => static::distinctOptions($query))
                     ->form(fn (AttachAction $action): array => [
                         $action->getRecordSelect(),
                         Forms\Components\TextInput::make('order')
@@ -136,6 +147,7 @@ class TitlesRelationManager extends RelationManager
 //                Tables\Actions\CreateAction::make(),
                 Tables\Actions\AttachAction::make()
                     ->recordSelectSearchColumns(['name', 'title_vo'])
+                    ->recordSelectOptionsQuery(fn (Builder $query) => static::distinctOptions($query))
                     ->form(fn (AttachAction $action): array => [
                         $action->getRecordSelect(),
                         Forms\Components\TextInput::make('order')

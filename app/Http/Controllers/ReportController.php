@@ -277,7 +277,12 @@ class ReportController extends Controller
             ->orderBy('approximate_parution', 'desc')->orderBy('name')
             ->paginate(100);
 
-        return view('admin/rapports/publications-sans-contenu', compact('publications'));
+        $announced = PublicationsWithoutContent::announcedQuery()
+            ->with(['publisher:id,name', 'authors:id,name,first_name'])
+            ->orderBy('approximate_parution')->orderBy('name')
+            ->get();
+
+        return view('admin/rapports/publications-sans-contenu', compact('publications', 'announced'));
     }
 
     /**

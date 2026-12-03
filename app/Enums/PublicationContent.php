@@ -21,13 +21,13 @@ enum PublicationContent: string implements HasLabel {
     public function mainContentTypes(): array
     {
         $types = match ($this) {
-            self::ROMAN       => [TitleType::ROMAN, TitleType::FIXUP, TitleType::THEATRE, TitleType::LIVREJEU, TitleType::BD],
+            self::ROMAN       => [TitleType::ROMAN, TitleType::FIXUP, TitleType::THEATRE],
             self::FICTION     => [TitleType::NOUVELLE, TitleType::NOVELLA, TitleType::SHORTSHORT, TitleType::POEME, TitleType::CHANSON,
                                   TitleType::THEATRE, TitleType::SCENARIO, TitleType::RADIO],
             self::RECUEIL     => [TitleType::RECUEIL, TitleType::ANTHO, TitleType::CHRONIQUES],
             self::OMNIBUS     => [TitleType::OMNIBUS],
             self::PERIODIQUE  => [TitleType::MAGAZINE],
-            self::NON_FICTION => [TitleType::ESSAI, TitleType::GUIDE, TitleType::BIO, TitleType::BIBLIO, TitleType::ARTICLE, TitleType::LETTRE, TitleType::BD],
+            self::NON_FICTION => [TitleType::ESSAI, TitleType::GUIDE, TitleType::BIO, TitleType::BIBLIO, TitleType::ARTICLE, TitleType::LETTRE, TitleType::LIVREJEU, TitleType::BD, TitleType::JEU, TitleType::OMNIBUS],
         };
 
         return [...$types, TitleType::INCONNU];

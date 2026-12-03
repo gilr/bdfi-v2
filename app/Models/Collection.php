@@ -40,6 +40,11 @@ class Collection extends Model
         'quality' => QualityStatus::class,
     ];
 
+    // Colonne sans valeur par défaut en base (héritée de la v2 beta) : créations Filament, notamment
+    protected $attributes = [
+        'is_in_v2beta' => false,
+    ];
+
     protected $revisionEnabled = true;
 
     //Remove old revisions (works only when used with $historyLimit)

@@ -46,4 +46,26 @@ class PublicationCollectionsTabTest extends TestCase
         $this->assertEquals(3, $pivot->order);
         $this->assertSame('12', $pivot->number);
     }
+
+    public function test_short_name_defaults_to_the_name_without_parent_and_is_required_with_one(): void
+    {
+        $this->actingAs(User::factory()->role(UserRole::SYSADMIN)->create());
+        $p = $this->publication();
+        $data = ['year_start' => 1990, 'type' => 'collection', 'periodicity' => 'n-a', 'support' => 'papier',
+            'quality' => 'vide', 'order' => 1];
+        $parent = Collection::create(['name' => 'Parente', 'shortname' => 'Parente', 'year_start' => 1990, 'type' => 'collection',
+            'periodicity' => 'n-a', 'support' => 'papier', 'quality' => 'vide', 'is_in_v2beta' => false]);
+
+        // Sans parent : le nom court vide reprend le nom
+        Livewire::test(CollectionsRelationManager::class, ['ownerRecord' => $p, 'pageClass' => EditPublication::class])
+            ->callTableAction('create', data: $data + ['name' => 'Thriller'])
+            ->assertHasNoTableActionErrors();
+        $this->assertSame('Thriller', Collection::where('name', 'Thriller')->firstOrFail()->shortname);
+
+        // Avec un parent : le nom court est obligatoire
+        Livewire::test(CollectionsRelationManager::class, ['ownerRecord' => $p, 'pageClass' => EditPublication::class])
+            ->callTableAction('create', data: $data + ['name' => 'Sous-groupe', 'parent_id' => $parent->id])
+            ->assertHasTableActionErrors(['shortname' => 'required']);
+        $this->assertNull(Collection::where('name', 'Sous-groupe')->first());
+    }
 }

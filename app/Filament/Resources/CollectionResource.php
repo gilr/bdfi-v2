@@ -9,6 +9,7 @@ use App\Models\Collection;
 use App\Models\Publication;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Forms\Get;
 use Filament\Forms\Set;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -70,12 +71,15 @@ class CollectionResource extends Resource
                         ->label('Slug'),
                     Forms\Components\TextInput::make('shortname')
                         ->label('Nom court')
-                        ->required()
+                        ->helperText('Nom de la collection "la plus basse" de la hiérarchie, sans reprendre celui du parent. Obligatoire si la collection a un parent ; sinon, laissé vide, il reprend le nom.')
+                        ->required(fn (Get $get): bool => filled($get('parent_id')))
+                        ->dehydrateStateUsing(fn (?string $state, Get $get): ?string => filled($state) ? $state : $get('name'))
                         ->maxLength(128),
                     Forms\Components\TextInput::make('alt_names')
                         ->label('Variantes de nom ou autres noms usuels. Les séparer par des virgules.')
                         ->maxLength(512),
                     Forms\Components\Select::make('parent_id')
+                        ->live()
                         ->label('Collection "parente"')
                         ->helperText('A utiliser pour les sous-groupes ou séries d\'une collection principale')
                         ->relationship('parent', 'name')

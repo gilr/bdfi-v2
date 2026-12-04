@@ -146,25 +146,27 @@ class Collection extends Model
     {
        //get: fn($value) => Str::limit($this->name . " (" . $this->publisher->name . ")", 50),
         return Attribute::make(
-            get: fn($value) =>
-            $this->publisher3 !== NULL ?
-                $this->qualifiedName . " (" . $this->publisher->name . ", " . $this->publisher2->name . " et " . $this->publisher3->name .")" :
-            ($this->publisher2 !== NULL ?
-                $this->qualifiedName . " (" . $this->publisher->name . " et " . $this->publisher2->name .")" :
-                $this->qualifiedName . " (" . $this->publisher->name . ")"),
+            get: fn($value) => $this->qualifiedName . " (" . $this->publishersLabel() . ")",
         );
     }
     public function fullShortName(): Attribute
     {
        //get: fn($value) => Str::limit($this->name . " (" . $this->publisher->name . ")", 50),
         return Attribute::make(
-            get: fn($value) =>
-            $this->publisher3 !== NULL ?
-                $this->shortname . " (" . $this->publisher->name . ", " . $this->publisher2->name . " et " . $this->publisher3->name .")" :
-            ($this->publisher2 !== NULL ?
-                $this->shortname . " (" . $this->publisher->name . " et " . $this->publisher2->name .")" :
-                $this->shortname . " (" . $this->publisher->name . ")"),
+            get: fn($value) => $this->shortname . " (" . $this->publishersLabel() . ")",
         );
+    }
+
+    /** Éditeur(s) de la collection : "A", "A et B" ou "A, B et C" ; "sans éditeur" si aucun n'est renseigné */
+    private function publishersLabel(): string
+    {
+        $names = array_values(array_filter([$this->publisher?->name, $this->publisher2?->name, $this->publisher3?->name]));
+        if ($names === []) {
+            return 'sans éditeur';
+        }
+        $last = array_pop($names);
+
+        return $names === [] ? $last : implode(', ', $names) . ' et ' . $last;
     }
 
     public function recordName(): Attribute

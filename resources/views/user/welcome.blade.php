@@ -20,8 +20,7 @@
                     <ul class="hidden sm:block list-inside list-disc text-sm text-gray-700">
                         <li> La gestion de vos identifiant et addresse e-mail, ainsi que la gestion de la sécurité (page 'Profil')</li>
                         <li> Quelques personnalisations de l'affichage des pages du site ('Préférences')</li>
-                        <li> La possibilité de venir en aide à BDFI grâce à un formulaire générique présent sur toutes les pages du site</li>
-                        <li> La possibilité d'utiliser BDFI pour gérer les collections SF-F-F de ta bibliothèque</li>
+                        <li> La possibilité d'utiliser BDFI pour gérer les collections SF-F-F de votre bibliothèque</li>
                     </ul>
                 </div>
             </div>

@@ -29,7 +29,7 @@ return new class extends Migration
                 ->onDelete('restrict');
             $table->string('variant_type'); // Enum TitleVariantType
 
-            $table->string('copyright', 10)->nullable();
+            $table->string('copyright', 10)->nullable(); // Copyright (première publication) dans la langue d'origine
             $table->string('is_novelization')->default(IsNovelization::NON->value);
             $table->boolean('is_visible')->default(true);
             $table->boolean('is_serial')->default(false);
@@ -38,9 +38,9 @@ return new class extends Migration
 
             $table->text('synopsis')->nullable();
 
-            $table->string('title_vo', 512)->nullable(); // format "titre 1 / variant title" si c'est le VT qui est traduit
-            $table->string('copyright_fr', 10)->nullable();
-            $table->string('pub_vo', 256)->nullable();
+            $table->string('title_vo', 512)->nullable();        // format "titre 1 / variant title" si c'est le VT qui est traduit
+            $table->string('copyright_fr', 10)->nullable();     // Première publication en français de ce texte / cette variante
+            $table->string('pub_vo', 256)->nullable();          // Optionnel, support/revue de la première publication en VO
 
             $table->string('translators', 512)->nullable();; // format "nom prénom, nom prénom", etc si plusieurs
             // Question : les titres Vo ne sont stockés qu'ici, pas dans une table annexe

@@ -45,7 +45,7 @@
             <div class="flex flex-wrap items-center gap-2 mb-1">
                 <label for="name" class="w-32 font-semibold">Titre *</label>
                 <input id="name" wire:model="name" maxlength="128" required class="w-full border rounded bg-yellow-100 max-w-xl"
-                       placeholder="Titre de l'ouvrage, tel qu'imprimé en couverture">
+                       placeholder="Titre de la publication, tel qu'imprimé en couverture">
                 <label for="type" class="font-semibold ml-2">Type *</label>
                 <select id="type" wire:model="type" required class="w-64 border rounded bg-yellow-100">
                     @foreach ($contents as $c)

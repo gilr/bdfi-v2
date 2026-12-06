@@ -15,7 +15,7 @@
             <div class="border border-blue-800 rounded-lg p-1 m-1">
                 <div class="hidden sm:block">
                     Choix de la publication dont il faut ajouter, compléter ou corriger le sommaire (entrez un extrait de titre ou d'ISBN).
-                    Le contenu principal (équivalent du titre de l'ouvrage) est toujours à la racine ; les autres textes sont rattachés dessous.
+                    Le contenu principal (équivalent du titre de la publication) est toujours à la racine ; les autres textes sont rattachés dessous.
                 </div>
                 <livewire:publication-summary-editor />
             </div>

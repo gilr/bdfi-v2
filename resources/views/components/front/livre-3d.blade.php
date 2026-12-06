@@ -17,7 +17,7 @@
     'back',
     'spine' => null,
     'spineColor' => '#1a1a1a',
-    'pages' => 'clair',
+    'pages' => 'moyen',
     'label' => 'Voir en 3D',
 ])
 

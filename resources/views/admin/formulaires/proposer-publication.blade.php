@@ -54,7 +54,7 @@
                 <div class="flex flex-wrap items-center gap-2 mb-1">
                     <label for="name" class="w-32 font-semibold">Titre *</label>
                     <input id="name" name="name" value="{{ old('name') }}" maxlength="128" required class="w-full border rounded bg-yellow-100 max-w-xl"
-                           placeholder="Titre de l'ouvrage, tel qu'imprimé en couverture">
+                           placeholder="Titre de la publication, tel qu'imprimé en couverture">
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 mb-1">

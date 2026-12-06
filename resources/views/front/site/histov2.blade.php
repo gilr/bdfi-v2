@@ -25,6 +25,7 @@
             <li>Le coin "Ma biblio" propose une gestion plus propre et plus dynamique des collections, avec ajout du suivi des ouvrages en mauvais état</li>
             <li>Ajout de tests automatiques couvrant plusieurs parties du site, notemment la question des droits et les nouveaux formulaires.</li>
             <li>Ajout de deux courbes statistiques en zone 'analyse'.</li>
+            <li>Optimisation des performances :  7 pages les plus couteuses en requêtes SQL (cycle, Publication, Prix, Collection...), et ajout d'index tels les slugs et les initiales...</li>
         </ul>
     </div>
     <div class='text-lg font-bold text-purple-900'>

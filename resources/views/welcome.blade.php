@@ -110,16 +110,8 @@
             <span class='text-base bg-sky-200 text-red-800 mt-1'>Comptes de test</span> :
             Un membre connecté avec assez de droits peut voir en supplément sur les pages/fiches du site quelques infos internes ainsi que des liens d'accès directs aux fiches.
             N'ont pas accès aux zones d'administration par défaut, les personnes non connectées, le compte <span class="font-bold text-blue-800">user@bdfi.net</span></li> ainsi que les comptes créés via le lien <span class="font-bold text-yellow-800">Inscription</span>. <br />
-            Le compte <span class="font-bold text-blue-800">visitor@bdfi.net</span> permet de découvrir les pages d'admin sans autorisation de modification des tables, et <span class="font-bold text-blue-800">proposant@bdfi.net</span> est un compte contributeur, permettant de proposer l'ajout d'une publication.<br />
-            Le mot de passe des comptes de test est <span class="font-bold text-blue-800">password</span>.<br />
-            <!--
-            Les comptes utilisables avec accès administration sont :<br />
-            <ul class="list-disc pl-12">
-                <li><span class="font-bold text-blue-800">editor@bdfi.net</span>, <span class="font-bold text-blue-800">editor2@bdfi.net</span> et <span class="font-bold text-blue-800">editor3@bdfi.net</span> : gestion des tables biblios</li>
-                <li><span class="font-bold text-blue-800">admin@bdfi.net</span>, <span class="font-bold text-blue-800">admin2@bdfi.net</span> et <span class="font-bold text-blue-800">admin3@bdfi.net</span> : quelques droits supplémentaires</li>
-                <li><span class="font-bold text-blue-800">sysadmin@bdfi.net</span> : pas de limitations (sauf si pas de sens)</li>
-            </ul>
-            -->
+            Le compte <span class="font-bold text-blue-800">proposant@bdfi.net</span> est un compte contributeur, permettant de proposer l'ajout d'une publication, et le compte <span class="font-bold text-blue-800">visitor@bdfi.net</span> permet de découvrir les pages d'admin sans autorisation de modification des tables.<br />
+            Les mots de passe des comptes de test sont donné sur notre forum<br />
         </div>
         <div class='p-1'>
             <span class='text-base bg-sky-200 text-red-800 mt-1'>Nota</span> : Un mode debug peut parfois être activé (si besoin pour analyse complémentaire), mais vous pouvez cliquer sur la petite croix (extrémité droite) de la barre de debug en bas de page pour la réduire.

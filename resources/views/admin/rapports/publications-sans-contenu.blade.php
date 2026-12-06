@@ -13,7 +13,7 @@
 
                 <div class="border border-yellow-800 bg-yellow-100 rounded-lg p-2">
                     Publications sans aucun contenu (aucun texte dans leur sommaire) : {{ $publications->total() }} publication(s).<br />
-                    Le contenu principal (équivalent du titre de l'ouvrage) est indispensable : il se rattache ou se crée avec le formulaire de sommaire
+                    Le contenu principal (équivalent du titre de la publication) est indispensable : il se rattache ou se crée avec le formulaire de sommaire
                     (« Sommaire »). Cas fréquent : publication dupliquée dans Filament, qui ne recopie pas les liens vers les textes.
                     Les ouvrages « jamais parus » ne sont pas listés, et les ouvrages « annoncés » sont à part, en bas de page (non critiques).
                 </div>

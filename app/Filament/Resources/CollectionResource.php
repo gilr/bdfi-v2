@@ -328,7 +328,7 @@ class CollectionResource extends Resource
             RelationGroup::make('Sous-collections', [
                 RelationManagers\SubcollectionsRelationManager::class,
             ]),
-            RelationGroup::make('Ouvrages', [
+            RelationGroup::make('Publications', [
                 RelationManagers\PublicationsRelationManager::class,
             ]),
         ];

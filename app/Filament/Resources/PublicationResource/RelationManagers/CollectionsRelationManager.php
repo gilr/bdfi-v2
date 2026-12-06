@@ -16,6 +16,8 @@ use App\Models\Collection;
 class CollectionsRelationManager extends RelationManager
 {
     protected static string $relationship = 'collections';
+    protected static ?string $modelLabel = 'collection';
+    protected static ?string $pluralModelLabel = 'collections';
 
     public function form(Form $form): Form
     {
@@ -111,6 +113,8 @@ class CollectionsRelationManager extends RelationManager
 //                    Tables\Actions\ForceDeleteBulkAction::make(),
                 ]),
             ])
+            ->emptyStateHeading('Aucune collection')
+            ->emptyStateDescription('Cette publication n\'est rattachée à aucune collection (publication hors collection).')
             ->emptyStateActions([
                 Tables\Actions\CreateAction::make(),
                 Tables\Actions\AttachAction::make()
@@ -130,6 +134,7 @@ class CollectionsRelationManager extends RelationManager
             ])
             ->modifyQueryUsing(fn (Builder $query) => $query->withoutGlobalScopes([
                 SoftDeletingScope::class,
-            ]));
+            ]))
+            ->description('Le numéro est le numéro dans la collection (si renseigné et visible sur la publication). L\'ordre sert à ordonner les publications dans la page collection.');
     }
 }

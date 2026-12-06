@@ -16,6 +16,10 @@ use App\Models\Author;
 class AuthorsRelationManager extends RelationManager
 {
     protected static string $relationship = 'authors';
+    protected static ?string $title = 'Auteurs';
+    protected static ?string $modelLabel = 'auteur';
+    protected static ?string $pluralModelLabel = 'auteurs';
+
 
     public function form(Form $form): Form
     {
@@ -59,6 +63,8 @@ class AuthorsRelationManager extends RelationManager
                     Tables\Actions\ForceDeleteBulkAction::make(),
                 ]),
             ])
+            ->emptyStateHeading('Aucun auteur')
+            ->emptyStateDescription('Aucun auteur n\'est rattaché à cette oeuvre.')
             ->emptyStateActions([
                 Tables\Actions\CreateAction::make(),
                 Tables\Actions\AttachAction::make(),

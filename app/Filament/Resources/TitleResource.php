@@ -57,7 +57,7 @@ class TitleResource extends Resource
                 Section::make()
                     ->schema([
                         Forms\Components\TextInput::make('name')
-                            ->label('Titre du texte')
+                            ->label('Titre de l(\oeuvre')
                             ->helperText('Titre tel qu\'il apparait en page de titre intérieure (et non sommaire. Si différent, l\'indiquer dans la zone information.')
                             ->live(onBlur: true)
                             ->afterStateUpdated(fn (Set $set, ?string $state) => $set('slug', SlugService::createSlug(Title::class, 'slug', $state)))
@@ -101,7 +101,7 @@ class TitleResource extends Resource
                             ->helperText("Nota: l'attachement des variantes se fait depuis les variantes elles-mêmes.")
                             ->relationship('parent', 'name')
                             ->hiddenOn('create')
-                            ->hint(fn (Title $record) => $record->parent_id == 0 ? "Pas de titre parent !" : new HtmlString('<a href="' . TitleResource::getUrl('view', ['record' => $record->parent_id]) . '">Aller à la fiche parent</a>'))
+                            ->hint(fn (Title $record) => $record->parent_id == 0 ? "Pas d'oeuvre parente !" : new HtmlString('<a href="' . TitleResource::getUrl('view', ['record' => $record->parent_id]) . '">Aller à la fiche parent</a>'))
                             ->hintColor('info')
                             ->hintIcon('heroicon-m-link')
                             ->searchable(['name']),

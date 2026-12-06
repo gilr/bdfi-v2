@@ -18,6 +18,10 @@ use App\Models\Author;
 class AuthorsRelationManager extends RelationManager
 {
     protected static string $relationship = 'authors';
+    protected static ?string $title = 'Auteurs à créditer au niveau de la publication';
+    protected static ?string $modelLabel = 'auteur';
+    protected static ?string $pluralModelLabel = 'auteurs';
+
 
     // Pastille de l'onglet : nombre d'auteurs, en orange s'il n'y en a aucun (possible pour une anthologie ou une
     // revue, mais c'est aussi ce qui manque à une publication dupliquée)
@@ -97,6 +101,8 @@ class AuthorsRelationManager extends RelationManager
 //                    Tables\Actions\ForceDeleteBulkAction::make(),
                 ]),
             ])
+            ->emptyStateHeading('Aucun auteur')
+            ->emptyStateDescription('Aucun auteur n\'est crédité au niveau de la publication.')
             ->emptyStateActions([
 //                Tables\Actions\CreateAction::make(),
                 Tables\Actions\AttachAction::make()

@@ -17,11 +17,9 @@ use App\Enums\AwardCategoryGenre;
 class AwardCategoriesRelationManager extends RelationManager
 {
     protected static string $relationship = 'award_categories';
-
-    public function getTableHeading(): ?string
-    {
-        return "Catégories de prix associées";
-    }
+    protected static ?string $title = 'Catégories de prix associées';
+    protected static ?string $modelLabel = 'catégorie';
+    protected static ?string $pluralModelLabel = 'catégories';
 
     public function form(Form $form): Form
     {
@@ -54,6 +52,8 @@ class AwardCategoriesRelationManager extends RelationManager
                 Tables\Actions\BulkActionGroup::make([
                 ]),
             ])
+            ->emptyStateHeading('Aucune catégorie')
+            ->emptyStateDescription('Ce prix n\'a encore aucune catégorie.')
             ->emptyStateActions([
                 Tables\Actions\CreateAction::make(),
 //                Tables\Actions\AssociateAction::make(),

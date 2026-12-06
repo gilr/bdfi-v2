@@ -137,6 +137,8 @@ class OccurrencesRelationManager extends RelationManager
                     Tables\Actions\RestoreBulkAction::make(),
                 ]),
             ])
+            ->emptyStateHeading('Aucune occurrence')
+            ->emptyStateDescription('Aucune occurrence n\'est enregistrée pour cet évènement.')
             ->emptyStateActions([
                 Tables\Actions\CreateAction::make(),
             ])

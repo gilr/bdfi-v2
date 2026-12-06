@@ -13,6 +13,9 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class SignaturesRelationManager extends RelationManager
 {
     protected static string $relationship = 'signatures';
+    protected static ?string $title = 'Autres signatures ou pseudonymes référencés de cette dénomination';
+    protected static ?string $modelLabel = 'signature';
+    protected static ?string $pluralModelLabel = 'signatures';
 
     public function form(Form $form): Form
     {
@@ -77,6 +80,8 @@ class SignaturesRelationManager extends RelationManager
                     Tables\Actions\DetachBulkAction::make(),
                 ]),
             ])
+            ->emptyStateHeading('Aucune autre signature')
+            ->emptyStateDescription('Aucune autre signature ou pseudonyme n\'est associé à cette dénomination.')
             ->emptyStateActions([
                 Tables\Actions\CreateAction::make(),
                 Tables\Actions\AttachAction::make(),

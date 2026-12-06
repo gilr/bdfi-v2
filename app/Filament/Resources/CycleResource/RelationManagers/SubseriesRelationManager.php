@@ -14,6 +14,8 @@ use App\Filament\Resources\CycleResource;
 class SubseriesRelationManager extends RelationManager
 {
     protected static string $relationship = 'subseries';
+    protected static ?string $modelLabel = 'sous-série';
+    protected static ?string $pluralModelLabel = 'sous-séries';
 
     public function form(Form $form): Form
     {
@@ -49,6 +51,8 @@ class SubseriesRelationManager extends RelationManager
 //                    Tables\Actions\ForceDeleteBulkAction::make(),
                 ]),
             ])
+            ->emptyStateHeading('Aucune sous-série')
+            ->emptyStateDescription('Ce cycle n\'a pas de sous-série.')
             ->emptyStateActions([
 //                Tables\Actions\CreateAction::make(),
                 Tables\Actions\AssociateAction::make(),

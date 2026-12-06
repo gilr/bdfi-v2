@@ -13,6 +13,9 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class ReferencesRelationManager extends RelationManager
 {
     protected static string $relationship = 'references';
+    protected static ?string $title = 'Dénomination référence de l\'auteur';
+    protected static ?string $modelLabel = 'dénomination de référence';
+    protected static ?string $pluralModelLabel = 'dénominations de référence';
 
     public function form(Form $form): Form
     {
@@ -77,6 +80,8 @@ class ReferencesRelationManager extends RelationManager
                     Tables\Actions\DetachBulkAction::make(),
                 ]),
             ])
+            ->emptyStateHeading('Aucune dénomination de référence')
+            ->emptyStateDescription('Aucune dénomination de référence n\'est associée à cette fiche.')
             ->emptyStateActions([
                 Tables\Actions\CreateAction::make(),
                 Tables\Actions\AttachAction::make(),

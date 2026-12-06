@@ -18,6 +18,10 @@ use App\Models\Title;
 class TitlesRelationManager extends RelationManager
 {
     protected static string $relationship = 'titles';
+    protected static ?string $title = 'Oeuvres (recueil, texte, paratexte...) du sommaire';
+    protected static ?string $modelLabel = 'oeuvre';
+    protected static ?string $pluralModelLabel = 'oeuvres';
+
 
     // Pastille de l'onglet : nombre de textes, en rouge s'il n'y en a aucun (le contenu principal est indispensable ;
     // une publication dupliquée n'a pas encore ses liens)
@@ -144,6 +148,8 @@ class TitlesRelationManager extends RelationManager
 //                    Tables\Actions\ForceDeleteBulkAction::make(),
                 ]),
             ])
+            ->emptyStateHeading('Aucun contenu')
+            ->emptyStateDescription('Le sommaire est vide : ajoutez au moins le contenu principal (niveau 0), indispensable.')
             ->emptyStateActions([
 //                Tables\Actions\CreateAction::make(),
                 Tables\Actions\AttachAction::make()
@@ -173,6 +179,7 @@ class TitlesRelationManager extends RelationManager
             ->defaultSort('order', 'asc')
             ->modifyQueryUsing(fn (Builder $query) => $query->withoutGlobalScopes([
                 SoftDeletingScope::class,
-            ]));
+            ]))
+            ->description('Le niveau 0 est réservé au contenu principal, nom de la compulation (recueil ou omnibus) ou du roman, ou des contenus principaux si par exemple le roman est accpompagné de quelques paratextes. Le niveau 1 pour les contenus des compilations, et le 2 pour le contenu d\'une compilation incluse dans une compilation. Les 0.5 ou 1.5 pour des noms de "sections" (regroupement de texts). L\'ordre sert à ordonner l\'affichage.');
     }
 }

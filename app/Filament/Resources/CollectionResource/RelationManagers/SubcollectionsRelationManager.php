@@ -14,6 +14,9 @@ use App\Filament\Resources\CollectionResource;
 class SubcollectionsRelationManager extends RelationManager
 {
     protected static string $relationship = 'subcollections';
+    protected static ?string $title = 'Sous-collections';
+    protected static ?string $modelLabel = 'sous-collection';
+    protected static ?string $pluralModelLabel = 'sous-collections';
 
     public function form(Form $form): Form
     {
@@ -48,12 +51,15 @@ class SubcollectionsRelationManager extends RelationManager
                     Tables\Actions\ForceDeleteBulkAction::make(),
                 ]),
             ])
+            ->emptyStateHeading('Aucune sous-collection')
+            ->emptyStateDescription('Cette collection n\'a pas de sous-collection.')
             ->emptyStateActions([
 //                Tables\Actions\CreateAction::make(),
                 Tables\Actions\AssociateAction::make()
             ])
             ->modifyQueryUsing(fn (Builder $query) => $query->withoutGlobalScopes([
                 SoftDeletingScope::class,
-            ]));
+            ]))
+            ->description('Liste des sous-collections de niveau immédiatement inférieur.');
     }
 }

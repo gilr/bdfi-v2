@@ -314,7 +314,7 @@ class AuthorResource extends Resource
                 RelationGroup::make('Publications', [
                     RelationManagers\PublicationsRelationManager::class,
                 ]),
-                RelationGroup::make('Titres', [
+                RelationGroup::make('Oeuvres', [
                     RelationManagers\TitlesRelationManager::class,
                 ]),
             ];

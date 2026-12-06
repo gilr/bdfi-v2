@@ -17,6 +17,10 @@ use App\Models\Publication;
 class PublicationsRelationManager extends RelationManager
 {
     protected static string $relationship = 'publications';
+    protected static ?string $title = 'Publications contenant cette oeuvre';
+    protected static ?string $modelLabel = 'publication';
+    protected static ?string $pluralModelLabel = 'publications';
+
 
     public function form(Form $form): Form
     {
@@ -125,12 +129,15 @@ class PublicationsRelationManager extends RelationManager
                     Tables\Actions\ForceDeleteBulkAction::make(),
                 ]),
             ])
+            ->emptyStateHeading('Aucune publication')
+            ->emptyStateDescription('Cette oeuvre n\'apparaît dans aucune publication.')
             ->emptyStateActions([
                 Tables\Actions\CreateAction::make(),
                 Tables\Actions\AttachAction::make(),
             ])
             ->modifyQueryUsing(fn (Builder $query) => $query->withoutGlobalScopes([
                 SoftDeletingScope::class,
-            ]));
+            ]))
+            ->description ('Les sous-séries de niveau immédiatement inférieur.');
     }
 }

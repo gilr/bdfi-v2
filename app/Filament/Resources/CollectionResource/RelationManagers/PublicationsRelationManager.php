@@ -22,13 +22,15 @@ use App\Enums\AudienceTarget;
 class PublicationsRelationManager extends RelationManager
 {
     protected static string $relationship = 'publications';
+    protected static ?string $modelLabel = 'publication';
+    protected static ?string $pluralModelLabel = 'publications';
 
     public function form(Form $form): Form
     {
         return $form
             ->schema([
                 Forms\Components\TextInput::make('name')
-                    ->label('Titre de l\'ouvrage')
+                    ->label('Titre de la publication')
                     ->required()
                     ->maxLength(255),
                 Forms\Components\Select::make('publisher_id')
@@ -127,6 +129,8 @@ class PublicationsRelationManager extends RelationManager
 //                    Tables\Actions\ForceDeleteBulkAction::make(),
                 ]),
             ])
+            ->emptyStateHeading('Aucune publication')
+            ->emptyStateDescription('Aucune publication n\'est encore rattachée à cette collection.')
             ->emptyStateActions([
                 Tables\Actions\CreateAction::make(),
                 Tables\Actions\AttachAction::make()

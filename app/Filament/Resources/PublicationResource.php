@@ -83,7 +83,7 @@ class PublicationResource extends Resource
                     ->schema([
                         // Forms
                         Forms\Components\TextInput::make('name')
-                            ->label('Titre de l\'ouvrage')
+                            ->label('Nom de la publication')
                             ->helperText('Titre indiqué en page titre intérieure (et non en couverture - Si différent, utiliser le champ "autres titres" pour le titre de couverture, dos, quatrième... Les titres, sous-titres, collections sont séparés par des tirets, exemple "Titre - Sous-titre".')
                             ->live(onBlur: true)
                             ->afterStateUpdated(fn (Set $set, ?string $state) => $set('slug', SlugService::createSlug(Publication::class, 'slug', $state)))
@@ -118,7 +118,7 @@ class PublicationResource extends Resource
                             ->searchable(['name']),
                         Forms\Components\TextInput::make('publisher_name')
                             ->label('Nom éditeur (surcharge)')
-                            ->helperText('A n\'utiliser que si l\'éditeur à changé de nom, pour les ouvrages associés à l\ancien nom. Par exemple, pour les publications Pocket d\'avant 1993, l\'éditeur associé est bien Pocket, mais indiquer ici "Presses Pocket".')
+                            ->helperText('A n\'utiliser que si l\'éditeur à changé de nom, pour les publications associées à l\ancien nom. Par exemple, pour les publications Pocket d\'avant 1993, l\'éditeur associé est bien Pocket, mais indiquer ici "Presses Pocket".')
                             ->nullable()
                             ->maxLength(128),
                         Forms\Components\Select::make('support')
@@ -139,11 +139,11 @@ class PublicationResource extends Resource
                             ->label('Illustrateurs intérieurs')
                             ->maxLength(512),
                         Forms\Components\TextInput::make('cycle')
-                            ->label('Titre de série tel qu\'il apparait en page de titre')
-                            ->helperText('Attention, les attachements aux séries se font au niveau des titres')
+                            ->label('Nom de série tel qu\'il apparait en page de titre')
+                            ->helperText('Attention, les attachements aux séries se font au niveau des oeuvres')
                             ->maxLength(128),
                         Forms\Components\TextInput::make('cyclenum')
-                            ->label('Numéro dans la série indiqué dans l\'ouvrage')
+                            ->label('Numéro dans la série indiqué dans la publication')
                             ->maxLength(10),
                         Forms\Components\Toggle::make('is_hardcover')
                             ->label('Ouvrage relié')
@@ -176,7 +176,7 @@ class PublicationResource extends Resource
                             ->searchable(['name']),
                         Forms\Components\Toggle::make('is_visible')
                             ->label('Visible sur le site')
-                            ->helperText('Décoché (gris), l\'ouvrage ne sera pas affiché. Permet de stocker des ouvrages limites ou des "faux-amis".')
+                            ->helperText('Décoché (gris), la publication ne sera pas affichée. Permet de stocker des publications limites ou des "faux-amis".')
                             ->onColor('success')
                             ->offColor('warning')
                             ->default(True)
@@ -267,11 +267,11 @@ class PublicationResource extends Resource
                             ->default(PublicationFormat::INCONNU)
                             ->required(),
                         Forms\Components\TextInput::make('dimensions')
-                            ->helperText('Dimension de l\'ouvrage, en millimètres (+/- 1 mm) sous la forme "largeur x hauteur", exemple "110 x 178".')
+                            ->helperText('Dimension de la publication, en millimètres (+/- 1 mm) sous la forme "largeur x hauteur", exemple "110 x 178".')
                             ->maxLength(10),
                         Forms\Components\TextInput::make('thickness')
                             ->label('Epaisseur')
-                            ->helperText('Epaisseur de l\'ouvrage, en millimètres (+/- 1 mm, sans indiquer l\'unité). Se mesure sur la tranche haute ou basse, à distance suffisante du dos.')
+                            ->helperText('Epaisseur de la publication, en millimètres (+/- 1 mm, sans indiquer l\'unité). Se mesure sur la tranche haute ou basse, à distance suffisante du dos.')
                             ->maxLength(4),
                         Forms\Components\TextInput::make('printed_price')
                             ->label('Prix ou code prix')
@@ -515,7 +515,8 @@ class PublicationResource extends Resource
             ])
                 ->badge(fn ($ownerRecord, $pageClass) => RelationManagers\TitlesRelationManager::getBadge($ownerRecord, $pageClass))
                 ->badgeColor(fn ($ownerRecord, $pageClass) => RelationManagers\TitlesRelationManager::getBadgeColor($ownerRecord, $pageClass))
-                ->badgeTooltip(fn ($ownerRecord, $pageClass) => RelationManagers\TitlesRelationManager::getBadgeTooltip($ownerRecord, $pageClass)),
+                ->badgeTooltip(fn ($ownerRecord, $pageClass) => RelationManagers\TitlesRelationManager::getBadgeTooltip($ownerRecord, $pageClass))
+                ,
             RelationGroup::make('Collections', [
                 RelationManagers\CollectionsRelationManager::class,
             ]),

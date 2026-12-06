@@ -20,6 +20,8 @@ use App\Enums\CollectionCible;
 class CollectionsRelationManager extends RelationManager
 {
     protected static string $relationship = 'collections';
+    protected static ?string $modelLabel = 'collection';
+    protected static ?string $pluralModelLabel = 'collections';
 
     public function form(Form $form): Form
     {
@@ -53,6 +55,8 @@ class CollectionsRelationManager extends RelationManager
 //                    Tables\Actions\ForceDeleteBulkAction::make(),
                 ]),
             ])
+            ->emptyStateHeading('Aucune collection')
+            ->emptyStateDescription('Cet éditeur n\'a encore aucune collection.')
             ->emptyStateActions([
                 Tables\Actions\CreateAction::make(),
             ])

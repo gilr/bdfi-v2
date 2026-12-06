@@ -14,6 +14,9 @@ use App\Filament\Resources\ReprintResource;
 class ReprintsRelationManager extends RelationManager
 {
     protected static string $relationship = 'reprints';
+    protected static ?string $title = 'Retirages';
+    protected static ?string $modelLabel = 'retirage';
+    protected static ?string $pluralModelLabel = 'retirages';
 
     public function form(Form $form): Form
     {
@@ -48,12 +51,15 @@ class ReprintsRelationManager extends RelationManager
 //                    Tables\Actions\ForceDeleteBulkAction::make(),
                 ]),
             ])
+            ->emptyStateHeading('Aucun retirage')
+            ->emptyStateDescription('Aucun retirage n\'est enregistré pour cette publication.')
             ->emptyStateActions([
 //                Tables\Actions\CreateAction::make(),
                 Tables\Actions\AssociateAction::make(),
             ])
             ->modifyQueryUsing(fn (Builder $query) => $query->withoutGlobalScopes([
                 SoftDeletingScope::class,
-            ]));
+            ]))
+            ->description('Sont à associer ici les retirages à l\'identique de la publications.');
     }
 }

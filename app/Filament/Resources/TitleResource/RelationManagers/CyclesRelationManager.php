@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class CyclesRelationManager extends RelationManager
 {
     protected static string $relationship = 'cycles';
+    protected static ?string $modelLabel = 'cycle';
+    protected static ?string $pluralModelLabel = 'cycles';
 
     /** Champs de la liaison (table cycle_title) : repris par le formulaire et par AttachAction */
     private static function pivotFields(): array
@@ -85,6 +87,8 @@ class CyclesRelationManager extends RelationManager
                     Tables\Actions\ForceDeleteBulkAction::make(),
                 ]),
             ])
+            ->emptyStateHeading('Aucun cycle')
+            ->emptyStateDescription('Cette oeuvre ne fait partie d\'aucun cycle ou série.')
             ->emptyStateActions([
                 Tables\Actions\CreateAction::make(),
                 Tables\Actions\AttachAction::make()
@@ -96,6 +100,7 @@ class CyclesRelationManager extends RelationManager
             ])
             ->modifyQueryUsing(fn (Builder $query) => $query->withoutGlobalScopes([
                 SoftDeletingScope::class,
-            ]));
+            ]))
+            ->description('Le numéro dans le cycle est celui de la numérotation officielle originale. L\'ordre sert à ordonner l\'affichage. Il peut être particulièrement utile pour des nouvelles non numérotées mais qui s\'insèrent à des moments particuliers de la série.');
     }
 }

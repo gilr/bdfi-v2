@@ -15,11 +15,9 @@ use App\Filament\Resources\AwardWinnerResource;
 class AwardWinnersRelationManager extends RelationManager
 {
     protected static string $relationship = 'award_winners';
-
-    public function getTableHeading(): ?string
-    {
-        return "Gagnants de cette catégorie du prix";
-    }
+    protected static ?string $title = 'Gagnants de cette catégorie du prix';
+    protected static ?string $modelLabel = 'lauréat';
+    protected static ?string $pluralModelLabel = 'lauréats';
 
     public function form(Form $form): Form
     {
@@ -53,6 +51,8 @@ class AwardWinnersRelationManager extends RelationManager
                 Tables\Actions\BulkActionGroup::make([
                 ]),
             ])
+            ->emptyStateHeading('Aucun lauréat')
+            ->emptyStateDescription('Aucun lauréat n\'est encore enregistré pour cette catégorie.')
             ->emptyStateActions([
                 Tables\Actions\CreateAction::make(),
 //                Tables\Actions\AssociateAction::make(),

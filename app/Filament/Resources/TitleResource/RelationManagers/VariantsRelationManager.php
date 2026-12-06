@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class VariantsRelationManager extends RelationManager
 {
     protected static string $relationship = 'variants';
+    protected static ?string $modelLabel = 'variante';
+    protected static ?string $pluralModelLabel = 'variantes';
 
     public function form(Form $form): Form
     {
@@ -54,6 +56,8 @@ class VariantsRelationManager extends RelationManager
                     Tables\Actions\ForceDeleteBulkAction::make(),
                 ]),
             ])
+            ->emptyStateHeading('Aucune variante')
+            ->emptyStateDescription('Cette oeuvre n\'a pas de variante (autre titre, traduction...).')
             ->emptyStateActions([
                 Tables\Actions\CreateAction::make(),
                 Tables\Actions\AssociateAction::make(),

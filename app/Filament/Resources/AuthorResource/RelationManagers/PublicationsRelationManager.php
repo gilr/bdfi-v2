@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class PublicationsRelationManager extends RelationManager
 {
     protected static string $relationship = 'publications';
+    protected static ?string $modelLabel = 'publication';
+    protected static ?string $pluralModelLabel = 'publications';
 
     public function form(Form $form): Form
     {
@@ -54,6 +56,8 @@ class PublicationsRelationManager extends RelationManager
                     Tables\Actions\ForceDeleteBulkAction::make(),
                 ]),
             ])
+            ->emptyStateHeading('Aucune publication')
+            ->emptyStateDescription('Aucune publication n\'est rattachée directement à cet auteur.')
             ->emptyStateActions([
                 Tables\Actions\CreateAction::make(),
                 Tables\Actions\AttachAction::make(),

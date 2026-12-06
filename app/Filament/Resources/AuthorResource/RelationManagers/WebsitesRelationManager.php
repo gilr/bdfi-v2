@@ -14,6 +14,9 @@ use App\Filament\Resources\WebsiteResource;
 class WebsitesRelationManager extends RelationManager
 {
     protected static string $relationship = 'websites';
+    protected static ?string $title = 'Les sites web';
+    protected static ?string $modelLabel = 'site web';
+    protected static ?string $pluralModelLabel = 'sites web';
 
     public function form(Form $form): Form
     {
@@ -46,12 +49,15 @@ class WebsitesRelationManager extends RelationManager
                     Tables\Actions\ForceDeleteBulkAction::make(),
                 ]),
             ])
+            ->emptyStateHeading('Aucun site web')
+            ->emptyStateDescription('Aucun site web n\'est associé à cet auteur.')
             ->emptyStateActions([
                 Tables\Actions\CreateAction::make(),
                 Tables\Actions\AssociateAction::make(),
             ])
             ->modifyQueryUsing(fn (Builder $query) => $query->withoutGlobalScopes([
                 SoftDeletingScope::class,
-            ]));
+            ]))
+            ->description('Sites web officiels personnel, du forum bdfi ou autres sites connus associés à l\'auteur');
     }
 }

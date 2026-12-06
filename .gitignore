@@ -30,3 +30,4 @@ docker-compose.override.yml
 /.vagrant
 /.idea
 /.vscode
+/.claude

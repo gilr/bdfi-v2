@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateAnnouncementRequest;
 use App\Http\Requests\StoreAnnouncementRequest;
-use \Venturecraft\Revisionable\Revision;
+use App\Support\RevisionPresenter;
 use Illuminate\Http\Request;
 use App\Models\Announcement;
 use App\Models\Publication;
@@ -28,12 +28,8 @@ class SiteController extends Controller
             ->limit(25)
             ->with('publisher')
             ->get();
-        $results2 = Revision::where([
-                ['revisionable_type', '<>', 'App\Models\User']
-            ])
-            ->orderBy('updated_at', 'desc')
-            ->limit(25)
-            ->get();
+        // Dernières modifications, mises en phrases (paramétrage : config/revisions.php)
+        $results2 = RevisionPresenter::recent(25);
 
         return view('front.site.welcome', compact('results', 'results2'), $this->context);
     }

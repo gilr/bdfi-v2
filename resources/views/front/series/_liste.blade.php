@@ -20,7 +20,7 @@
                         @if ($title->pivot->number)
                             {{ StrConvCycleNum($title->pivot->number) }} -
                         @endif
-                        <x-front.lien-texte link='/textes/{{ $title->slug }}'>{!! $title->name !!}</x-front.lien-texte>
+                        <x-front.lien-texte link='/oeuvres/{{ $title->slug }}'>{!! $title->name !!}</x-front.lien-texte>
                         ({{ $title->copyright }}{{ $title->title_vo != NULL ? ", $title->title_vo), " . StrDateformat($title->copyright_fr) : ")"}}
                         - <span class='hidden md:inline text-gray-800'>{{ $title->type->getLabel() }}</span>
                         @if(count($title->authors) != 0)
@@ -42,7 +42,7 @@
                         @endif
                         @foreach ($title->publications as $publication)
                             <li class='ml-5 md:ml-24'>
-                                <i>in</i> <a class='text-blue-800 text-black border-b border-dotted border-black hover:text-purple-700' href='/ouvrages/{{ $publication->slug }}'> {!! $publication->name !!}</a>, {{ $publication->publisher->name ?? 'éditeur non renseigné' }} {{ count($publication->collections) ? ", " . $publication->collections[0]->name : "" }} {{ $publication->is_hardcover ? " (relié)" : "" }},  {{ StrDateformat($publication->approximate_parution) }}
+                                <i>in</i> <a class='text-blue-800 text-black border-b border-dotted border-black hover:text-purple-700' href='/publications/{{ $publication->slug }}'> {!! $publication->name !!}</a>, {{ $publication->publisher->name ?? 'éditeur non renseigné' }} {{ count($publication->collections) ? ", " . $publication->collections[0]->name : "" }} {{ $publication->is_hardcover ? " (relié)" : "" }},  {{ StrDateformat($publication->approximate_parution) }}
                                 @if ($publication->status === App\Enums\PublicationStatus::ANNONCE)
                                     <span class="font-semibold">(publication annoncée)</span>
                                 @endif
@@ -64,7 +64,7 @@
                                     @else
                                         <i>Sous</i>
                                     @endif
-                                    <x-front.lien-texte link='/textes/{{ $variant->slug }}'>{!! $variant->name !!}</x-front.lien-texte>,
+                                    <x-front.lien-texte link='/oeuvres/{{ $variant->slug }}'>{!! $variant->name !!}</x-front.lien-texte>,
                                     {{ StrDateformat($variant->copyright_fr) }} -
                                     @forelse($variant->authors as $author)
                                         <x-front.lien-auteur link='/auteurs/{{ $author->slug }}'>{{ $author->firstNameFirst }}</x-front.lien-auteur>
@@ -72,7 +72,7 @@
                                         <span class='font-semibold text-red-500'> Non crédité ou inconnu</span>
                                     @endforelse
                                 @else
-                                    <x-front.lien-texte link='/textes/{{ $variant->slug }}'>{!! $variant->name !!}</x-front.lien-texte>,
+                                    <x-front.lien-texte link='/oeuvres/{{ $variant->slug }}'>{!! $variant->name !!}</x-front.lien-texte>,
                                     nouvelle traduction, {{ StrDateformat($variant->copyright_fr) }} -
                                     @forelse($variant->authors as $author)
                                         <x-front.lien-auteur link='/auteurs/{{ $author->slug }}'>{{ $author->firstNameFirst }}</x-front.lien-auteur>

@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
 use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\AwardController;
 use App\Http\Controllers\AwardWinnerController;
@@ -58,12 +59,12 @@ Route::middleware(['public.maintenance'])->group(function () {
     // Route::get('/evenements/historique', ...);   --> Liste des évènements y compris passés --> après split table
     // TODO : En fait non -> devra être affiché directement sur la page évènement (sinon elle ne dit pas grand chose de plus)
 
-    // Zone ouvrages
+    // Zone publications
     // Voir les create et store supplémentaires à Filament en zone admin
-    Route::get('/ouvrages', [PublicationController::class, 'welcome'])->name('ouvrages');
-    Route::get('/ouvrages/search/', [PublicationController::class, 'search'])->name('ouvrages.search');
-    Route::get('/ouvrages/index/{i}', [PublicationController::class, 'index']);   // --> Index ouvrages {initiale} (y compris 0 ou 9)
-    Route::get('/ouvrages/{slug}', [PublicationController::class, 'page']);       // --> Page publi avec slug
+    Route::get('/publications', [PublicationController::class, 'welcome'])->name('publications');
+    Route::get('/publications/search/', [PublicationController::class, 'search'])->name('publications.search');
+    Route::get('/publications/index/{i}', [PublicationController::class, 'index']);   // --> Index publications {initiale} (y compris 0 ou 9)
+    Route::get('/publications/{slug}', [PublicationController::class, 'page']);       // --> Page publi avec slug
     // Zone programmes
     Route::get('/programme', [PublicationController::class, 'programme'])->name('programme');
 
@@ -78,11 +79,20 @@ Route::middleware(['public.maintenance'])->group(function () {
         });
     });
 
-    // Zone textes/titres
-    Route::get('/textes', [TitleController::class, 'welcome'])->name('textes');
-    Route::get('/textes/search/', [TitleController::class, 'search'])->name('textes.search');
-    Route::get('/textes/index/{i}', [TitleController::class, 'index']);   // --> Index titres {initiale} (y compris 0 ou 9)
-    Route::get('/textes/{slug}', [TitleController::class, 'page']);       // --> Une page titre avec slug
+    // Zone oeuvres (titres des textes)
+    Route::get('/oeuvres', [TitleController::class, 'welcome'])->name('oeuvres');
+    Route::get('/oeuvres/search/', [TitleController::class, 'search'])->name('oeuvres.search');
+    Route::get('/oeuvres/index/{i}', [TitleController::class, 'index']);   // --> Index titres {initiale} (y compris 0 ou 9)
+    Route::get('/oeuvres/{slug}', [TitleController::class, 'page']);       // --> Une page titre avec slug
+
+    // Anciennes adresses des zones (ex-"ouvrages" et ex-"textes") : redirection permanente vers les nouvelles,
+    // pour les liens extérieurs (forum, moteurs de recherche, favoris), paramètres de requête compris
+    foreach (['ouvrages' => 'publications', 'textes' => 'oeuvres'] as $old => $new) {
+        Route::get("/$old/{path?}", function (Request $request, ?string $path = null) use ($new) {
+            $query = $request->getQueryString();
+            return redirect('/' . $new . ($path !== null ? "/$path" : '') . ($query ? "?$query" : ''), 301);
+        })->where('path', '.*');
+    }
 
     // Zone cycles et séries
     Route::get('/series', [CycleController::class, 'welcome'])->name('series');
@@ -108,7 +118,7 @@ Route::middleware(['public.maintenance'])->group(function () {
     Route::get('/editeurs/search/', [PublisherController::class, 'search'])->name('editeurs.search');
     Route::get('/editeurs/index/{i}', [PublisherController::class, 'index']);   // --> Index éditeurs {initiale} (y compris 0 ou 9)
     Route::get('/editeurs/{slug}', [PublisherController::class, 'page']);       // --> Page éditeur avec slug
-    Route::get('/editeurs/{name}/hc', [PublisherController::class, 'hc']);      // --> Page des ouvrages sans collection
+    Route::get('/editeurs/{name}/hc', [PublisherController::class, 'hc']);      // --> Page des publications sans collection
 
     // Zone des récompenses
     Route::get('/prix', [AwardController::class, 'welcome'])->name('prix');

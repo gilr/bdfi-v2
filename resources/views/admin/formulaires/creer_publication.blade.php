@@ -38,14 +38,14 @@
                         Publication créée : {{ $label }} (#{{ $id }})
                     </div>
                     <div class="p-2">
-                        Page de l'ouvrage : <x-front.lien-standard link="/ouvrages/{{ $slug }}">{{ $label }}</x-front.lien-standard>
+                        Page de l'ouvrage : <x-front.lien-standard link="/publications/{{ $slug }}">{{ $label }}</x-front.lien-standard>
                         — fiche à compléter : <a class="text-red-700" href="/filament/{{ $filament }}/{{ $id }}" target="_blank">fiche {{ $area }} <span class="font-bold">{{ $id }}</span></a>
                         (nouvel onglet : auteurs, éditeur et collection, informations du livre si possédé…).
                     </div>
                     @if (!empty($content))
                         <div class="p-2">
                             Contenu principal : texte {{ $content['created'] ? 'créé avec la publication' : 'existant rattaché' }}
-                            (<a class="text-red-700" href="/textes/{{ $content['slug'] }}" target="_blank">page du texte #{{ $content['id'] }}</a>).
+                            (<a class="text-red-700" href="/oeuvres/{{ $content['slug'] }}" target="_blank">page du texte #{{ $content['id'] }}</a>).
                         </div>
                     @endif
                     <div class="p-2">

@@ -1,7 +1,7 @@
 <div class="carousel-container">
     @if (count($images) > 0)
         <div id="carousel-image" class="carousel-image">
-            <a target="_blank" href="/ouvrages/{{ $images[$currentIndex]['book'] }}" title="Ouvre l'ouvrage dans un autre onglet">
+            <a target="_blank" href="/publications/{{ $images[$currentIndex]['book'] }}" title="Ouvre l'ouvrage dans un autre onglet">
                 <img class='px-1 mx-auto border shadow-[0_35px_60px_-15px_rgba(0,0,0,0.3)]' src="{{ $images[$currentIndex]['url'] }}" alt="{{ $images[$currentIndex]['caption'] }}">
             </a>
             <div class="carousel-caption">

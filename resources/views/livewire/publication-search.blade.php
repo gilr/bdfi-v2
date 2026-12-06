@@ -27,7 +27,7 @@
                     <div class='grid grid-cols-1 md:grid-cols-2 gap-0 lg:gap-0.5 border py-2"'>
                         @foreach($publications as $publication)
                             <div>
-                                <x-admin.link-ext lien='/ouvrages/{{ $publication->slug }}'>
+                                <x-admin.link-ext lien='/publications/{{ $publication->slug }}'>
                                     {{ $publication->name }}, {{ $publication->approximate_parution }} {{ $publication->publisher->name ?? 'éditeur non renseigné' }}
                                 </x-admin.link-ext>
                             </div>

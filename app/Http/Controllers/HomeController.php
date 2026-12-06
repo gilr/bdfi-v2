@@ -29,8 +29,8 @@ class HomeController extends Controller
                 <a class='border-b border-dotted border-purple-700 hover:text-purple-700' href='/collections/angoisse'>Fleuve Noir angoisse</a> ou même <a class='border-b border-dotted border-purple-700 hover:text-purple-700' href='/collections/anticipation-3'>Fleuve Noir Anticipation</a>.
             </li>
             <li>Un exemple de support de type revue/fanzine, <a class='border-b border-dotted border-purple-700 hover:text-purple-700' href='/editeurs/basis'>Basis</a>, et un exemple de support de type magazine : <a class='border-b border-dotted border-purple-700 hover:text-purple-700' href='/editeurs/v-voir'>V magazine</a></li>
-            <li>Des exemples de <a class='text-green-900 border-b border-dotted border-purple-700 hover:text-purple-700' href='/textes/la-chaise-infernale'>feuilleton (parus en épisodes)</a>, d'<a class='text-blue-900 border-b border-dotted border-purple-700 hover:text-purple-700' href='/ouvrages/la-route-étoilée'>ouvrages réimprimés (retirages)</a>, de texte repris dans plusieurs publications, et de gestion de
-                <a class='text-green-900 border-b border-dotted border-purple-700 hover:text-purple-700' href='/textes/la-foret-des-mythimages'>
+            <li>Des exemples de <a class='text-green-900 border-b border-dotted border-purple-700 hover:text-purple-700' href='/oeuvres/la-chaise-infernale'>feuilleton (parus en épisodes)</a>, d'<a class='text-blue-900 border-b border-dotted border-purple-700 hover:text-purple-700' href='/publications/la-route-étoilée'>ouvrages réimprimés (retirages)</a>, de texte repris dans plusieurs publications, et de gestion de
+                <a class='text-green-900 border-b border-dotted border-purple-700 hover:text-purple-700' href='/oeuvres/la-foret-des-mythimages'>
                 variantes de texte</a> (signature, titre et/ou traduction modifiés).
         </ul>
         <span class='font-semibold text-red-800'>Attention</span>, les ouvrages 'programmés' sont des données 'fake' générées uniquement pour test.<br />"

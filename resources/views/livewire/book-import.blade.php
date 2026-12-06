@@ -80,7 +80,7 @@
                 <div class="font-semibold mt-2">Publications créées ({{ count($s['created']) }})</div>
                 <ul class="list-disc pl-6 text-sm">
                     @foreach ($s['created'] as $p)
-                        <li><x-front.lien-standard link="/ouvrages/{{ $p['slug'] }}">{{ $p['title'] }}</x-front.lien-standard> (#{{ $p['id'] }})</li>
+                        <li><x-front.lien-standard link="/publications/{{ $p['slug'] }}">{{ $p['title'] }}</x-front.lien-standard> (#{{ $p['id'] }})</li>
                     @endforeach
                 </ul>
             @endif

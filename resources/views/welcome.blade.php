@@ -44,7 +44,7 @@
             <div class='text-center font-bold mb-2'>Dernières publications ajoutées</div>
             @foreach($created as $result)
                 <div>
-                    <x-front.lien-ouvrage link='/ouvrages/{{ $result->slug }}'>{{ $result->full_name ? Str::limit($result->full_name, 50) : Str::limit($result->name, 50) }}</x-front.lien-ouvrage>
+                    <x-front.lien-ouvrage link='/publications/{{ $result->slug }}'>{{ $result->full_name ? Str::limit($result->full_name, 50) : Str::limit($result->name, 50) }}</x-front.lien-ouvrage>
                 </div>
             @endforeach
         </div>
@@ -81,7 +81,7 @@
             <div class='text-center font-bold mb-2'>Programmes de parution</div>
             @foreach($programme as $result)
                 <div>
-                    <x-front.lien-ouvrage link='/ouvrages/{{ $result->slug }}'>{{ $result->full_name ? Str::limit($result->full_name, 50) : Str::limit($result->name, 50) }}</x-front.lien-ouvrage>
+                    <x-front.lien-ouvrage link='/publications/{{ $result->slug }}'>{{ $result->full_name ? Str::limit($result->full_name, 50) : Str::limit($result->name, 50) }}</x-front.lien-ouvrage>
                 </div>
             @endforeach
         </div>
@@ -89,7 +89,7 @@
             <div class='text-center font-bold mb-2'>Dernières publications mises à jour</div>
             @foreach($updated as $result)
                 <div>
-                    <x-front.lien-ouvrage link='/ouvrages/{{ $result->slug }}'>{{ $result->full_name ? Str::limit($result->full_name, 50) : Str::limit($result->name, 50) }}</x-front.lien-ouvrage>
+                    <x-front.lien-ouvrage link='/publications/{{ $result->slug }}'>{{ $result->full_name ? Str::limit($result->full_name, 50) : Str::limit($result->name, 50) }}</x-front.lien-ouvrage>
                 </div>
             @endforeach
         </div>

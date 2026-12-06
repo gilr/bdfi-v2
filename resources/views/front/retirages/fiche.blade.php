@@ -3,7 +3,7 @@
     <div class='bg-gray-100 px-2 sm:pl-5 sm:pr-2 md:pl-10 md:pr-4'>
         <div class='text-base'>
             Publication d'origne : <span class='font-semibold'>
-                <x-front.lien-ouvrage link='/ouvrages/{{ $results->publication->slug }}'>{{ $results->publication->name }}</x-front.lien-ouvrage>
+                <x-front.lien-ouvrage link='/publications/{{ $results->publication->slug }}'>{{ $results->publication->name }}</x-front.lien-ouvrage>
             </span>
         </div>
     <div class='text-base'>

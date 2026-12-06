@@ -26,7 +26,7 @@
         @if($publication->pivot->number)
             {{ $publication->pivot->number }}.
         @endif
-        <x-front.lien-ouvrage link='/ouvrages/{{ $publication->slug }}'>{{ $publication->name }}</x-front.lien-ouvrage>,
+        <x-front.lien-ouvrage link='/publications/{{ $publication->slug }}'>{{ $publication->name }}</x-front.lien-ouvrage>,
 
         @if(count($publication->authors) > 0)
             @foreach($publication->authors as $author)

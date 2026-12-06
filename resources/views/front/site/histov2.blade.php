@@ -112,11 +112,11 @@
     <div class='grid grid-cols-1 text-base px-2 mx-2 md:mx-12 self-center'>
         Encore pas mal de grosses évolutions sur cette version, popup de visualisation d'images, ajout de galeries sur la plupart des pages, passage en onglet sur les pages chargées, gestion des rééditions de texte et de variantes de titres...
         <ul class="list-disc pl-4 ml-4">
-            <li>Ouvrages: affichage possible de plusieurs images (avec simulation d'un nombre aléatoire, mais même image) - Exemple : <a class='underline text-red-700 sm:p-0.5 md:px-0.5' href='/ouvrages/Veruchia'>Veruchia</a>,</li>
+            <li>Ouvrages: affichage possible de plusieurs images (avec simulation d'un nombre aléatoire, mais même image) - Exemple : <a class='underline text-red-700 sm:p-0.5 md:px-0.5' href='/publications/Veruchia'>Veruchia</a>,</li>
             <li>Collections : affichage optionnel en onglet, selon nombre d'ouvrages - Exemples : <a class='underline text-red-700 sm:p-0.5 md:px-0.5' href='/collections/Dimensions%20SF'>Dimensions SF</a>, ou <a class='underline text-red-700 sm:p-0.5 md:px-0.5' href='/collections/Thraxas'>Thraxas</a>,</li>
             <li>Bibliographies : choix d'affichage ou non des publications (A voir s'il faudra garder, ou comme ISFDB, ne jamais afficher les publications pour un affichage plus synthétique (et rapide), ajout d'onglet pour la galerie si page plus longue, ainsi qu'un onglet pour la liste des prix si besoin</li>
-            <li>Gestion des oeuvres communes à plusieurs publications - Exemple : <a class='underline text-red-700 sm:p-0.5 md:px-0.5' href='/textes/reflux'>Le Reflux</a>,</li>
-            <li>Début de gestion des variantes de titres - Exemple : <a class='underline text-red-700 sm:p-0.5 md:px-0.5' href='/textes/lallia'>Lallia</a>,</li>
+            <li>Gestion des oeuvres communes à plusieurs publications - Exemple : <a class='underline text-red-700 sm:p-0.5 md:px-0.5' href='/oeuvres/reflux'>Le Reflux</a>,</li>
+            <li>Début de gestion des variantes de titres - Exemple : <a class='underline text-red-700 sm:p-0.5 md:px-0.5' href='/oeuvres/lallia'>Lallia</a>,</li>
             <li>Gestion d'un support type journal - Exemple : <a class='underline text-red-700 sm:p-0.5 md:px-0.5' href='/editeurs/v%20_%20Voir'>V magazine</a></li>
             <li>Ajustement des index : ordre alphabétique par colonne et non plus par ligne, et ellipse pour les titres trop long - Exemple : <a class='underline text-red-700 sm:p-0.5 md:px-0.5' href='/editeurs/index/p'>Index P des éditeurs</a>,</li>
             <li>Création d'une zone Retirages, visible des membres uniquement,</li>

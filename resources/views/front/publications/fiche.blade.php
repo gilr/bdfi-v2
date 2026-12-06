@@ -85,23 +85,23 @@
                     n° {{ $collection->pivot->number }} &nbsp; &nbsp;
                 @endif
                 @if ($first[$loop->index])
-                    <a data-nav="first" class='text-sm border bg-purple-100 px-1.5 border-purple-700 rounded shadow-md shadow-indigo-500/40 hover:text-purple-700 focus:text-purple-900' href='/ouvrages/{{ $first[$loop->index] }}'>&#10094;&#10094;</a>
+                    <a data-nav="first" class='text-sm border bg-purple-100 px-1.5 border-purple-700 rounded shadow-md shadow-indigo-500/40 hover:text-purple-700 focus:text-purple-900' href='/publications/{{ $first[$loop->index] }}'>&#10094;&#10094;</a>
                 @else
                     <span class='text-sm text-slate-400 border bg-slate-100 px-2 border-slate-300 rounded shadow-md'>&#10094;&#10094;</span>
                 @endif
                 @if ($prev[$loop->index])
-                    <a data-nav="prev" class='text-sm border bg-purple-100 px-1.5 border-purple-700 rounded shadow-md shadow-indigo-500/40 hover:text-purple-700 focus:text-purple-900' href='/ouvrages/{{ $prev[$loop->index] }}'>&#10094;</a>
+                    <a data-nav="prev" class='text-sm border bg-purple-100 px-1.5 border-purple-700 rounded shadow-md shadow-indigo-500/40 hover:text-purple-700 focus:text-purple-900' href='/publications/{{ $prev[$loop->index] }}'>&#10094;</a>
                 @else
                     <span class='text-sm text-slate-400 border bg-slate-100 px-2 border-slate-300 rounded shadow-md'>&#10094;</span>
                 @endif
                 <span class='text-gray-200 text-xs italic'>{{ $collection->pivot->order }}</span>
                 @if ($next[$loop->index])
-                      <a data-nav="next" class='text-sm border bg-purple-100 px-1.5 border-purple-700 rounded shadow-md shadow-indigo-500/40 hover:text-purple-700 focus:text-purple-900' href='/ouvrages/{{ $next[$loop->index] }}'>&#10095;</a>
+                      <a data-nav="next" class='text-sm border bg-purple-100 px-1.5 border-purple-700 rounded shadow-md shadow-indigo-500/40 hover:text-purple-700 focus:text-purple-900' href='/publications/{{ $next[$loop->index] }}'>&#10095;</a>
                 @else
                     <span class='text-sm text-slate-400 border bg-slate-100 px-1.5 border-slate-300 rounded shadow-md'>&#10095;</span>
                 @endif
                 @if ($last[$loop->index])
-                    <a data-nav="last" class='text-sm border bg-purple-100 px-1.5 border-purple-700 rounded shadow-md shadow-indigo-500/40 hover:text-purple-700 focus:text-purple-900' href='/ouvrages/{{ $last[$loop->index] }}'>&#10095;&#10095;</a>
+                    <a data-nav="last" class='text-sm border bg-purple-100 px-1.5 border-purple-700 rounded shadow-md shadow-indigo-500/40 hover:text-purple-700 focus:text-purple-900' href='/publications/{{ $last[$loop->index] }}'>&#10095;&#10095;</a>
                 @else
                     <span class='text-sm text-slate-400 border bg-slate-100 px-2 border-slate-300 rounded shadow-md'>&#10095;&#10095;</span>
                 @endif
@@ -424,7 +424,7 @@
                         @endif
                     </span>
 
-                    <x-front.lien-texte link='/textes/{{ $title->slug }}'>{!! $title->name !!}</x-front.lien-texte>
+                    <x-front.lien-texte link='/oeuvres/{{ $title->slug }}'>{!! $title->name !!}</x-front.lien-texte>
 
                     <span class='hidden lg:inline'>
                         @if ($title->type != App\Enums\TitleType::SECTION)
@@ -446,9 +446,9 @@
                     <span class='hidden lg:inline'>
                     @if ($title->pivot->start_page != '')
                         - Page {{ $title->pivot->start_page }}
-                    @endif
-                    @if ($title->pivot->end_page)
-                        à {{ $title->pivot->end_page }}
+                        @if ($title->pivot->end_page)
+                            à {{ $title->pivot->end_page }}
+                        @endif
                     @endif
                     </span>
 

@@ -99,8 +99,8 @@ class ReprintController extends Controller
         }
         else
         {
-            $request->session()->flash('warning', 'Vous semblez vous être perdu dans un lieu dédié aux initiales, mais avec une initiale non constituée d\'une lettre unique ("'.$initial.'" ?!). Vous avez pris des risques. Pour le coup, vous êtes renvoyé directement vers l\'accueil de la zone ouvrages...');
-            return redirect('ouvrages');
+            $request->session()->flash('warning', 'Vous semblez vous être perdu dans un lieu dédié aux initiales, mais avec une initiale non constituée d\'une lettre unique ("'.$initial.'" ?!). Vous avez pris des risques. Pour le coup, vous êtes renvoyé directement vers l\'accueil de la zone retirages...');
+            return redirect('retirages');
         }
     }
 
@@ -108,17 +108,17 @@ class ReprintController extends Controller
     {
         if ($results=Reprint::firstWhere('slug', $text))
         {
-            // /ouvrages/{slug}
+            // /retirages/{slug}
             $this->context['page'] = $results->name;
             $info = buildRecordInfo($this->context['filament'], $this->context['area'], $results);
             return view ('front._generic.fiche', compact('results', 'info'), $this->context);
         }
         else if ((strlen($text) == 1) && ctype_alpha($text))
         {
-            // /ouvrages/{i}
+            // /retirages/{i}
             // Une caractère seul est passé  => on renvoit sur l'initiale
-            $request->session()->flash('warning', 'L\'URL utilisée ("/ouvrages/'.$text.'")ne correspond pas à l\'URL des index ("/ouvrages/index/'.$text.'"), mais comme on est sympa, on a travaillé pour vous rediriger sur l\'index adéquat. Hop.');
-            return redirect("ouvrages/index/$text");
+            $request->session()->flash('warning', 'L\'URL utilisée ("/retirages/'.$text.'")ne correspond pas à l\'URL des index ("/retirages/index/'.$text.'"), mais comme on est sympa, on a travaillé pour vous rediriger sur l\'index adéquat. Hop.');
+            return redirect("retirages/index/$text");
         }
         else
         {
@@ -130,8 +130,8 @@ class ReprintController extends Controller
                 $pagin = $user->items_par_page;
             }
 
-            // /ouvrages/{pattern}
-            // Recherche de tous les ouvrages avec le pattern fourni
+            // /retirages/{pattern}
+            // Recherche de tous les retirages avec le pattern fourni
             $results = Reprint::select('reprints.*')
                 ->leftJoin('publications', 'reprints.publication_id', '=', 'publications.id')
                 ->where('reprints.ai', 'like', '%' . $text .'%')
@@ -141,9 +141,9 @@ class ReprintController extends Controller
                 ->withQueryString();
 
             if ($results->count() == 0) {
-                // Aucun résultat, redirection vers l'accueil ouvrages
-                $request->session()->flash('warning', 'Le nom ou l\'extrait de nom demandé ("' . $text . '") n\'est pas trouvé. Vous avez été redirigé sur l\'accueil de la zone ouvrages.');
-                return redirect('ouvrages');
+                // Aucun résultat, redirection vers l'accueil retirages
+                $request->session()->flash('warning', 'Le nom ou l\'extrait de nom demandé ("' . $text . '") n\'est pas trouvé. Vous avez été redirigé sur l\'accueil de la zone retirages.');
+                return redirect('retirages');
             }
             else if($results->count() == 1)
             {

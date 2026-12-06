@@ -35,7 +35,7 @@
                 @if ($selectedPublication->authors->isNotEmpty())
                     · auteurs : {{ $selectedPublication->authors->map(fn ($a) => $a->firstNameFirst)->implode(', ') }}
                 @endif
-                · <a class="text-red-700" href="/ouvrages/{{ $selectedPublication->slug }}" target="_blank">page</a>
+                · <a class="text-red-700" href="/publications/{{ $selectedPublication->slug }}" target="_blank">page</a>
                 @if (auth()->user()?->hasGuestRole())
                     · <a class="text-red-700" href="/filament/publications/{{ $selectedPublication->id }}" target="_blank">fiche</a>
                 @endif

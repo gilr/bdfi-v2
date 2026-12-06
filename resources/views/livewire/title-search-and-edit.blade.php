@@ -35,7 +35,7 @@
                 @if ($selectedTitle->publications->isNotEmpty())
                     · dans : {{ $selectedTitle->publications->map(fn ($p) => $p->name)->implode(' ; ') }}
                 @endif
-                · <a class="text-red-700" href="/textes/{{ $selectedTitle->slug }}" target="_blank">page</a>
+                · <a class="text-red-700" href="/oeuvres/{{ $selectedTitle->slug }}" target="_blank">page</a>
                 @if (auth()->user()?->hasGuestRole())
                     · <a class="text-red-700" href="/filament/titles/{{ $selectedTitle->id }}" target="_blank">fiche</a>
                     · <a class="text-red-700" href="/admin/formulaires/gerer-variantes?titre={{ $selectedTitle->id }}" target="_blank">variantes</a>

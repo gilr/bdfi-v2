@@ -28,7 +28,7 @@
                 <div class='pl-2'>
                     {!! awardAuthors($laureat->name, $laureat->author, $laureat->author2, $laureat->author3) !!} -
                     @if ($laureat->titleRef)
-                        <x-front.lien-texte link='/textes/{{ $laureat->titleRef->slug }}'>{{ $laureat->title }}</x-front.lien-ouvrage>
+                        <x-front.lien-texte link='/oeuvres/{{ $laureat->titleRef->slug }}'>{{ $laureat->title }}</x-front.lien-ouvrage>
                     @else
                         {{ $laureat->title }}
                     @endif

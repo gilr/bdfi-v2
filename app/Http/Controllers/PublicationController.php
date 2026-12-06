@@ -23,8 +23,8 @@ use App\Enums\QualityStatus;
 class PublicationController extends Controller
 {
     public $context = [
-        'area'     => 'ouvrages',
-        'title'    => 'Publications',
+        'area'     => 'publications',
+        'title'    => 'Publications, ouvrages',
         'extended' => 'aux ISBN et aux cycles',
         'icon'     => 'livre.png',
         'filament' => 'publications',
@@ -33,7 +33,7 @@ class PublicationController extends Controller
     ];
 
     /**
-     * Accueil de la zone ouvrages : /welcome
+     * Accueil de la zone publications : /welcome
      */
     public function welcome()
     {
@@ -138,8 +138,8 @@ class PublicationController extends Controller
         }
         else
         {
-            $request->session()->flash('warning', 'Vous semblez vous être perdu dans un lieu dédié aux initiales, mais avec une initiale non constituée d\'une lettre unique ("'.$initial.'" ?!). Vous avez pris des risques. Pour le coup, vous êtes renvoyé directement vers l\'accueil de la zone ouvrages...');
-            return redirect('ouvrages');
+            $request->session()->flash('warning', 'Vous semblez vous être perdu dans un lieu dédié aux initiales, mais avec une initiale non constituée d\'une lettre unique ("'.$initial.'" ?!). Vous avez pris des risques. Pour le coup, vous êtes renvoyé directement vers l\'accueil de la zone publications...');
+            return redirect('publications');
         }
     }
 
@@ -147,7 +147,7 @@ class PublicationController extends Controller
     {
         if ($results=Publication::with(['titles.authors', 'titles.cycles', 'publisher', 'authors', 'reprints', 'collections'])->firstWhere('slug', $text))
         {
-            // /ouvrages/{slug}
+            // /publications/{slug}
             $this->context['page'] = $results->name;
 
             $first = array();
@@ -211,10 +211,10 @@ class PublicationController extends Controller
         }
         else if ((strlen($text) == 1) && ctype_alpha($text))
         {
-            // /ouvrages/{i}
+            // /publications/{i}
             // Une caractère seul est passé  => on renvoit sur l'initiale
-            $request->session()->flash('warning', 'L\'URL utilisée ("/ouvrages/'.$text.'")ne correspond pas à l\'URL des index ("/ouvrages/index/'.$text.'"), mais comme on est sympa, on a travaillé pour vous rediriger sur l\'index adéquat. Hop.');
-            return redirect("ouvrages/index/$text");
+            $request->session()->flash('warning', 'L\'URL utilisée ("/publications/'.$text.'")ne correspond pas à l\'URL des index ("/publications/index/'.$text.'"), mais comme on est sympa, on a travaillé pour vous rediriger sur l\'index adéquat. Hop.');
+            return redirect("publications/index/$text");
         }
         else
         {
@@ -224,8 +224,8 @@ class PublicationController extends Controller
             {
                 $pagin = $user->items_par_page;
             }
-            // /ouvrages/{pattern}
-            // Recherche de tous les ouvrages avec le pattern fourni
+            // /publications/{pattern}
+            // Recherche de toutes les publications avec le pattern fourni
             $results = Publication::where(function($query) use($text) {
                     $query->where ('name', 'like', '%' . $text .'%');
                 })
@@ -234,9 +234,9 @@ class PublicationController extends Controller
                 ->withQueryString();
 
             if ($results->count() == 0) {
-                // Aucun résultat, redirection vers l'accueil ouvrages
-                $request->session()->flash('warning', 'Le nom ou l\'extrait de nom demandé ("' . $text . '") n\'est pas trouvé. Vous avez été redirigé sur l\'accueil de la zone ouvrages.');
-                return redirect('ouvrages');
+                // Aucun résultat, redirection vers l'accueil publications
+                $request->session()->flash('warning', 'Le nom ou l\'extrait de nom demandé ("' . $text . '") n\'est pas trouvé. Vous avez été redirigé sur l\'accueil de la zone publications.');
+                return redirect('publications');
             }
             else if($results->count() == 1)
             {

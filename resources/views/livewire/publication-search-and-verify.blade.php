@@ -47,7 +47,7 @@
                 @if (filled($selectedPublication->approximate_price))
                     · ~{{ $selectedPublication->approximate_price }}
                 @endif
-                · <a class="text-red-700" href="/ouvrages/{{ $selectedPublication->slug }}" target="_blank">page</a>
+                · <a class="text-red-700" href="/publications/{{ $selectedPublication->slug }}" target="_blank">page</a>
                 @if (auth()->user()?->hasGuestRole())
                     · <a class="text-red-700" href="/filament/publications/{{ $selectedPublication->id }}" target="_blank">fiche</a>
                 @endif

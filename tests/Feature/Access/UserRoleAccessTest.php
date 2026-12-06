@@ -56,9 +56,16 @@ class UserRoleAccessTest extends AccessTestCase
 
     public function test_user_can_access_public_zones(): void
     {
-        foreach (['/', '/auteurs', '/ouvrages', '/textes', '/series', '/collections',
+        foreach (['/', '/auteurs', '/publications', '/oeuvres', '/series', '/collections',
                   '/editeurs', '/prix', '/stats', '/site'] as $uri) {
             $this->get($uri)->assertOk();
         }
+    }
+
+    public function test_old_zone_urls_redirect_permanently(): void
+    {
+        $this->get('/ouvrages')->assertStatus(301)->assertRedirect('/publications');
+        $this->get('/ouvrages/un-livre')->assertStatus(301)->assertRedirect('/publications/un-livre');
+        $this->get('/textes/index/a?page=2')->assertStatus(301)->assertRedirect('/oeuvres/index/a?page=2');
     }
 }

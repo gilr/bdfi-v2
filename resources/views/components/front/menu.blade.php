@@ -6,9 +6,9 @@
             'icon' => 'auteur.png',
             'title' => "Auteurs et pseudonymes"
         ],
-        'ouvrages' => [
-            'name' => 'Ouvrages',
-            'zone' => 'ouvrages',
+        'publications' => [
+            'name' => 'Publications',
+            'zone' => 'publications',
             'icon' => 'livre.png',
             'title' => "Publications"
         ],
@@ -18,11 +18,11 @@
             'icon' => 'livre2.png',
             'title' => "Retirages"
         ],
-        'textes' => [
-            'name' => 'Textes',
-            'zone' => 'textes',
+        'oeuvres' => [
+            'name' => 'Oeuvres',
+            'zone' => 'oeuvres',
             'icon' => 'texte.png',
-            'title' => "Textes (titres d'oeuvres)"
+            'title' => "Oeuvres"
         ],
         'cycles' => [
             'name' => 'Cycles',
@@ -212,7 +212,7 @@
 /* Styles à l'affichage nouvelle page */
 #sidebar
 {
-    width: 144px;
+    width: 152px;   /* 144px initialement : le "s" de "Publications" touchait la bordure */
 }
 #sidebar span {
     color: #000;

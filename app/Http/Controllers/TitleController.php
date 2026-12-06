@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\Auth;
 class TitleController extends Controller
 {
     public $context = [
-        'area'     => 'textes',
-        'title'    => 'Textes, oeuvres',
+        'area'     => 'oeuvres',
+        'title'    => 'Oeuvres, textes',
         'extended' => 'au titre vo et à la description',
         'icon'     => 'texte.png',
         'filament' => 'titles',
@@ -102,25 +102,25 @@ class TitleController extends Controller
         }
         else
         {
-            $request->session()->flash('warning', 'Vous semblez vous être perdu dans un lieu dédié aux initiales, mais avec une initiale non constituée d\'une lettre unique ("'.$initial.'" ?!). Vous avez pris des risques. Pour le coup, vous êtes renvoyé directement vers l\'accueil de la zone textes...');
-            return redirect('textes');
+            $request->session()->flash('warning', 'Vous semblez vous être perdu dans un lieu dédié aux initiales, mais avec une initiale non constituée d\'une lettre unique ("'.$initial.'" ?!). Vous avez pris des risques. Pour le coup, vous êtes renvoyé directement vers l\'accueil de la zone oeuvres...');
+            return redirect('oeuvres');
         }
     }
     public function page(Request $request, $text)
     {
         if ($results=Title::with(['publications.authors', 'publications.collections', 'publications.publisher'])->firstWhere('slug', $text))
         {
-            // /textes/{slug}
+            // /oeuvres/{slug}
             $this->context['page'] = $results->name;
             $info = buildRecordInfo($this->context['filament'], $this->context['area'], $results);
             return view ('front._generic.fiche', compact('results', 'info'), $this->context);
         }
         else if ((strlen($text) == 1) && ctype_alpha($text))
         {
-            // /textes/{i}
+            // /oeuvres/{i}
             // Une caractère seul est passé  => on renvoit sur l'initiale
-            $request->session()->flash('warning', 'L\'URL utilisée ("/textes/'.$text.'")ne correspond pas à l\'URL des index ("/textes/index/'.$text.'"), mais comme on est sympa, on a travaillé pour vous rediriger sur l\'index adéquat. Hop.');
-            return redirect("textes/index/$text");
+            $request->session()->flash('warning', 'L\'URL utilisée ("/oeuvres/'.$text.'")ne correspond pas à l\'URL des index ("/oeuvres/index/'.$text.'"), mais comme on est sympa, on a travaillé pour vous rediriger sur l\'index adéquat. Hop.');
+            return redirect("oeuvres/index/$text");
         }
         else
         {
@@ -132,16 +132,16 @@ class TitleController extends Controller
                 $pagin = $user->items_par_page;
             }
 
-            // /textes/{pattern}
-            // Recherche de tous les textes  avec le pattern fourni
+            // /oeuvres/{pattern}
+            // Recherche de toutes les oeuvres avec le pattern fourni
             $results = Title::where(function($query) use($text) {
                 $query->where ('name', 'like', '%' . $text .'%');
             })->orderBy('name', 'asc')->simplePaginate($pagin)->withQueryString();
 
             if ($results->count() == 0) {
-                // Aucun résultat, redirection vers l'accueil textes
-                $request->session()->flash('warning', 'Le nom ou l\'extrait de nom demandé ("' . $text . '") n\'est pas trouvé. Vous avez été redirigé sur l\'accueil de la zone titres de textes.');
-                return redirect('textes');
+                // Aucun résultat, redirection vers l'accueil oeuvres
+                $request->session()->flash('warning', 'Le nom ou l\'extrait de nom demandé ("' . $text . '") n\'est pas trouvé. Vous avez été redirigé sur l\'accueil de la zone oeuvres.');
+                return redirect('oeuvres');
             }
             else if($results->count() == 1)
             {

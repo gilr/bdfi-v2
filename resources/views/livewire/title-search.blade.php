@@ -27,7 +27,7 @@
                     <div class='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-0 lg:gap-0.5 border py-2"'>
                         @foreach($titles as $title)
                             <div>
-                                <x-admin.link-ext lien='/textes/{{ $title->slug }}'>
+                                <x-admin.link-ext lien='/oeuvres/{{ $title->slug }}'>
                                     {{ $title->name }}, {{ $title->copyright }} {{ $title->title_vo }}
                                 </x-admin.link-ext>
                             </div>

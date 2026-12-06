@@ -22,7 +22,7 @@
                         <span class="font-semibold">{{ $c['name'] }}</span>
                         <span class="text-sm">de {{ $c['authors'] }}</span>
                         <span class="text-xs text-gray-500">(#{{ $c['id'] }}, {{ $c['type'] }}{{ $c['variant'] === 'extrait' ? ', extrait' : '' }})</span>
-                        <a href="/textes/{{ $c['slug'] }}" target="_blank" class="text-red-700 text-sm">voir</a>
+                        <a href="/oeuvres/{{ $c['slug'] }}" target="_blank" class="text-red-700 text-sm">voir</a>
                         <div class="text-sm pl-6">
                             1ère parution fr : <span class="font-mono">{{ $c['copyright_fr'] ?: '?' }}</span>
                             · copyright : <span class="font-mono">{{ $c['copyright'] ?: '?' }}</span>

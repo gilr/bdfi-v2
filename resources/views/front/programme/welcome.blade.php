@@ -28,7 +28,7 @@
                 </div>
             @endif
             <div class='pl-1 lg:pl-4'>
-                <x-front.lien-ouvrage link='/ouvrages/{{ $result->slug }}'>{{ $result->name }}</x-front.lien-ouvrage>,
+                <x-front.lien-ouvrage link='/publications/{{ $result->slug }}'>{{ $result->name }}</x-front.lien-ouvrage>,
 
                 {{ $result->type->getLabel() }}
 

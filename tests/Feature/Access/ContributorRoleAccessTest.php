@@ -146,7 +146,7 @@ class ContributorRoleAccessTest extends AccessTestCase
     public function test_admin_links_open_only_contribution_pages(): void
     {
         $user = $this->contributor;
-        foreach (['/admin', 'formulaires/proposer-publication', 'formulaires/mes-propositions', '/admin/rapports/dates-bizarres', 'rapports', '/textes/x'] as $url) {
+        foreach (['/admin', 'formulaires/proposer-publication', 'formulaires/mes-propositions', '/admin/rapports/dates-bizarres', 'rapports', '/oeuvres/x'] as $url) {
             $this->assertTrue($user->canOpenAdminLink($url), "$url devrait être ouvrable");
         }
         foreach (['/filament/authors/1', 'formulaires/ajout-auteur', '/admin/formulaires/gerer-variantes?titre=1', '/admin/outils', 'labs'] as $url) {

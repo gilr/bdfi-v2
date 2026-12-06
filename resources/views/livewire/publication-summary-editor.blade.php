@@ -42,7 +42,7 @@
                 {{ $publication->type->getLabel() }} · date {{ $publication->approximate_parution }} · ISBN {{ $publication->isbn }}
                 · {{ $publication->support->getLabel() }}, {{ $publication->format->getLabel() }}
                 @if (filled($publication->approximate_pages)) · ~{{ $publication->approximate_pages }} pages @endif
-                · <a class="text-red-700" href="/ouvrages/{{ $publication->slug }}" target="_blank">page</a>
+                · <a class="text-red-700" href="/publications/{{ $publication->slug }}" target="_blank">page</a>
                 @if (auth()->user()?->hasGuestRole())
                     · <a class="text-red-700" href="/filament/publications/{{ $publication->id }}" target="_blank">fiche</a>
                     · <a class="text-red-700" href="/admin/formulaires/modifier-publication?id={{ $publication->id }}" target="_blank">formulaire</a>
@@ -73,7 +73,7 @@
                     <div class="border rounded p-1 my-1" wire:key="mcand-{{ $c['id'] }}">
                         <span class="font-semibold">{{ $c['name'] }}</span> <span class="text-sm">de {{ $c['authors'] }}</span>
                         <span class="text-xs text-gray-500">(#{{ $c['id'] }}, {{ $c['type'] }})</span>
-                        <a href="/textes/{{ $c['slug'] }}" target="_blank" class="text-red-700 text-sm">voir</a>
+                        <a href="/oeuvres/{{ $c['slug'] }}" target="_blank" class="text-red-700 text-sm">voir</a>
                         <div class="text-sm">
                             1ère parution fr : <span class="font-mono">{{ $c['copyright_fr'] ?: '?' }}</span>
                             @if ($c['title_vo']) · titre VO : {{ $c['title_vo'] }} @endif
@@ -125,7 +125,7 @@
                                         <span class="{{ $isMain ? 'font-bold' : '' }}">{{ $t->title->name }}</span>
                                         <span class="text-sm italic text-red-700">{{ $t->title->authors->map(fn ($a) => trim($a->first_name . ' ' . $a->name))->implode(', ') }}</span>
                                         <span class="text-xs text-gray-500">({{ $t->title->type?->getLabel() }}, #{{ $t->title->id }}{{ $t->title->copyright_fr ? ', ' . substr($t->title->copyright_fr, 0, 4) : '' }})</span>
-                                        <a href="/textes/{{ $t->title->slug }}" target="_blank" class="text-red-700 text-sm">voir</a>
+                                        <a href="/oeuvres/{{ $t->title->slug }}" target="_blank" class="text-red-700 text-sm">voir</a>
                                         @if (auth()->user()?->hasGuestRole())
                                             <a href="/admin/formulaires/modifier-oeuvre?id={{ $t->title->id }}" target="_blank" class="text-red-700 text-sm">modifier</a>
                                         @endif
@@ -171,7 +171,7 @@
                         <div class="border rounded p-1 my-1" wire:key="add-{{ $c['id'] }}">
                             <span class="font-semibold">{{ $c['name'] }}</span> <span class="text-sm">de {{ $c['authors'] ?: '?' }}</span>
                             <span class="text-xs text-gray-500">(#{{ $c['id'] }}, {{ $c['type'] }}{{ $c['variant'] !== 'premier' ? ', ' . $c['variant'] : '' }})</span>
-                            <a href="/textes/{{ $c['slug'] }}" target="_blank" class="text-red-700 text-sm">voir</a>
+                            <a href="/oeuvres/{{ $c['slug'] }}" target="_blank" class="text-red-700 text-sm">voir</a>
                             <span class="text-sm">1ère parution fr : <span class="font-mono">{{ $c['copyright_fr'] ?: '?' }}</span>
                                 @if ($c['title_vo']) · VO : {{ $c['title_vo'] }} @endif
                                 @if ($c['translators']) · trad. : {{ $c['translators'] }} @endif</span>
@@ -201,7 +201,7 @@
                                 <div class="border rounded p-1 my-1 bg-white text-black" wire:key="dup-{{ $c['id'] }}">
                                     <span class="font-semibold">{{ $c['name'] }}</span> <span class="text-sm">de {{ $c['authors'] }}</span>
                                     <span class="text-xs text-gray-500">(#{{ $c['id'] }}, {{ $c['type'] }})</span>
-                                    <a href="/textes/{{ $c['slug'] }}" target="_blank" class="text-red-700 text-sm">voir</a>
+                                    <a href="/oeuvres/{{ $c['slug'] }}" target="_blank" class="text-red-700 text-sm">voir</a>
                                     <span class="text-sm">1ère parution fr : <span class="font-mono">{{ $c['copyright_fr'] ?: '?' }}</span>
                                         @if ($c['title_vo']) · VO : {{ $c['title_vo'] }} @endif
                                         @if ($c['translators']) · trad. : {{ $c['translators'] }} @endif</span>

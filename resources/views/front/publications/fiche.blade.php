@@ -428,7 +428,7 @@
 
                     <span class='hidden lg:inline'>
                         @if ($title->type != App\Enums\TitleType::SECTION)
-                            ({{ $title->copyright }}{{ $title->title_vo != NULL ? ", $title->title_vo)" : ")"}},
+                            ({{ StrDateformat($title->copyright) }}{{ $title->title_vo != NULL ? ", $title->title_vo)" : ")"}},
                         @else
                             ,
                         @endif

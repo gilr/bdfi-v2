@@ -4,7 +4,7 @@
     @if ($title->parent_id == 0)
         <div class='ml-2 md:ml-8'>
             <a class='text-green-800 border-b border-dotted border-purple-700 hover:text-purple-700' href='/oeuvres/{{ $title->slug }}'>{!! $title->name !!}</a>
-            {{ $title->title_vo !== "" ? " ($title->copyright, $title->title_vo)" : " ($title->copyright)" }}
+            {{ $title->title_vo !== "" ? " (" . StrDateformat($title->copyright) . ", $title->title_vo)" : " (" . StrDateformat($title->copyright) . ")" }}
             {{-- Retrait des date fr, problématique avec variant et trop lourd , {{ StrDateformat($title->copyright_fr) }}, {{ $title->type->getLabel() }} --}}
         <span class='hidden sm:inline italic text-stone-500'>
             @if ($title->is_genre == App\Enums\GenreAppartenance::NON)
@@ -108,7 +108,7 @@
 
     <div class='ml-2 md:ml-8'>
         <a class='text-blue-800 border-b border-dotted border-purple-700 hover:text-purple-700 focus:text-purple-900' href='/oeuvres/{{ $title->slug }}'>{!! $title->name !!}</a>
-        ({{ $title->copyright }}{{ $title->title_vo !== "" ? ", $title->title_vo)" : ")" }}, {{ $title->type->getLabel() }}
+        ({{ StrDateformat($title->copyright) }}{{ $title->title_vo !== "" ? ", $title->title_vo)" : ")" }}, {{ $title->type->getLabel() }}
 
     </div>
     <ul class="pub list-disc">

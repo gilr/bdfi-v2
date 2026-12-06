@@ -71,4 +71,15 @@ class RevisionPresenterTest extends TestCase
         $this->assertStringContainsString("href='/publications/{$publication->fresh()->slug}'", (string) $entry->html);
         $this->assertStringNotContainsString('<script>', (string) $entry->html);
     }
+
+    public function test_deleted_record_has_no_link(): void
+    {
+        $publication = $this->publication();
+        $publication->delete();
+
+        $entries = RevisionPresenter::forModel($publication);
+
+        $this->assertTrue($entries->every(fn ($e) => $e->url === null));
+        $this->assertStringNotContainsString('href=', (string) $entries->first()->html);
+    }
 }

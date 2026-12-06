@@ -135,7 +135,9 @@ class RevisionPresenter
         $record = $this->record($class, $revision->revisionable_id);
 
         $nom = $record ? $this->recordName($record) : config('revisions.fiche_disparue', '(fiche supprimée)');
-        $url = $record && !empty($type['url']) ? $this->fill($type['url'], $record) : null;
+        // Pas de lien vers une fiche supprimée : le slug pourrait mener à une autre fiche, re-créée depuis
+        $isDeleted = $record && method_exists($record, 'trashed') && $record->trashed();
+        $url = $record && !$isDeleted && !empty($type['url']) ? $this->fill($type['url'], $record) : null;
 
         $action = $this->action($revision);
         $isField = in_array($action, ['modification', 'ajout_valeur', 'effacement']);

@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class PublicationsRelationManager extends RelationManager
 {
     protected static string $relationship = 'publications';
+    protected static ?string $title = 'Publications créditées à l\'auteur';
     protected static ?string $modelLabel = 'publication';
     protected static ?string $pluralModelLabel = 'publications';
 

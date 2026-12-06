@@ -16,6 +16,7 @@ use App\Models\Collection;
 class CollectionsRelationManager extends RelationManager
 {
     protected static string $relationship = 'collections';
+    protected static ?string $title = 'Collections de la publication';
     protected static ?string $modelLabel = 'collection';
     protected static ?string $pluralModelLabel = 'collections';
 

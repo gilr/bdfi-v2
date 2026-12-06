@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class CyclesRelationManager extends RelationManager
 {
     protected static string $relationship = 'cycles';
+    protected static ?string $title = 'Cycles et séries de l\'oeuvre';
     protected static ?string $modelLabel = 'cycle';
     protected static ?string $pluralModelLabel = 'cycles';
 

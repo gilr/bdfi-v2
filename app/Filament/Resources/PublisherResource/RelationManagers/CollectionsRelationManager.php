@@ -20,6 +20,7 @@ use App\Enums\CollectionCible;
 class CollectionsRelationManager extends RelationManager
 {
     protected static string $relationship = 'collections';
+    protected static ?string $title = 'Collections de l\'éditeur';
     protected static ?string $modelLabel = 'collection';
     protected static ?string $pluralModelLabel = 'collections';
 

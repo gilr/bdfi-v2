@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class VariantsRelationManager extends RelationManager
 {
     protected static string $relationship = 'variants';
+    protected static ?string $title = 'Variantes de l\'oeuvre';
     protected static ?string $modelLabel = 'variante';
     protected static ?string $pluralModelLabel = 'variantes';
 

@@ -14,6 +14,7 @@ use App\Filament\Resources\CycleResource;
 class SubseriesRelationManager extends RelationManager
 {
     protected static string $relationship = 'subseries';
+    protected static ?string $title = 'Sous-séries';
     protected static ?string $modelLabel = 'sous-série';
     protected static ?string $pluralModelLabel = 'sous-séries';
 

@@ -182,7 +182,13 @@ class AuthorController extends Controller
      */
     public function page(Request $request, $text)
     {
-        if (($results=Author::with(['publications.publisher', 'websites.website_type'])->firstWhere('slug', $text)) && ($results->is_visible == 1))
+        // Galerie : publications par ordre chronologique (dates AAAA-MM-JJ, donc tri alphabétique = chronologique ;
+        // les dates inconnues, nulles ou en 0000, passent naturellement en tête), puis par id à date égale
+        if (($results=Author::with([
+                'publications' => fn ($q) => $q->orderBy('approximate_parution')->orderBy('publications.id'),
+                'publications.publisher',
+                'websites.website_type',
+            ])->firstWhere('slug', $text)) && ($results->is_visible == 1))
         {
             // /auteurs/{slug}
             $this->context['page'] = $results->fullName;

@@ -21,7 +21,27 @@ class SubcollectionsRelationManager extends RelationManager
     public function form(Form $form): Form
     {
         // Re-utilisation de la form de vue/modification
-        return CollectionResource::form($form);
+        $form = CollectionResource::form($form);
+
+        // À la création depuis la fiche d'une collection : la sous-collection a pour parent cette collection
+        // (non modifiable) et reprend ses éditeurs (modifiables)
+        if ($form->getOperation() === 'create') {
+            $owner = $this->getOwnerRecord();
+            foreach ($form->getFlatComponents(withHidden: true) as $component) {
+                if (! $component instanceof Forms\Components\Select) {
+                    continue;
+                }
+                match ($component->getName()) {
+                    'parent_id'     => $component->default($owner->getKey())->disabled(),
+                    'publisher_id'  => $component->default($owner->publisher_id),
+                    'publisher2_id' => $component->default($owner->publisher2_id),
+                    'publisher3_id' => $component->default($owner->publisher3_id),
+                    default => null,
+                };
+            }
+        }
+
+        return $form;
     }
 
     public function table(Table $table): Table
@@ -32,20 +52,20 @@ class SubcollectionsRelationManager extends RelationManager
             ->filters([
                 Tables\Filters\TrashedFilter::make()
             ])
+            // Création seulement : associer ou dissocier une collection existante est dangereux (elle peut déjà
+            // avoir un parent) et se ferait, si besoin, depuis la fiche de la sous-collection
             ->headerActions([
                 Tables\Actions\CreateAction::make(),
-                Tables\Actions\AssociateAction::make()
-                ])
+            ])
             ->actions([
+                Tables\Actions\ViewAction::make(),
 //                Tables\Actions\EditAction::make(),
-                Tables\Actions\DissociateAction::make(),
 //                Tables\Actions\DeleteAction::make(),
 //                Tables\Actions\ForceDeleteAction::make(),
 //                Tables\Actions\RestoreAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DissociateBulkAction::make(),
                     Tables\Actions\DeleteBulkAction::make(),
                     Tables\Actions\RestoreBulkAction::make(),
                     Tables\Actions\ForceDeleteBulkAction::make(),
@@ -54,8 +74,7 @@ class SubcollectionsRelationManager extends RelationManager
             ->emptyStateHeading('Aucune sous-collection')
             ->emptyStateDescription('Cette collection n\'a pas de sous-collection.')
             ->emptyStateActions([
-//                Tables\Actions\CreateAction::make(),
-                Tables\Actions\AssociateAction::make()
+                Tables\Actions\CreateAction::make(),
             ])
             ->modifyQueryUsing(fn (Builder $query) => $query->withoutGlobalScopes([
                 SoftDeletingScope::class,

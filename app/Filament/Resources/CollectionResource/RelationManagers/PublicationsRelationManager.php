@@ -28,8 +28,25 @@ class PublicationsRelationManager extends RelationManager
 
     public function form(Form $form): Form
     {
+        // Modification : seules les données de liaison (ordre et numéro dans la collection) se changent ici,
+        // la publication elle-même se modifie depuis sa fiche
+        if ($form->getOperation() === 'edit') {
+            return $form->schema(self::pivotFields())->columns(2);
+        }
+
         return $form
             ->schema([
+                Section::make('Position de l\'ouvrage dans la collection')
+                    ->schema(array_map(
+                        fn ($field) => $field->afterStateHydrated(function ($component, $record) {
+                            // En consultation, valeurs lues dans la table de liaison
+                            if ($record?->pivot) {
+                                $component->state($record->pivot->{$component->getName()});
+                            }
+                        }),
+                        self::pivotFields()
+                    ))
+                    ->columns(2),
                 Forms\Components\TextInput::make('name')
                     ->label('Titre de la publication')
                     ->required()
@@ -38,12 +55,6 @@ class PublicationsRelationManager extends RelationManager
                     ->label('Editeur')
                     ->relationship('publisher', 'name')
                     ->searchable(['name']),
-                Section::make('Position dans la relation avec la collection')
-                    ->schema([
-                        Forms\Components\TextInput::make('order')->default(1)->required(),
-                        Forms\Components\TextInput::make('number')->required(),
-                     ])
-                    ->columns(2),
                 Forms\Components\Select::make('type')
                     ->label('Type de contenu')
                     ->options(PublicationContent::class),
@@ -71,6 +82,23 @@ class PublicationsRelationManager extends RelationManager
                 ])
                   ->columns(2);
 }
+
+    /** Données de liaison avec la collection : ordre (obligatoire, 1 par défaut) et numéro (facultatif) */
+    private static function pivotFields(): array
+    {
+        return [
+            Forms\Components\TextInput::make('order')
+                ->label('Ordre')
+                ->helperText('Ordre de l\'ouvrage dans la collection')
+                ->numeric()
+                ->default(1)
+                ->required(),
+            Forms\Components\TextInput::make('number')
+                ->label('Numéro')
+                ->helperText('Numéro dans la collection - Ne renseigner que s\'il existe')
+                ->maxLength(16),
+        ];
+    }
 
     public function table(Table $table): Table
     {
@@ -108,15 +136,12 @@ class PublicationsRelationManager extends RelationManager
                 Tables\Actions\AttachAction::make()
                     ->form(fn (AttachAction $action): array => [
                         $action->getRecordSelect(),
-                        Forms\Components\TextInput::make('order')->default(1)
-                            ->numeric(),
-                        Forms\Components\TextInput::make('number')
-                            ->required(),
+                        ...self::pivotFields(),
                     ]),
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
-//                Tables\Actions\EditAction::make(),
+                Tables\Actions\EditAction::make()->label('Modifier numéros'),
                 Tables\Actions\DetachAction::make(),
 //                Tables\Actions\DeleteAction::make(),
 //                Tables\Actions\ForceDeleteAction::make(),
@@ -137,10 +162,7 @@ class PublicationsRelationManager extends RelationManager
                 Tables\Actions\AttachAction::make()
                     ->form(fn (AttachAction $action): array => [
                         $action->getRecordSelect(),
-                        Forms\Components\TextInput::make('order')->default(1)
-                            ->numeric(),
-                        Forms\Components\TextInput::make('number')
-                            ->required(),
+                        ...self::pivotFields(),
                     ]),
             ])
             ->modifyQueryUsing(fn (Builder $query) => $query->withoutGlobalScopes([

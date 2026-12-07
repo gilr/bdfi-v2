@@ -28,35 +28,61 @@ class PublicationsRelationManager extends RelationManager
         // (PublicationResource) plus un onglet "Rattachement" pour les données de la liaison (table_of_content).
         // Filament remplit/enregistre tout seul les champs du bon côté (publication ou pivot) selon leur nom ;
         // "Voir" reste lecture seule automatiquement (comportement Filament standard en mode "view").
+        // Modification : seules les données de position se changent ici, la publication se modifie depuis sa fiche
+        if ($form->getOperation() === 'edit') {
+            return $form->schema(array_map(
+                fn ($field) => $field->afterStateHydrated(function ($component, $record) {
+                    if ($record?->pivot) {
+                        $component->state($record->pivot->{$component->getName()});
+                    }
+                }),
+                self::positionFields()
+            ))->columns(2);
+        }
+
+        // Consultation : la publication (PublicationResource) plus un onglet "Rattachement" (lu sur le pivot)
         return $form
             ->schema([
                 Tabs::make('Label')
                     ->tabs([
                         ...PublicationResource::formTabs(),
                         Tabs\Tab::make('Rattachement')
-                            ->schema([
-                                Forms\Components\TextInput::make('order')->default(1)
-                                    ->label('Ordre de l\'élément dans l\'ouvrage')
-                                    ->helperText('L\'ordre commence à 1')
-                                    ->numeric()
-                                    ->required(),
-                                Forms\Components\TextInput::make('start_page')
-                                    ->label('Numéro de première page du titre ou début du texte')
-                                    ->helperText('Indiquer le numéro de page du titre s\'il est une ou plusieurs pages avant le début de texte.')
-                                    ->maxLength(8),
-                                Forms\Components\TextInput::make('end_page')
-                                    ->label('Numéro de dernière page du texte')
-                                    ->maxLength(8),
-                                Forms\Components\TextInput::make('level')
-                                    ->label('"Niveau" de l\'élément')
-                                    ->helperText('"0.0" pour l\'équivalent à la publication elle même. "1.0" pour un texte, collection ou section de premier niveau. "2.0" pour un élément de second niveau, etc...')
-                                    ->numeric()
-                                    ->default(0)
-                                    ->required(),
-                            ]),
+                            ->schema(array_map(
+                                fn ($field) => $field->afterStateHydrated(function ($component, $record) {
+                                    if ($record?->pivot) {
+                                        $component->state($record->pivot->{$component->getName()});
+                                    }
+                                }),
+                                self::positionFields()
+                            )),
                     ])
                     ->columnSpanFull(),
             ]);
+    }
+
+    /** Position de l'oeuvre dans la publication (table du sommaire) */
+    private static function positionFields(): array
+    {
+        return [
+            Forms\Components\TextInput::make('order')->default(1)
+                ->label('Ordre de l\'élément dans l\'ouvrage')
+                ->helperText('L\'ordre commence à 1')
+                ->numeric()
+                ->required(),
+            Forms\Components\TextInput::make('start_page')
+                ->label('Numéro de première page du titre ou début du texte')
+                ->helperText('Indiquer le numéro de page du titre s\'il est une ou plusieurs pages avant le début de texte.')
+                ->maxLength(8),
+            Forms\Components\TextInput::make('end_page')
+                ->label('Numéro de dernière page du texte')
+                ->maxLength(8),
+            Forms\Components\TextInput::make('level')
+                ->label('"Niveau" de l\'élément')
+                ->helperText('"0.0" pour l\'équivalent à la publication elle même. "1.0" pour un texte, collection ou section de premier niveau. "2.0" pour un élément de second niveau, etc...')
+                ->numeric()
+                ->default(0)
+                ->required(),
+        ];
     }
 
     public function table(Table $table): Table
@@ -88,56 +114,37 @@ class PublicationsRelationManager extends RelationManager
                 Tables\Filters\TrashedFilter::make()
             ])
             ->headerActions([
-                Tables\Actions\CreateAction::make(),
+                // Pas de création depuis l'oeuvre : la publication se crée depuis sa propre fiche
                 Tables\Actions\AttachAction::make()
                     ->recordSelectSearchColumns(['name'])
                     ->form(fn (AttachAction $action): array => [
                         $action->getRecordSelect(),
-                        Forms\Components\TextInput::make('order')->default(1)
-                            ->label ('ordre de l\'élément dans l\'ouvrage.')
-                            ->helperText('L\'ordre commence à 1')
-                            ->numeric()
-                            ->required(),
-                        Forms\Components\TextInput::make('start_page')
-                            ->label ('Numéro de première page du titre ou début du texte.')
-                            ->helperText('Indiquer le numéro de page du titre s\'il est une ou plusieurs pages avant le début de texte')
-                            ->maxLength(8),
-                        Forms\Components\TextInput::make('end_page')
-                            ->label ('Numéro de dernière page du texte')
-                            ->maxLength(8),
-                        Forms\Components\TextInput::make('level')
-                            ->label ('"Niveau" de l\'élément')
-                            ->helperText('"0.0" pour l\'équivalent à la publication elle même. "1.0" pour un texte, collection ou section de premier niveau. "2.0" pour un élément de second niveau, etc...')
-                            ->numeric()
-                            ->default(0)
-                            ->required(),
+                        ...self::positionFields(),
                 ])
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\EditAction::make()->label('Modifier position'),
                 Tables\Actions\DetachAction::make(),
-                Tables\Actions\DeleteAction::make(),
-                Tables\Actions\ForceDeleteAction::make(),
-                Tables\Actions\RestoreAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DetachBulkAction::make(),
-                    Tables\Actions\DeleteBulkAction::make(),
-                    Tables\Actions\RestoreBulkAction::make(),
-                    Tables\Actions\ForceDeleteBulkAction::make(),
                 ]),
             ])
             ->emptyStateHeading('Aucune publication')
             ->emptyStateDescription('Cette oeuvre n\'apparaît dans aucune publication.')
             ->emptyStateActions([
-                Tables\Actions\CreateAction::make(),
-                Tables\Actions\AttachAction::make(),
+                Tables\Actions\AttachAction::make()
+                    ->recordSelectSearchColumns(['name'])
+                    ->form(fn (AttachAction $action): array => [
+                        $action->getRecordSelect(),
+                        ...self::positionFields(),
+                ]),
             ])
             ->modifyQueryUsing(fn (Builder $query) => $query->withoutGlobalScopes([
                 SoftDeletingScope::class,
             ]))
-            ->description ('Les sous-séries de niveau immédiatement inférieur.');
+            ->description ('Publications dont le sommaire contient cette oeuvre. La position (ordre, niveau, pages) est celle de l\'oeuvre dans le sommaire.');
     }
 }

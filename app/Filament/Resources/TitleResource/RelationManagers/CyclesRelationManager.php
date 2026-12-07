@@ -40,6 +40,22 @@ class CyclesRelationManager extends RelationManager
         // (CycleResource) plus une section "Rattachement" pour les données de la liaison (cycle_title).
         // Filament remplit/enregistre tout seul les champs du bon côté (cycle ou pivot) selon leur nom ;
         // "Voir" reste lecture seule automatiquement (comportement Filament standard en mode "view").
+        // Modification : seule la liaison se change ici, le cycle se modifie depuis sa propre fiche
+        if ($form->getOperation() === 'edit') {
+            return $form->schema([
+                Section::make('Rattachement')
+                    ->schema(array_map(
+                        fn ($field) => $field->afterStateHydrated(function ($component, $record) {
+                            if ($record?->pivot) {
+                                $component->state($record->pivot->{$component->getName()});
+                            }
+                        }),
+                        static::pivotFields()
+                    ))
+                    ->columns(2),
+            ]);
+        }
+
         return $form
             ->schema([
                 ...CycleResource::formSections(),
@@ -74,18 +90,12 @@ class CyclesRelationManager extends RelationManager
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\EditAction::make()->label('Modifier la liaison'),
                 Tables\Actions\DetachAction::make(),
-                Tables\Actions\DeleteAction::make(),
-                Tables\Actions\ForceDeleteAction::make(),
-                Tables\Actions\RestoreAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DetachBulkAction::make(),
-                    Tables\Actions\DeleteBulkAction::make(),
-                    Tables\Actions\RestoreBulkAction::make(),
-                    Tables\Actions\ForceDeleteBulkAction::make(),
                 ]),
             ])
             ->emptyStateHeading('Aucun cycle')

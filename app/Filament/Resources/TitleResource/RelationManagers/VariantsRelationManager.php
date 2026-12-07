@@ -9,6 +9,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use App\Filament\Resources\TitleResource;
 
 class VariantsRelationManager extends RelationManager
 {
@@ -19,12 +20,8 @@ class VariantsRelationManager extends RelationManager
 
     public function form(Form $form): Form
     {
-        return $form
-            ->schema([
-                Forms\Components\TextInput::make('name')
-                    ->required()
-                    ->maxLength(255),
-            ]);
+        // Consultation de la fiche liée : re-utilisation de la form de l'oeuvre
+        return TitleResource::form($form);
     }
 
     public function table(Table $table): Table
@@ -37,30 +34,22 @@ class VariantsRelationManager extends RelationManager
             ->filters([
                 Tables\Filters\TrashedFilter::make()
             ])
+            // Ni création ni modification depuis l'oeuvre : une variante se crée et se modifie depuis sa propre fiche
             ->headerActions([
-                Tables\Actions\CreateAction::make(),
                 Tables\Actions\AssociateAction::make(),
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
                 Tables\Actions\DissociateAction::make(),
-                Tables\Actions\DeleteAction::make(),
-                Tables\Actions\ForceDeleteAction::make(),
-                Tables\Actions\RestoreAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DissociateBulkAction::make(),
-                    Tables\Actions\DeleteBulkAction::make(),
-                    Tables\Actions\RestoreBulkAction::make(),
-                    Tables\Actions\ForceDeleteBulkAction::make(),
                 ]),
             ])
             ->emptyStateHeading('Aucune variante')
             ->emptyStateDescription('Cette oeuvre n\'a pas de variante (autre titre, traduction...).')
             ->emptyStateActions([
-                Tables\Actions\CreateAction::make(),
                 Tables\Actions\AssociateAction::make(),
             ])
             ->modifyQueryUsing(fn (Builder $query) => $query->withoutGlobalScopes([

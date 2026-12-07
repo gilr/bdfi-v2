@@ -64,13 +64,6 @@ class SubcollectionsRelationManager extends RelationManager
 //                Tables\Actions\ForceDeleteAction::make(),
 //                Tables\Actions\RestoreAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                    Tables\Actions\RestoreBulkAction::make(),
-                    Tables\Actions\ForceDeleteBulkAction::make(),
-                ]),
-            ])
             ->emptyStateHeading('Aucune sous-collection')
             ->emptyStateDescription('Cette collection n\'a pas de sous-collection.')
             ->emptyStateActions([

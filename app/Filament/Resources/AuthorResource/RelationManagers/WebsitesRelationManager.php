@@ -39,16 +39,9 @@ class WebsitesRelationManager extends RelationManager
             ->actions([
                 Tables\Actions\ViewAction::make(),
                 Tables\Actions\EditAction::make(),
+                // Seul cas où la suppression depuis la fiche parente a du sens : un site web n'est qu'une donnée
+                // annexe de l'auteur (table séparée car en nombre variable). Ni suppression définitive ni restauration.
                 Tables\Actions\DeleteAction::make(),
-                Tables\Actions\ForceDeleteAction::make(),
-                Tables\Actions\RestoreAction::make(),
-            ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                    Tables\Actions\RestoreBulkAction::make(),
-                    Tables\Actions\ForceDeleteBulkAction::make(),
-                ]),
             ])
             ->emptyStateHeading('Aucun site web')
             ->emptyStateDescription('Aucun site web n\'est associé à cet auteur.')

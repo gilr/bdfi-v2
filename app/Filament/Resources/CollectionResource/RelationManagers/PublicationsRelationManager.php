@@ -21,7 +21,7 @@ use App\Enums\AudienceTarget;
 
 class PublicationsRelationManager extends RelationManager
 {
-    protected static string $relationship = 'publications';
+    protected static string $relationship = 'allPublications';
     protected static ?string $title = 'Publications de la collection';
     protected static ?string $modelLabel = 'publication';
     protected static ?string $pluralModelLabel = 'publications';

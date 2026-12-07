@@ -128,6 +128,16 @@ class Author extends Model
                     ->using('App\Models\AuthorPublication');
     }
 
+    /** Toutes les publications de l'auteur, quel que soit leur statut (administration Filament) */
+    public function allPublications(): BelongsToMany
+    {
+        return $this->belongsToMany('App\Models\Publication')
+                    ->withPivot(['id', 'role'])
+                    ->wherePivotNull('deleted_at')
+                    ->withTimestamps()
+                    ->using('App\Models\AuthorPublication');
+    }
+
     public function titles(): BelongsToMany
     {
         return $this->belongsToMany('App\Models\Title')

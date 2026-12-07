@@ -100,6 +100,15 @@ class Collection extends Model
                 ->wherePivot('deleted_at', null)
                 ->orderByPivot('order', 'asc');
     }
+    /** Toutes les publications de la collection, quel que soit leur statut (administration Filament) */
+    public function allPublications(): BelongsToMany
+    {
+        return $this->belongsToMany('App\Models\Publication')
+                ->withTimestamps()
+                ->withPivot('id', 'order','number', 'deleted_at')
+                ->wherePivot('deleted_at', null)
+                ->orderByPivot('order', 'asc');
+    }
     public function publication_announced(): BelongsToMany
     {
         return $this->belongsToMany('App\Models\Publication')

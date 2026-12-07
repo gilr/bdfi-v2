@@ -127,15 +127,7 @@ class OccurrencesRelationManager extends RelationManager
                         'publication_date' => null,
                         'information'      => null,
                     ]),
-                Tables\Actions\DeleteAction::make(),
-                Tables\Actions\ForceDeleteAction::make(),
-                Tables\Actions\RestoreAction::make(),
-            ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                    Tables\Actions\RestoreBulkAction::make(),
-                ]),
+                // Pas de suppression à distance d'un élément lié : elle se fait depuis sa propre fiche
             ])
             ->emptyStateHeading('Aucune occurrence')
             ->emptyStateDescription('Aucune occurrence n\'est enregistrée pour cet évènement.')

@@ -15,7 +15,7 @@ use App\Enums\AuthorPublicationRole;
 
 class PublicationsRelationManager extends RelationManager
 {
-    protected static string $relationship = 'publications';
+    protected static string $relationship = 'allPublications';
     protected static ?string $title = 'Publications créditées à l\'auteur';
     protected static ?string $modelLabel = 'publication';
     protected static ?string $pluralModelLabel = 'publications';

@@ -9,6 +9,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use App\Filament\Resources\AuthorResource;
 
 class SignaturesRelationManager extends RelationManager
 {
@@ -19,12 +20,8 @@ class SignaturesRelationManager extends RelationManager
 
     public function form(Form $form): Form
     {
-        return $form
-            ->schema([
-                Forms\Components\TextInput::make('name')
-                    ->required()
-                    ->maxLength(255),
-            ]);
+        // Consultation de la fiche liée : re-utilisation de la form de l'auteur
+        return AuthorResource::form($form);
     }
 
     public function table(Table $table): Table
@@ -65,7 +62,7 @@ class SignaturesRelationManager extends RelationManager
                     ->sortable()
                     ->searchable(),
             ])
-            ->inverseRelationship('referencesd')
+            ->inverseRelationship('references')
             ->filters([
                 Tables\Filters\TrashedFilter::make()
             ])
@@ -73,6 +70,7 @@ class SignaturesRelationManager extends RelationManager
                 Tables\Actions\AttachAction::make(),
             ])
             ->actions([
+                Tables\Actions\ViewAction::make(),
                 Tables\Actions\DetachAction::make(),
             ])
             ->bulkActions([
@@ -83,7 +81,6 @@ class SignaturesRelationManager extends RelationManager
             ->emptyStateHeading('Aucune autre signature')
             ->emptyStateDescription('Aucune autre signature ou pseudonyme n\'est associé à cette dénomination.')
             ->emptyStateActions([
-                Tables\Actions\CreateAction::make(),
                 Tables\Actions\AttachAction::make(),
             ])
             ->modifyQueryUsing(fn (Builder $query) => $query->withoutGlobalScopes([

@@ -9,6 +9,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use App\Filament\Resources\AuthorResource;
 
 class ReferencesRelationManager extends RelationManager
 {
@@ -19,12 +20,8 @@ class ReferencesRelationManager extends RelationManager
 
     public function form(Form $form): Form
     {
-        return $form
-            ->schema([
-                Forms\Components\TextInput::make('name')
-                    ->required()
-                    ->maxLength(255),
-            ]);
+        // Consultation de la fiche liée : re-utilisation de la form de l'auteur
+        return AuthorResource::form($form);
     }
 
     public function table(Table $table): Table
@@ -73,6 +70,7 @@ class ReferencesRelationManager extends RelationManager
                 Tables\Actions\AttachAction::make(),
             ])
             ->actions([
+                Tables\Actions\ViewAction::make(),
                 Tables\Actions\DetachAction::make(),
             ])
             ->bulkActions([
@@ -83,7 +81,6 @@ class ReferencesRelationManager extends RelationManager
             ->emptyStateHeading('Aucune dénomination de référence')
             ->emptyStateDescription('Aucune dénomination de référence n\'est associée à cette fiche.')
             ->emptyStateActions([
-                Tables\Actions\CreateAction::make(),
                 Tables\Actions\AttachAction::make(),
             ])
             ->modifyQueryUsing(fn (Builder $query) => $query->withoutGlobalScopes([

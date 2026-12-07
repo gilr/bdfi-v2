@@ -7,8 +7,11 @@ use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Filament\Tables\Actions\AttachAction;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use App\Filament\Resources\PublicationResource;
+use App\Enums\AuthorPublicationRole;
 
 class PublicationsRelationManager extends RelationManager
 {
@@ -19,12 +22,22 @@ class PublicationsRelationManager extends RelationManager
 
     public function form(Form $form): Form
     {
-        return $form
-            ->schema([
-                Forms\Components\TextInput::make('name')
-                    ->required()
-                    ->maxLength(255),
-            ]);
+        // Modification : seul le rôle (donnée de liaison) se change ici
+        if ($form->getOperation() === 'edit') {
+            return $form->schema([self::roleField()]);
+        }
+
+        // Consultation de la fiche liée : re-utilisation de la form de la publication
+        return PublicationResource::form($form);
+    }
+
+    private static function roleField(): Forms\Components\Select
+    {
+        return Forms\Components\Select::make('role')
+            ->label('Rôle')
+            ->options(AuthorPublicationRole::class)
+            ->default(AuthorPublicationRole::AUTHOR)
+            ->required();
     }
 
     public function table(Table $table): Table
@@ -32,36 +45,39 @@ class PublicationsRelationManager extends RelationManager
         return $table
             ->recordTitleAttribute('name')
             ->columns([
-                Tables\Columns\TextColumn::make('name'),
+                Tables\Columns\TextColumn::make('name')
+                    ->label('Nom'),
+                Tables\Columns\TextColumn::make('role')
+                    ->label('Rôle'),
             ])
             ->filters([
                 Tables\Filters\TrashedFilter::make()
             ])
+            // Pas de création depuis l'auteur : la publication se crée depuis sa propre fiche
             ->headerActions([
-                Tables\Actions\CreateAction::make(),
-                Tables\Actions\AttachAction::make(),
+                Tables\Actions\AttachAction::make()
+                    ->form(fn (AttachAction $action): array => [
+                        $action->getRecordSelect(),
+                        self::roleField(),
+                    ]),
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\EditAction::make()->label('Modifier rôle'),
                 Tables\Actions\DetachAction::make(),
-                Tables\Actions\DeleteAction::make(),
-                Tables\Actions\ForceDeleteAction::make(),
-                Tables\Actions\RestoreAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DetachBulkAction::make(),
-                    Tables\Actions\DeleteBulkAction::make(),
-                    Tables\Actions\RestoreBulkAction::make(),
-                    Tables\Actions\ForceDeleteBulkAction::make(),
                 ]),
             ])
             ->emptyStateHeading('Aucune publication')
             ->emptyStateDescription('Aucune publication n\'est rattachée directement à cet auteur.')
             ->emptyStateActions([
-                Tables\Actions\CreateAction::make(),
-                Tables\Actions\AttachAction::make(),
+                Tables\Actions\AttachAction::make()
+                    ->form(fn (AttachAction $action): array => [
+                        $action->getRecordSelect(),
+                        self::roleField(),
+                    ]),
             ])
             ->modifyQueryUsing(fn (Builder $query) => $query->withoutGlobalScopes([
                 SoftDeletingScope::class,

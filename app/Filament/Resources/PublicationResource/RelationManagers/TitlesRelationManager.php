@@ -78,8 +78,41 @@ class TitlesRelationManager extends RelationManager
         }
         else
         {
-            // Re-utilisation de la form de vue/modification
-            return TitleResource::form($form);
+            // Re-utilisation de la form de vue/création, complétée des données de position dans le sommaire (table
+            // pivot) : enregistrées avec le lien à la création, lues sur le pivot en consultation.
+            $form = TitleResource::form($form);
+
+            return $form->schema([
+                Forms\Components\Section::make('Position dans le sommaire')
+                    ->schema(array_map(
+                        fn ($field) => $field->afterStateHydrated(function ($component, $record) {
+                            if ($record?->pivot) {
+                                $component->state($record->pivot->{$component->getName()});
+                            }
+                        }),
+                        [
+                            Forms\Components\TextInput::make('order')->default(1)
+                                ->label('Ordre de l\'élément dans l\'ouvrage')
+                                ->helperText('L\'ordre commence à 1')
+                                ->numeric()
+                                ->required(),
+                            Forms\Components\TextInput::make('level')
+                                ->label('"Niveau" de l\'élément')
+                                ->helperText('"0.0" pour l\'équivalent à la publication elle même. "1.0" pour un texte, collection ou section de premier niveau. "2.0" pour un élément de second niveau, etc...')
+                                ->numeric()
+                                ->default(0)
+                                ->required(),
+                            Forms\Components\TextInput::make('start_page')
+                                ->label('Numéro de première page du titre ou début du texte')
+                                ->maxLength(8),
+                            Forms\Components\TextInput::make('end_page')
+                                ->label('Numéro de dernière page du texte')
+                                ->maxLength(8),
+                        ]
+                    ))
+                    ->columns(2),
+                ...$form->getComponents(withHidden: true),
+            ]);
         }
   }
 
@@ -107,7 +140,7 @@ class TitlesRelationManager extends RelationManager
                 Tables\Filters\TrashedFilter::make()
             ])
             ->headerActions([
-//                Tables\Actions\CreateAction::make(),
+                Tables\Actions\CreateAction::make(),
                 Tables\Actions\AttachAction::make()
                     ->recordSelectSearchColumns(['name', 'title_vo'])
                     ->form(fn (AttachAction $action): array => [
@@ -151,7 +184,7 @@ class TitlesRelationManager extends RelationManager
             ->emptyStateHeading('Aucun contenu')
             ->emptyStateDescription('Le sommaire est vide : ajoutez au moins le contenu principal (niveau 0), indispensable.')
             ->emptyStateActions([
-//                Tables\Actions\CreateAction::make(),
+                Tables\Actions\CreateAction::make(),
                 Tables\Actions\AttachAction::make()
                     ->recordSelectSearchColumns(['name', 'title_vo'])
                     ->form(fn (AttachAction $action): array => [

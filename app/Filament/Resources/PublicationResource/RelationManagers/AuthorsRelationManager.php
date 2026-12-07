@@ -42,21 +42,31 @@ class AuthorsRelationManager extends RelationManager
 
     public function form(Form $form): Form
     {
-        if ($form->getOperation() === 'edit')
-        {
-            return $form
-            ->schema([
-                Forms\Components\Select::make('role')
-                    ->options(AuthorPublicationRole::class)
-                    ->default(AuthorPublicationRole::AUTHOR)
-                    ->required()
-                ]);
+        // Fiche de l'auteur (consultation, création, modification), complétée du rôle dans la publication
+        // (donnée de liaison) en création et en consultation. Le changement de rôle seul a son propre formulaire.
+        $form = AuthorResource::form($form);
+
+        if ($form->getOperation() === 'edit') {
+            return $form;
         }
-        else
-        {
-            // Re-utilisation de la form de vue/modification
-            return AuthorResource::form($form);
-        }
+
+        return $form->schema([
+            Forms\Components\Section::make('Rôle dans la publication')
+                ->schema([
+                    self::roleField()
+                        ->afterStateHydrated(fn ($component, $record) => $record?->pivot ? $component->state($record->pivot->role) : null),
+                ]),
+            ...$form->getComponents(withHidden: true),
+        ]);
+    }
+
+    private static function roleField(): Forms\Components\Select
+    {
+        return Forms\Components\Select::make('role')
+            ->label('Rôle')
+            ->options(AuthorPublicationRole::class)
+            ->default(AuthorPublicationRole::AUTHOR)
+            ->required();
     }
 
     public function table(Table $table): Table
@@ -72,22 +82,25 @@ class AuthorsRelationManager extends RelationManager
                 Tables\Filters\TrashedFilter::make()
             ])
             ->headerActions([
-//                Tables\Actions\CreateAction::make(),
+                Tables\Actions\CreateAction::make(),
                 Tables\Actions\AttachAction::make()
                     ->recordSelectSearchColumns(['name', 'first_name'])
                     ->form(fn (AttachAction $action): array => [
                         $action->getRecordSelect()
                             ->helperText('Recherche par le nom OU le prénom'),
-                        Forms\Components\Select::make('role')
-                            ->options(AuthorPublicationRole::class)
-                            ->default(AuthorPublicationRole::AUTHOR)
-                            ->required()
+                        self::roleField(),
                 ])
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
-//                Marche presque si ce n'est qu'il manque le revisionable id :-( :
-                Tables\Actions\EditAction::make()->label('Changer role'),
+                // Modification de la fiche de l'auteur
+                Tables\Actions\EditAction::make(),
+                // Modification de la donnée de liaison seule
+                Tables\Actions\EditAction::make('changeRole')
+                    ->label('Changer rôle')
+                    ->icon('heroicon-m-user-circle')
+                    ->form([self::roleField()])
+                    ->mountUsing(fn (Forms\Form $form, Author $record) => $form->fill(['role' => $record->pivot->role])),
                 Tables\Actions\DetachAction::make(),
 //                Tables\Actions\DeleteAction::make(),
 //                Tables\Actions\ForceDeleteAction::make(),
@@ -104,16 +117,13 @@ class AuthorsRelationManager extends RelationManager
             ->emptyStateHeading('Aucun auteur')
             ->emptyStateDescription('Aucun auteur n\'est crédité au niveau de la publication.')
             ->emptyStateActions([
-//                Tables\Actions\CreateAction::make(),
+                Tables\Actions\CreateAction::make(),
                 Tables\Actions\AttachAction::make()
                     ->recordSelectSearchColumns(['name', 'first_name'])
                     ->form(fn (AttachAction $action): array => [
                         $action->getRecordSelect()
                             ->helperText('Recherche par le nom OU le prénom'),
-                        Forms\Components\Select::make('role')
-                            ->options(AuthorPublicationRole::class)
-                            ->default(AuthorPublicationRole::AUTHOR)
-                            ->required()
+                        self::roleField(),
                 ]),
             ])
             ->modifyQueryUsing(fn (Builder $query) => $query->withoutGlobalScopes([

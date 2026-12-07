@@ -21,7 +21,17 @@ class ReprintsRelationManager extends RelationManager
     public function form(Form $form): Form
     {
         // Re-utilisation de la form de vue/modification
-        return ReprintResource::form($form);
+        $form = ReprintResource::form($form);
+
+        // La publication d'origine est la publication courante : affichée (le slug en dépend), non modifiable
+        $owner = $this->getOwnerRecord();
+        foreach ($form->getFlatComponents(withHidden: true) as $component) {
+            if ($component instanceof Forms\Components\Select && $component->getName() === 'publication_id') {
+                $component->hidden(false)->default($owner->getKey())->disabled();
+            }
+        }
+
+        return $form;
     }
 
     public function table(Table $table): Table
@@ -33,12 +43,10 @@ class ReprintsRelationManager extends RelationManager
             ])
             ->headerActions([
                 Tables\Actions\CreateAction::make(),
-//                Tables\Actions\AssociateAction::make(),
             ])
             ->actions([
-//                Tables\Actions\ViewAction::make(),
-//                Tables\Actions\EditAction::make(),
-//                Tables\Actions\DissociateAction::make(),
+                Tables\Actions\ViewAction::make(),
+                Tables\Actions\EditAction::make(),
 //                Tables\Actions\DeleteAction::make(),
 //                Tables\Actions\ForceDeleteAction::make(),
 //                Tables\Actions\RestoreAction::make(),
@@ -54,12 +62,11 @@ class ReprintsRelationManager extends RelationManager
             ->emptyStateHeading('Aucun retirage')
             ->emptyStateDescription('Aucun retirage n\'est enregistré pour cette publication.')
             ->emptyStateActions([
-//                Tables\Actions\CreateAction::make(),
-                Tables\Actions\AssociateAction::make(),
+                Tables\Actions\CreateAction::make(),
             ])
             ->modifyQueryUsing(fn (Builder $query) => $query->withoutGlobalScopes([
                 SoftDeletingScope::class,
             ]))
-            ->description('Sont à associer ici les retirages à l\'identique de la publications.');
+            ->description('Retirages à l\'identique de la publication.');
     }
 }

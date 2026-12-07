@@ -47,6 +47,22 @@ class PublicationCollectionsTabTest extends TestCase
         $this->assertSame('12', $pivot->number);
     }
 
+    public function test_attach_search_shows_the_publisher_of_each_collection(): void
+    {
+        $this->actingAs(User::factory()->role(UserRole::SYSADMIN)->create());
+        $p = $this->publication();
+        $publisher = \App\Models\Publisher::create(['name' => 'Fleuve', 'year_start' => 2000, 'type' => 'editeur', 'country_id' => null, 'quality' => 'vide']);
+        Collection::create(['name' => 'Thriller', 'shortname' => 'Thriller', 'year_start' => 1990, 'type' => 'collection',
+            'periodicity' => 'n-a', 'support' => 'papier', 'quality' => 'vide', 'publisher_id' => $publisher->id]);
+
+        $component = Livewire::test(CollectionsRelationManager::class, ['ownerRecord' => $p, 'pageClass' => EditPublication::class])
+            ->mountTableAction('attach');
+        $select = collect($component->instance()->getMountedTableActionForm()->getFlatComponents(withHidden: true))
+            ->first(fn ($c) => $c instanceof \Filament\Forms\Components\Select && $c->getName() === 'recordId');
+
+        $this->assertSame(['Thriller (Fleuve)'], array_values($select->getSearchResults('Thri')));
+    }
+
     public function test_short_name_defaults_to_the_name_without_parent_and_is_required_with_one(): void
     {
         $this->actingAs(User::factory()->role(UserRole::SYSADMIN)->create());

@@ -85,6 +85,7 @@ class CollectionsRelationManager extends RelationManager
                 Tables\Actions\CreateAction::make(),
                 Tables\Actions\AttachAction::make()
                     ->recordSelectSearchColumns(['name'])
+                    ->recordTitle(fn (Collection $record): string => $record->fullName)
                     ->form(fn (AttachAction $action): array => [
                         $action->getRecordSelect(),
                         Forms\Components\TextInput::make('order')->default(1)
@@ -120,6 +121,7 @@ class CollectionsRelationManager extends RelationManager
                 Tables\Actions\CreateAction::make(),
                 Tables\Actions\AttachAction::make()
                     ->recordSelectSearchColumns(['name'])
+                    ->recordTitle(fn (Collection $record): string => $record->fullName)
                     ->form(fn (AttachAction $action): array => [
                         $action->getRecordSelect(),
                         Forms\Components\TextInput::make('order')->default(1)

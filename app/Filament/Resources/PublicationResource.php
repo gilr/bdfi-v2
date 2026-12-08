@@ -32,6 +32,7 @@ use App\Enums\PublicationFormat;
 use App\Enums\GenreAppartenance;
 use App\Enums\GenreStat;
 use App\Enums\AudienceTarget;
+use App\Livewire\PublicationSearchAndEdit;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
 use \Cviebrock\EloquentSluggable\Services\SlugService;
@@ -108,8 +109,9 @@ class PublicationResource extends Resource
                             ->required(),
                         Forms\Components\TextInput::make('approximate_parution')
                             ->label('Date de parution')
-                            ->helperText("Format 'AAAA-MM-00' (exemple : 1983-05-00). 'AAAA-00-00' si l\'année seule est connue, ou éventuellement 'AAAA-MM-JJ' si le jour est donné par l\'éditeur.")
-                            ->regex('/([\-012][\-0-9]{3}-(T[1-4]-00|[0-9]{2}-[0-9]{2}))/')
+                            ->helperText("Format 'AAAA-MM-00' (exemple : 1983-05-00). 'AAAA-00-00' si l'année seule est connue, ou éventuellement 'AAAA-MM-JJ' si le jour est donné par l'éditeur. 'AAAA-Tn-00' pour un trimestre, 'AAAA-circa' si la date est approximative.")
+                            ->regex(PublicationSearchAndEdit::PARUTION_REGEX)
+                            ->validationMessages(['regex' => 'Date de parution : formats acceptés AAAA-MM-00, AAAA-00-00, AAAA-MM-JJ, AAAA-Tn-00 (trimestre) ou AAAA-circa.'])
                             ->maxLength(10),
                         Forms\Components\Select::make('publisher_id')
                             ->label('Editeur')
@@ -129,7 +131,8 @@ class PublicationResource extends Resource
                             ->helperText('Papier par défaut, à modifier si besoin. Le support "Autre" corresponde aux cas particuliers, affiche, miroir, objet divers... A détailler alors dans la description.')
                             ->required(),
                         Forms\Components\TextInput::make('isbn')
-                            ->helperText('Ne renseigner qu\'en cas de certitude : livre entre les mains, photo 4ième de couv, informations croisées (éditeur, BNF, libraire...).')
+                            ->helperText('Ne renseigner qu\'en cas de certitude : livre entre les mains, photo 4ième de couv, informations croisées (éditeur, BNF, libraire...). Indiquer "?" si l\'ISBN est inconnu, "-" si la publication n\'en a pas (ouvrage ancien, fanzine...).')
+                            ->default('?')
                             ->maxLength(18),
                         Forms\Components\TextInput::make('cover')
                             ->label('Illustrateur de couverture')
@@ -169,8 +172,9 @@ class PublicationResource extends Resource
                             ->label('1ere édition dans la collection')
                             ->helperText("Uniquement pour les nouvelles éditions qui ne sont pas des retirages.")
                             ->relationship('first_edition', 'name')
-                            ->hiddenOn('create')
-                            ->hint(fn (Publication $record) => $record->first_edition_id == 0 ? "C'est une 1ere édition dans la collection" : new HtmlString('<a href="' . TitleResource::getUrl('view', ['record' => $record->first_edition_id]) . '">Aller à la fiche 1ere édition</a>'))
+                            ->hint(fn (?Publication $record) => empty($record?->first_edition_id)
+                                ? "Vide : c'est une 1ere édition dans la collection"
+                                : new HtmlString('<a href="' . PublicationResource::getUrl('view', ['record' => $record->first_edition_id]) . '">Aller à la fiche 1ere édition</a>'))
                             ->hintColor('info')
                             ->hintIcon('heroicon-m-link')
                             ->searchable(['name']),
@@ -243,7 +247,7 @@ class PublicationResource extends Resource
                             ->Length(10),
                         Forms\Components\TextInput::make('printer')
                             ->label('Imprimeur')
-                            ->maxLength(64),
+                            ->maxLength(128),
                         Forms\Components\TextInput::make('edition')
                             ->label('Xième édition')
                             ->helperText('Si indiqué dans le livre, noter l\'indication d\'édition, par exemple "1ère édition", "5ème tirage" ou "Edition VIII". Utilisé surtout dans les ouvrages anciens. Laisser vide sinon.')

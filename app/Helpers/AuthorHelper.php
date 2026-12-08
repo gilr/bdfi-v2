@@ -189,132 +189,111 @@ function formatAuthorNames ($nbrefs, $nom_bdfi, $prenom, $nom, $pseu, $legal, $f
 }
 
 /**
- * Formatage des dates et lieux de naissance et décès
+ * Formatage des lignes naissance / décès d'une fiche auteur
  *
- * @return string
+ *   "Né le 13 nov. 1850 à Edimbourg"
+ *   "Décédé le 3 déc. 1894 à Upolu, îles Samoa"
+ *
+ * - accord selon le genre : Né / Née, et Né(e) si le genre est inconnu
+ * - date précise : "le ...", mois ou année seuls : "en ...", date approximative : "vers ..."
+ * - les dates précises suivent le format choisi par l'utilisateur (StrDateformat)
+ * - un lieu sans date est affiché seul ("Née à Bath")
+ * - les lieux sont échappés (le résultat est affiché avec {!! !!})
+ *
+ * @param mixed   $gender     App\Enums\AuthorGender (ou sa valeur)
+ * @param ?string $birth_date date BDFI : aaaa-mm-jj, aaaa-mm-00, aaaa-00-00, aaaa-circa, -aaa-circa ; vide ou 0000-00-00 si inconnue
+ * @param bool    $compact    false : une ligne par information (précédée de <br />) ; true : à la suite (précédée de " - ")
+ * @return string HTML
  */
 function formatAuthorDates ($gender, $birth_date, $date_death, $birthplace, $deathplace, $compact = false)
 {
+   $gender = $gender instanceof App\Enums\AuthorGender ? $gender : App\Enums\AuthorGender::tryFrom((string) $gender);
+   $accord = match ($gender) {
+      App\Enums\AuthorGender::F => 'e',
+      App\Enums\AuthorGender::H => '',
+      default => '(e)',
+   };
+
+   $lines = array_filter([
+      formatAuthorEvent("Né$accord", $birth_date, $birthplace),
+      formatAuthorEvent("Décédé$accord", $date_death, $deathplace),
+   ]);
+
    $pattern = "";
-
-   if ($birth_date === NULL) { $birth_date = "0000-00-00"; }
-   if ($date_death === NULL) { $date_death = "0000-00-00"; }
-
-   if ($birth_date != "0000-00-00")
+   foreach ($lines as $line)
    {
-      if ($compact == false) { $pattern .= "<br />"; }
-      else  { $pattern .= " - "; }
-      $pattern .= formatBdfiDate($gender, $birth_date, 1, $birthplace) . "\n";
-   }
-   if ($date_death != "0000-00-00")
-   {
-      if ($compact == false) { $pattern .= "<br />"; }
-      else  { $pattern .= " - "; }
-      $pattern .= formatBdfiDate($gender, $date_death, 2, $deathplace) . "\n";
+      $pattern .= ($compact ? " - " : "<br />") . $line . "\n";
    }
    return $pattern;
 }
 
 /**
- * Formatage d'une date simple
+ * Une ligne "Né le ... à ...", "Décédée en ...", "Né à ..." ; chaîne vide si ni date ni lieu
  *
- * @return string
+ * @return string HTML
  */
-function formatBdfiDate ($gender, $str, $mode, $place="")
+function formatAuthorEvent (string $verb, ?string $date, ?string $place): string
 {
-   $ne = ($gender == App\Enums\AuthorGender::F ? "Née" : "Né");
-   $decede = ($gender == App\Enums\AuthorGender::F ? "Décédée" : "Décédé");
+   $date = formatAuthorDate($date);
+   $place = trim((string) $place);
    $place = ($place != '?') ? $place : '';
-   
-   $tabmois = array (
-      '01' => 'janvier',
-      '02' => 'février',
-      '03' => 'mars',
-      '04' => 'avril',
-      '05' => 'mai',
-      '06' => 'juin',
-      '07' => 'juillet',
-      '08' => 'août',
-      '09' => 'septembre',
-      '10' => 'octobre',
-      '11' => 'novembre',
-      '12' => 'décembre',
-   );
-   $avjc="";
-   if ($str[0] == "-") 
-   {
-      $avjc = " av. J.-C.";
-      $str = substr($str, 1);
-   }
-   $amj = explode("-", $str);
-   $an  = number_format((float)$amj[0], 0, ".", "");
-   $mois = $amj[1];
-   $jour = ($mois == "circa" ? "00" : $amj[2]);
 
-   if ($mode == 0) 
+   if (($date === null) && ($place === ''))
    {
-      // Extraction format date dans un mode ou les deux dates sont connues
-      if ($mois == 'circa')
-      {
-         return "vers $an" . $avjc;
-      }
-      else if (($jour != '00') && ($mois != '00'))
-      {
-         return "$jour/$mois/$an";
-      }
-      else if ($mois != '00')
-      {
-         return $tabmois[$mois] . " $an";
-      }
-      else
-      {
-         return "$an";
-      }
+      return '';
    }
-   else if ($mode == 1)
+
+   return $verb
+      . ($date !== null ? ' ' . $date : '')
+      . ($place !== '' ? ' à ' . e($place) : '');
+}
+
+/**
+ * Date d'un auteur, précédée de sa préposition : "le 13 nov. 1850", "en 1850", "vers 1100", "vers 293 av. J.-C." ;
+ * null si la date est inconnue
+ */
+function formatAuthorDate (?string $date): ?string
+{
+   $date = trim((string) $date);
+   if (($date === '') || ($date === '0000-00-00'))
    {
-      // Extraction date de naissance (si date décés inconnue)
-      if ($mois == 'circa')
-      {
-         return "$ne vers $an " . $avjc . ($place != '' ? " à $place": '');
-      }
-      else if (($jour != '00') && ($mois != '00'))
-      {
-         return "$ne le $jour/$mois/$an" . ($place != '' ? " à $place": '');
-      }
-      else if ($mois != '00')
-      {
-         return "$ne en " . $tabmois[$mois] . " $an" . ($place != '' ? " à $place" : '');
-      }
-      else
-      {
-         return "$ne en $an" . ($place != '' ? " à $place" : '');
-      }
+      return null;
    }
-   else if ($mode == 2)
+
+   // Avant J.-C. : "-293-circa", "-050-00-00"
+   $avjc = '';
+   if ($date[0] == '-')
    {
-      // Extraction date de décès (si date naissance inconnue)
-      if ($mois == 'circa')
-      {
-         return ($place != '' ? "$ne à $place, ": "") . "$decede vers $an" . $avjc;
-      }
-      else if (($jour != '00') && ($mois != '00'))
-      {
-         return ($place != '' ? "$ne à $place, ": "") . "$decede le $jour/$mois/$an";
-      }
-      else if ($mois != '00')
-      {
-         return ($place != '' ? "$ne à $place, ": "") . "$decede en " . $tabmois[$mois] . " $an";
-      }
-      else
-      {
-         return ($place != '' ? "$ne à $place, ": "") . "$decede en $an";
-      }
+      $avjc = ' av. J.-C.';
+      $date = substr($date, 1);
    }
-   else
+
+   $parts = explode('-', $date);
+   $an = ltrim($parts[0], '0') ?: '0';
+
+   if (($parts[1] ?? '') == 'circa')
    {
-      exit("error mode");
+      return "vers $an$avjc";
    }
+   if ($avjc !== '')
+   {
+      return "en $an$avjc";
+   }
+
+   // Date mal saisie (ex. "1880-07-1O") : affichée telle quelle
+   if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date))
+   {
+      return 'le ' . e($date);
+   }
+
+   // Année seule : "en 1850" (sans les zéros de tête des années anciennes : "en 17")
+   if (substr($date, 5) == '00-00')
+   {
+      return "en $an";
+   }
+
+   // Date précise au jour : "le", mois et année seuls : "en"
+   return ((substr($date, 8) != '00') ? 'le ' : 'en ') . StrDateformat($date);
 }
 
 

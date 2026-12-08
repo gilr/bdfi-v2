@@ -25,7 +25,8 @@ class ViewPublication extends ViewRecord
                 ->color('info'),
             Actions\EditAction::make(),
             Actions\ReplicateAction::make()
-                ->excludeAttributes(['name'])
+                // slug non recopié : recalculé (unique) à partir du nouveau nom "CLONE:...", puis à chaque changement de nom dans le formulaire
+                ->excludeAttributes(['name', 'slug'])
                 ->beforeReplicaSaved(function (Model $replica, Model $record): void {
                     $replica->name = "CLONE:" . $record->name;
                     $replica->created_by = Auth()->id();

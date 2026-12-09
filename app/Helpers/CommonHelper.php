@@ -2,6 +2,21 @@
 
 
 /**
+ * L'oeuvre est-elle le contenu principal de la publication (niveau 0 du sommaire, titre identique à celui de la
+ * publication) ? Dans ce cas, la bibliographie n'écrit pas "in <titre de la publication>", redondant.
+ * Le titre identique protège le cas d'un niveau 0 portant un autre contenu (paratexte, titre différent...).
+ */
+function PublicationIsTitleItself($publication, $title): bool
+{
+    $level = $publication->pivot->level ?? null;
+    if ($level === null || (float) $level != 0) {
+        return false;
+    }
+
+    return mb_strtolower(trim((string) $publication->name)) === mb_strtolower(trim((string) $title->name));
+}
+
+/**
  * Construction du contenu du bloc "info membre" d'une fiche quelconque
  *
  * @return string

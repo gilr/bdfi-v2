@@ -246,6 +246,9 @@ class CycleResource extends Resource
         return [
             RelationGroup::make('Sous-séries', [
                 RelationManagers\SubseriesRelationManager::class,
+            ]),
+            RelationGroup::make('Oeuvres', [
+                RelationManagers\TitlesRelationManager::class,
             ])
         ];
     }

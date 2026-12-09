@@ -14,7 +14,9 @@ function BuildRecordInfo($filament, $area, $results): string
     $creatorName = $results->creator->name ?? 'compte inconnu';
     $editorName = $results->editor->name ?? 'compte inconnu';
 
-    $recordInfo = "<div class='text-sm pt-2'>Fiche racine créée le $results->updated_at par ". $creatorName . ", et mise à jour le $results->updated_at par " . $editorName . ".";
+    // Info remontée dans le blockIntro (voir info-fiche.blade.php)
+    // $recordInfo = "<div class='text-sm pt-2'>Fiche racine créée le $results->updated_at par ". $creatorName . ", et mise à jour le $results->updated_at par " . $editorName . ".";
+    $recordInfo = "";
 
     if (Auth::user() && (Auth::user()->hasMemberRole()))
     {

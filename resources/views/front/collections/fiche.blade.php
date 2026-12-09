@@ -73,7 +73,7 @@
         Création : <span class='font-semibold'>{{ StrDateformat($results->year_start) }}</span>
     </div>
 
-    @if ((auth()->user() && auth()->user()->hasGuestRole()) || ($results->year_end))
+    @if ($results->year_end)
         <div class='text-base'>
             Arrêt : <span class='font-semibold'>{{ StrDateformat($results->year_end) }}</span>
         </div>

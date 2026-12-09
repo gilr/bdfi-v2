@@ -26,7 +26,7 @@
         @endforeach
     </div>
 
-    <div class='text-lg font-bold text-purple-900'>
+    <div class='text-lg pt-2 font-bold text-purple-900'>
         Dernières modifications
     </div>
     <div class='text-base p-2 m-5 mx:4 md:mx-40 bg-yellow-200 border-l-4 border-red-600'>

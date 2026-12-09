@@ -10,15 +10,15 @@ $vrole = Auth::user()->role->value;
 // (référence orpheline), auquel cas la relation est elle-même null.
 $creator = $results->creator->name ?? 'compte inconnu';
 $editor = $results->editor->name ?? 'compte inconnu';
+$intro = "Fiche racine créée le $results->created_at par ". $creator . ", et mise à jour le $results->updated_at par " . $editor;
 
 $blockTitle = <<< END
-Bloc d'information fiche.
+Informations fiche - $role BDFI <b>$authent</b> (role <i>'$vrole'</i>)
 END;
 
 $blockIntro = <<< END
-Membre authentifié sous le nom <b>$authent</b>, $role BDFI (role <i>'$vrole'</i>)
+    <span class='text-sm pt-2'>$intro.</span>
 END;
-
 @endphp
 
             <livewire:collapsible-block

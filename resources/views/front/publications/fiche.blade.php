@@ -150,7 +150,7 @@
     </div>
 
     <div class='text-base'>
-        Illustration/copyright couverture : <span class='font-semibold'>{{ normalizeCopyright($results->cover) }}</span>
+        Illustration couverture : <span class='font-semibold'>{{ normalizeCopyright($results->cover) }}</span>
     </div>
 
     @if (($results->illustrators) && ($results->illustrators != "?"))

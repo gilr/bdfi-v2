@@ -45,6 +45,14 @@
                             <li><x-admin.link lien='outils/conversion-content'>Conversion sommaire</x-admin.link></li>
                         </ul>
                     </div>
+                    <div class="p-2 text-2xl border-b border-yellow-800">
+                        Collections
+                    </div>
+                    <div class="p-2">
+                        <ul class="list-disc pl-4">
+                            <li><x-admin.link lien='outils/reordonner-collection'>Ré-ordonner une collection</x-admin.link> (recalcule l'ordre des publications d'après leur date de parution)</li>
+                        </ul>
+                    </div>
                 </div>
             </div>
         </div>

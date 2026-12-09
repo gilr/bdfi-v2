@@ -8,11 +8,13 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use DB;
 use App\Models\Award;
 use App\Models\AwardCategory;
+use App\Models\Collection;
 use App\Models\Title;
 use App\Models\Event;
 use App\Enums\EventPeriodicity;
 use App\Enums\TitleVariantType;
 use App\Bdfi\Reports\AuthorDateErrors;
+use App\Bdfi\Reports\CollectionsBadlyOrdered;
 use App\Bdfi\Reports\PublicationContentTypeErrors;
 use App\Bdfi\Reports\PublicationsWithoutContent;
 use App\Bdfi\Reports\PublicationTextDateErrors;
@@ -283,6 +285,22 @@ class ReportController extends Controller
             ->get();
 
         return view('admin/rapports/publications-sans-contenu', compact('publications', 'announced'));
+    }
+
+    /**
+     * Rapport des collections dont les publications ne sont pas correctement ordonnées :
+     * voir App\Bdfi\Reports\CollectionsBadlyOrdered.
+     */
+    public function getBadlyOrderedCollections()
+    {
+        $rows = CollectionsBadlyOrdered::list();
+
+        $collections = Collection::whereIn('id', $rows->pluck('collection_id'))
+            ->with('publisher:id,name')
+            ->get()
+            ->keyBy('id');
+
+        return view('admin/rapports/collections-mal-ordonnees', compact('rows', 'collections'));
     }
 
     /**

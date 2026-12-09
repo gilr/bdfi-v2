@@ -60,6 +60,7 @@ class GuestRoleAccessTest extends AccessTestCase
         // Outils (affichés, conversion désactivée)
         '/admin/outils/conversion-format',
         '/admin/outils/conversion-content',
+        '/admin/outils/reordonner-collection',
         // Rapports
         '/admin/rapports/dates-bizarres',
         '/admin/rapports/dates-circa',
@@ -74,6 +75,7 @@ class GuestRoleAccessTest extends AccessTestCase
         '/admin/rapports/anniversaires-fb-mois',
         '/admin/rapports/erreurs-variantes',
         '/admin/rapports/publications-sans-contenu',
+        '/admin/rapports/collections-mal-ordonnees',
         '/admin/rapports/textes-dates',
         '/admin/rapports/publications-dates-textes',
         '/admin/rapports/publications-types-contenus',

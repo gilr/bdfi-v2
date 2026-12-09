@@ -82,4 +82,16 @@ class RevisionPresenterTest extends TestCase
         $this->assertTrue($entries->every(fn ($e) => $e->url === null));
         $this->assertStringNotContainsString('href=', (string) $entries->first()->html);
     }
+
+    // Fiche sans colonne "name" (mode strict : pas d'exception) : occurrence d'évènement nommée par l'évènement + l'année
+    public function test_event_occurrence_is_named_after_its_event(): void
+    {
+        $event = \App\Models\Event::create(['name' => 'Festival de Gérardmer', 'type' => 'film-festival', 'is_full_scope' => false]);
+        $occurrence = \App\Models\EventOccurrence::create(['event_id' => $event->id, 'start_date' => '2027-01-27', 'end_date' => '2027-01-31']);
+
+        $entry = RevisionPresenter::forModel($occurrence)->firstWhere('action', 'creation');
+
+        $this->assertSame("Ajout de l'occurrence d'événement Festival de Gérardmer 2027", $entry->texte);
+        $this->assertSame("/evenements/{$event->fresh()->slug}", $entry->url);
+    }
 }

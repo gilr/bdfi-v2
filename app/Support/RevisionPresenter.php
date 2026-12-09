@@ -219,7 +219,9 @@ class RevisionPresenter
     private function recordName(Model $record): string
     {
         $template = config('revisions.types.' . get_class($record) . '.nom');
-        $name = $template ? $this->fill($template, $record) : (string) $record->getAttribute('name');
+        // Sans modèle de nom configuré : colonne "name" si la table en a une (lecture directe, car le mode strict
+        // lève une exception sur un attribut absent, ex. occurrence d'évènement, sommaire), sinon "#id"
+        $name = $template ? $this->fill($template, $record) : (string) ($record->getAttributes()['name'] ?? '');
         $name = trim(preg_replace('/\s+/', ' ', strip_tags($name)));
 
         return $name !== '' ? $name : '#' . $record->getKey();

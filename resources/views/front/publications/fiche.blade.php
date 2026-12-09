@@ -78,8 +78,12 @@
         </div>
     @endif
     @if (count($results->collections))
+        @php
+            // Libellé écrit une seule fois ; repris invisible sur les lignes suivantes pour garder l'alignement des noms
+            $collectionLabel = count($results->collections) > 1 ? 'Collections :' : 'Collection :';
+        @endphp
         @foreach ($results->collections as $collection)
-            <div class='text-base'>Collection :
+            <div class='text-base'><span @style(['visibility: hidden' => !$loop->first])>{{ $collectionLabel }}</span>
                 <span class='font-semibold'><a class='border-b border-dotted border-purple-700 hover:text-purple-700 focus:text-purple-900' title='{{ $collection->fullName }}' href='/collections/{{ $collection->slug }}'>{{ $collection->name }} </a></span>
                 @if ($collection->pivot->number)
                     n° {{ $collection->pivot->number }} &nbsp; &nbsp;

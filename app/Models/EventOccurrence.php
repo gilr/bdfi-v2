@@ -54,15 +54,18 @@ class EventOccurrence extends Model
         );
     }
 
-    // Identifiant textuel : libellé s'il existe, sinon nom de l'évènement + année (si le nom ne la contient pas déjà)
+    // Identifiant textuel : nom de l'évènement suivi du libellé s'il existe ("Festival de Gérardmer, 34ème édition" ;
+    // libellé seul s'il contient déjà le nom), sinon nom de l'évènement + année (si le nom ne la contient pas déjà)
     public function fullName(): Attribute
     {
         return Attribute::make(
             get: function ($value) {
-                if ($this->label) {
-                    return $this->label;
-                }
                 $name = $this->event?->name ?? '';
+                if ($this->label) {
+                    return ($name === '' || str_contains(mb_strtolower($this->label), mb_strtolower($name)))
+                        ? $this->label
+                        : "$name, {$this->label}";
+                }
                 $year = $this->start_date?->format('Y') ?? '';
                 return str_contains($name, $year) ? $name : trim("$name $year");
             },

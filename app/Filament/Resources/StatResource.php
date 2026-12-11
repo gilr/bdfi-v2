@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Support\RecordHistory;
 use App\Filament\Resources\StatResource\Pages;
 use App\Models\Stat;
 use Filament\Forms;
@@ -70,30 +71,7 @@ class StatResource extends Resource
                         ])
                     ->columns(2),
 
-                Section::make('Historique fiche')
-                    ->schema([
-                        Forms\Components\TextInput::make('created_by')
-                            ->label('Créée par'),
-                        Forms\Components\DateTimePicker::make('created_at')
-                            ->native(false)
-                            ->displayFormat('l j M Y H:i')
-                            ->label('le'),
-                        Forms\Components\TextInput::make('updated_by')
-                            ->label('Mise à jour par'),
-                        Forms\Components\DateTimePicker::make('updated_at')
-                            ->native(false)
-                            ->displayFormat('l j M Y, à G:i')
-                            ->label('le'),
-                        Forms\Components\TextInput::make('deleted_by')
-                            ->label('Désactivée par'),
-                        Forms\Components\DateTimePicker::make('deleted_at')
-                            ->native(false)
-                            ->displayFormat('l j M Y, à G:i')
-                            ->label('le'),
-                        ])
-                    ->visibleOn('view')
-                    ->columns(2)
-                    ->collapsed()
+                RecordHistory::section()
             ]);
     }
 

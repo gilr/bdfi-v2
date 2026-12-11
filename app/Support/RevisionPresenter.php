@@ -58,14 +58,22 @@ class RevisionPresenter
      */
     public static function forModel(Model $model, ?int $limit = null): Collection
     {
-        $query = Revision::query()
+        $query = static::queryForModel($model);
+
+        return (new static)->present($limit ? $query->limit($limit)->get() : $query->get());
+    }
+
+    /**
+     * Requête des révisions affichables d'une fiche, plus récentes d'abord (pour paginer par ex.).
+     */
+    public static function queryForModel(Model $model): Builder
+    {
+        return Revision::query()
             ->where('revisionable_type', $model->getMorphClass())
             ->where('revisionable_id', $model->getKey())
             ->whereNotIn('key', config('revisions.champs_exclus', []))
             ->orderByDesc('created_at')
             ->orderByDesc('id');
-
-        return (new static)->present($limit ? $query->limit($limit)->get() : $query->get());
     }
 
     /**

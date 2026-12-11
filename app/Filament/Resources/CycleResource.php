@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Support\RecordHistory;
 use App\Filament\Resources\CycleResource\Pages;
 use App\Filament\Resources\CycleResource\RelationManagers;
 use Filament\Resources\RelationManagers\RelationGroup;
@@ -134,30 +135,7 @@ class CycleResource extends Resource
                 ->collapsible()
                 ->columns(2),
 
-                Section::make('Historique fiche')
-                    ->schema([
-                        Forms\Components\TextInput::make('created_by')
-                            ->label('Créée par'),
-                        Forms\Components\DateTimePicker::make('created_at')
-                            ->native(false)
-                            ->displayFormat('l j M Y, à G:i')
-                            ->label('le'),
-                        Forms\Components\TextInput::make('updated_by')
-                            ->label('Mise à jour par'),
-                        Forms\Components\DatePicker::make('updated_at')
-                            ->native(false)
-                            ->displayFormat('l j M Y, à G:i')
-                            ->label('le'),
-                        Forms\Components\TextInput::make('deleted_by')
-                            ->label('Désactivée par'),
-                        Forms\Components\DatePicker::make('deleted_at')
-                            ->native(false)
-                            ->displayFormat('l j M Y, à G:i')
-                            ->label('le'),
-                ])
-                ->visibleOn('view')
-                ->columns(2)
-                ->collapsed()
+                RecordHistory::section()
         ];
     }
 

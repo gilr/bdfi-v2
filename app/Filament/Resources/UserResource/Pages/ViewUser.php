@@ -23,12 +23,4 @@ class ViewUser extends ViewRecord
             Actions\EditAction::make(),
         ];
     }
-    protected function mutateFormDataBeforeFill(array $data): array
-    {
-        $data['created_by'] = $data['created_by'] ? User::find($data['created_by'])->name : "--";
-        $data['updated_by'] = $data['updated_by'] ? User::find($data['updated_by'])->name : "--";
-        $data['deleted_by'] = $data['deleted_by'] ? User::find($data['deleted_by'])->name : "--";
-
-        return $data;
-    }
 }

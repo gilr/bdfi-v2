@@ -214,9 +214,16 @@ function formatAuthorDates ($gender, $birth_date, $date_death, $birthplace, $dea
       default => '(e)',
    };
 
+   // Âge : actuel entre parenthèses si l'auteur n'est pas connu comme décédé (ni date ni lieu de décès),
+   // au décès sinon ("à 70 ans")
+   $deathPlace = trim((string) $deathplace);
+   $isDead = (formatAuthorDate($date_death) !== null) || (($deathPlace !== '') && ($deathPlace !== '?'));
+   $currentAge = $isDead ? null : formatAuthorAge($birth_date, null);
+   $deathAge = (formatAuthorDate($date_death) !== null) ? formatAuthorAge($birth_date, $date_death) : null;
+
    $lines = array_filter([
-      formatAuthorEvent("Né$accord", $birth_date, $birthplace),
-      formatAuthorEvent("Décédé$accord", $date_death, $deathplace),
+      formatAuthorEvent("Né$accord", $birth_date, $birthplace) . ($currentAge ? " ($currentAge)" : ''),
+      formatAuthorEvent("Décédé$accord", $date_death, $deathplace) . ($deathAge ? " à $deathAge" : ''),
    ]);
 
    $pattern = "";
@@ -294,6 +301,78 @@ function formatAuthorDate (?string $date): ?string
 
    // Date précise au jour : "le", mois et année seuls : "en"
    return ((substr($date, 8) != '00') ? 'le ' : 'en ') . StrDateformat($date);
+}
+
+
+// Au-delà, un auteur sans décès renseigné est sans doute décédé (date inconnue) : âge actuel non affiché
+const AUTHOR_MAX_LIVING_AGE = 100;
+
+/**
+ * Âge entre deux dates BDFI : "63 ans", ou "62 ou 63 ans" si une date n'est connue qu'au mois ou à l'année ;
+ * null si l'âge ne peut être calculé (date inconnue, approximative, avant J.-C., mal saisie, écart de plus d'un an)
+ * ou s'il est invraisemblable.
+ *
+ * @param ?string $from date de naissance
+ * @param ?string $to   date de décès ; null : aujourd'hui (âge actuel, seulement jusqu'à AUTHOR_MAX_LIVING_AGE)
+ */
+function formatAuthorAge (?string $from, ?string $to): ?string
+{
+   $birth = authorDateBounds($from);
+   $end = ($to === null) ? [now()->startOfDay(), now()->startOfDay()] : authorDateBounds($to);
+   if (!$birth || !$end)
+   {
+      return null;
+   }
+
+   // Âge le plus petit possible : naissance au plus tard, fin au plus tôt ; et inversement
+   // (Carbon 3 : diffInYears signé et décimal, arrondi à l'année révolue)
+   $min = (int) floor($birth[1]->diffInYears($end[0], false));
+   $max = (int) floor($birth[0]->diffInYears($end[1], false));
+   $limit = ($to === null) ? AUTHOR_MAX_LIVING_AGE : 130;
+   if (($min < 0) || ($max > $limit) || ($max - $min > 1))
+   {
+      return null;
+   }
+
+   return ($min === $max ? $min : "$min ou $max") . ($max > 1 ? ' ans' : ' an');
+}
+
+/**
+ * Bornes [plus tôt, plus tard] d'une date BDFI aaaa-mm-jj (mois ou jour à 00 si inconnus) ; null si non exploitable
+ *
+ * @return ?array{0: \Illuminate\Support\Carbon, 1: \Illuminate\Support\Carbon}
+ */
+function authorDateBounds (?string $date): ?array
+{
+   $date = trim((string) $date);
+   if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $m) || ($m[1] === '0000'))
+   {
+      return null;
+   }
+   [, $y, $mo, $d] = array_map('intval', $m);
+
+   try
+   {
+      if ($mo === 0)
+      {
+         return [\Illuminate\Support\Carbon::create($y, 1, 1), \Illuminate\Support\Carbon::create($y, 12, 31)];
+      }
+      $first = \Illuminate\Support\Carbon::create($y, $mo, 1);
+      if ($d === 0)
+      {
+         return [$first, $first->copy()->endOfMonth()->startOfDay()];
+      }
+      if (!checkdate($mo, $d, $y))
+      {
+         return null;
+      }
+      $day = \Illuminate\Support\Carbon::create($y, $mo, $d);
+      return [$day, $day->copy()];
+   }
+   catch (\Throwable)
+   {
+      return null;
+   }
 }
 
 

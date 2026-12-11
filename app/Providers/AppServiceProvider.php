@@ -51,6 +51,9 @@ class AppServiceProvider extends ServiceProvider
 
         Number::useLocale('fr');
 
+        // Filament : une fiche encore liée (clé étrangère) n'est pas supprimée, message au lieu de l'exception
+        \App\Filament\Support\DeleteGuard::register();
+
         // TODO si on peut trouver mieux (secure ?)
         Model::unguard();
 

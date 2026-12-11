@@ -197,7 +197,6 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
         Route::get('/admin/rapports/prix-{an}', [ReportController::class, 'getMissingAwards']);
         Route::get('/admin/rapports/erreurs-variantes', [ReportController::class, 'getVariantErrors']);
         Route::get('/admin/rapports/publications-sans-contenu', [ReportController::class, 'getPublicationsWithoutContent']);
-        Route::get('/admin/rapports/collections-mal-ordonnees', [ReportController::class, 'getBadlyOrderedCollections']);
         Route::get('/admin/rapports/textes-dates', [ReportController::class, 'getTitleDateErrors']);
         Route::get('/admin/rapports/publications-dates-textes', [ReportController::class, 'getPublicationTextDateErrors']);
         Route::get('/admin/rapports/publications-types-contenus', [ReportController::class, 'getPublicationContentTypeErrors']);
@@ -209,6 +208,9 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
 
         // Reste de la zone admin : invité et plus (refusé au contributeur)
         Route::middleware(['auth.bdfiadmin:guest'])->group(function () {
+            // Rapport avec outil de ré-ordonnancement : invité et plus
+            Route::get('/admin/rapports/collections-mal-ordonnees', [ReportController::class, 'getBadlyOrderedCollections']);
+
             // Create et store supplémentaires à Filament pour actions "rapides"
             Route::get('/admin/formulaires/ajout-auteur', [AuthorController::class, 'create']);
             Route::get('/admin/formulaires/modifier-auteur', function () { return view('admin/formulaires/modifier-auteur'); });

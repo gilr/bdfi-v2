@@ -28,12 +28,10 @@ class AuthServiceProvider extends ServiceProvider
         // $this->registerPolicies();
 
         // Actions de groupe Filament (pas de contrôle fiche par fiche) : sans méthode deleteAny / restoreAny /
-        // forceDeleteAny dans la policy, Filament les autoriserait à tous. Règles alignées sur ManagesOwnRecords :
-        // suppression et restauration de n'importe quelle fiche = admin, suppression définitive = sysadmin.
+        // forceDeleteAny dans la policy, Filament les autoriserait à tous. Actions de groupe réservées au sysadmin.
         Gate::before(fn (User $user, string $ability) => match ($ability) {
-            'deleteAny', 'restoreAny' => $user->hasAdminRole(),
-            'forceDeleteAny'          => $user->hasSysAdminRole(),
-            default                   => null,
+            'deleteAny', 'restoreAny', 'forceDeleteAny' => $user->hasSysAdminRole(),
+            default                                     => null,
         });
     }
 }

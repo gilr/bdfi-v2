@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\UserRole;
 use App\Filament\Resources\ArticleResource\Pages\ListArticles;
+use App\Filament\Resources\AuthorResource\Pages\ListAuthors;
 use App\Models\Article;
 use App\Models\User;
 use Filament\Tables\Actions\DeleteBulkAction;
@@ -17,16 +18,16 @@ use Tests\TestCase;
 /**
  * Actions de groupe sur la corbeille :
  * - "Supprimer définitivement" et "Restaurer" seulement avec le filtre "uniquement les supprimés"
- * - suppression définitive en groupe : sysadmin ; restauration et suppression en groupe : admin et plus
+ * - toutes les actions de groupe (suppression, restauration, suppression définitive) : sysadmin seulement
  */
 class BulkTrashActionsTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function list(UserRole $role, ?bool $trashed = null)
+    private function list(UserRole $role, ?bool $trashed = null, string $page = ListArticles::class)
     {
         $this->actingAs(User::factory()->role($role)->create());
-        $page = Livewire::test(ListArticles::class);
+        $page = Livewire::test($page);
 
         // TrashedFilter : null = sans les supprimés (défaut), true = avec, false = uniquement les supprimés
         return $trashed === null ? $page : $page->filterTable(TrashedFilter::class, $trashed);
@@ -66,14 +67,25 @@ class BulkTrashActionsTest extends TestCase
         $this->assertSame(0, Article::withTrashed()->count());
     }
 
-    public function test_bulk_restore_and_delete_are_for_admins(): void
+    public function test_bulk_restore_and_delete_are_for_sysadmin_only(): void
     {
-        foreach ([UserRole::GUEST, UserRole::MEMBER] as $role) {
+        foreach ([UserRole::GUEST, UserRole::MEMBER, UserRole::ADMIN] as $role) {
             $this->list($role, false)->assertTableBulkActionHidden(RestoreBulkAction::class);
             $this->list($role)->assertTableBulkActionHidden(DeleteBulkAction::class);
         }
 
-        $this->list(UserRole::ADMIN, false)->assertTableBulkActionVisible(RestoreBulkAction::class);
-        $this->list(UserRole::ADMIN)->assertTableBulkActionVisible(DeleteBulkAction::class);
+        $this->list(UserRole::SYSADMIN, false)->assertTableBulkActionVisible(RestoreBulkAction::class);
+        $this->list(UserRole::SYSADMIN)->assertTableBulkActionVisible(DeleteBulkAction::class);
+    }
+
+    public function test_author_table_offers_trash_actions_to_sysadmin(): void
+    {
+        $this->list(UserRole::SYSADMIN, false, ListAuthors::class)
+            ->assertTableBulkActionVisible(ForceDeleteBulkAction::class)
+            ->assertTableBulkActionVisible(RestoreBulkAction::class);
+
+        $this->list(UserRole::ADMIN, false, ListAuthors::class)
+            ->assertTableBulkActionHidden(ForceDeleteBulkAction::class)
+            ->assertTableBulkActionHidden(RestoreBulkAction::class);
     }
 }

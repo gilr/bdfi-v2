@@ -5,6 +5,8 @@ namespace App\Filament\Support;
 use Filament\Actions;
 use Filament\Notifications\Notification;
 use Filament\Tables;
+use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Filters\TrashedFilter;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
@@ -24,15 +26,32 @@ class DeleteGuard
 
     public static function register(): void
     {
+        // isImportant : appliqué après le setUp() de l'action, qui sinon réécrirait action() et hidden()
         foreach ([Actions\DeleteAction::class, Tables\Actions\DeleteAction::class] as $class) {
-            $class::configureUsing(fn ($action) => $action->using(fn (Model $record) => self::attempt($record, false)));
+            $class::configureUsing(fn ($action) => $action->using(fn (Model $record) => self::attempt($record, false)), isImportant: true);
         }
         foreach ([Actions\ForceDeleteAction::class, Tables\Actions\ForceDeleteAction::class] as $class) {
-            $class::configureUsing(fn ($action) => $action->using(fn (Model $record) => self::attempt($record, true)));
+            $class::configureUsing(fn ($action) => $action->using(fn (Model $record) => self::attempt($record, true)), isImportant: true);
         }
 
-        Tables\Actions\DeleteBulkAction::configureUsing(fn ($action) => $action->action(fn (Tables\Actions\BulkAction $action, Collection $records) => self::bulk($action, $records, false)));
-        Tables\Actions\ForceDeleteBulkAction::configureUsing(fn ($action) => $action->action(fn (Tables\Actions\BulkAction $action, Collection $records) => self::bulk($action, $records, true)));
+        Tables\Actions\DeleteBulkAction::configureUsing(fn ($action) => $action
+            ->action(fn (Tables\Actions\BulkAction $action, Collection $records) => self::bulk($action, $records, false)), isImportant: true);
+        Tables\Actions\ForceDeleteBulkAction::configureUsing(fn ($action) => $action
+            ->action(fn (Tables\Actions\BulkAction $action, Collection $records) => self::bulk($action, $records, true))
+            ->hidden(fn (HasTable $livewire) => !self::showsOnlyTrashed($livewire)), isImportant: true);
+        Tables\Actions\RestoreBulkAction::configureUsing(fn ($action) => $action
+            ->hidden(fn (HasTable $livewire) => !self::showsOnlyTrashed($livewire)), isImportant: true);
+    }
+
+    /**
+     * Filtre corbeille sur "Uniquement les enregistrements supprimés" (valeur '0' du TrashedFilter ;
+     * vide = sans les supprimés, '1' = avec) : seul cas où "Supprimer définitivement" et "Restaurer" en groupe sont proposés.
+     */
+    private static function showsOnlyTrashed(HasTable $livewire): bool
+    {
+        $value = $livewire->getTableFilterState(TrashedFilter::class)['value'] ?? null;
+
+        return ($value !== null) && ($value !== '') && !filter_var($value, FILTER_VALIDATE_BOOLEAN);
     }
 
     /**

@@ -80,12 +80,12 @@
             @if (!$applied)
                 @if ($changedCount > 0)
                     <div class="mt-2 flex items-center gap-2">
-                        @if (auth()->user()?->hasProponentRole())
+                        @if (auth()->user()?->hasMemberRole())
                             <button wire:click="apply" wire:confirm="Appliquer ce nouvel ordre ?" class="bg-blue-400 text-white p-2 rounded text-sm">
                                 Appliquer
                             </button>
                         @else
-                            <span class="text-xs text-gray-500 italic">Réservé aux contributeurs ou plus pour l'application.</span>
+                            <span class="text-xs text-gray-500 italic">Réservé aux membres ou plus pour l'application.</span>
                         @endif
                         <span class="text-xs text-gray-500">
                             Ou faire manuellement depuis la <x-admin.link-ext lien="/filament/collections/{{ $collectionId }}">fiche</x-admin.link-ext>

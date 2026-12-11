@@ -198,7 +198,7 @@ class CollectionReorder extends Component
     /** Écrit le nouvel ordre calculé par compute() */
     public function apply(): void
     {
-        abort_unless(auth()->user()?->hasProponentRole(), 403);
+        abort_unless(auth()->user()?->hasMemberRole(), 403);
 
         if ($this->preview === null) {
             $this->error = 'Calculez d\'abord le nouvel ordre.';

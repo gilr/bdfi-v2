@@ -8,6 +8,7 @@ use App\Livewire\AuthorSearchAndEdit;
 use App\Livewire\BookImport;
 use App\Livewire\BookImportAnalysis;
 use App\Livewire\ProposalReview;
+use App\Livewire\CollectionReorder;
 use App\Livewire\ConverterContent;
 use App\Livewire\ConverterFormat;
 use App\Livewire\EventOccurrenceAdd;
@@ -24,8 +25,10 @@ use Livewire\Livewire;
  * Règles :
  *  - Zone user : oui.
  *  - Zone admin : voit les pages de menu (accueil, formulaires, outils, rapports),
- *    ouvre les formulaires et outils, consulte les rapports ; mais aucune exécution :
- *    enregistrements, conversions, modification d'auteur, téléchargements et imports refusés.
+ *    ouvre les formulaires et outils, consulte les rapports.
+ *    Droits cumulatifs : l'invité a ceux du contributeur (propositions, convertisseurs).
+ *    Mais aucune autre exécution : enregistrements, modification d'auteur,
+ *    téléchargements et imports refusés.
  *  - Filament : consultation des tables (sauf utilisateurs), aucune création/modification/suppression.
  */
 class GuestRoleAccessTest extends AccessTestCase
@@ -89,9 +92,7 @@ class GuestRoleAccessTest extends AccessTestCase
         ['POST', '/admin/formulaires/ajout-collection'],
         ['POST', '/admin/formulaires/ajout-publication'],
         ['POST', '/admin/formulaires/programme-parution'],
-        ['POST', '/admin/formulaires/proposer-publication'],
         ['POST', '/admin/formulaires/ajout-annee-prix'],
-        ['POST', '/admin/formulaires/proposer-publication/1/retirer'],
         ['PUT',  '/admin/formulaires/programmes-echus'],
         ['PUT',  '/admin/formulaires/programmes-non-echus'],
         ['POST', '/admin/rapports/evenements-a-completer/clore'],
@@ -102,11 +103,18 @@ class GuestRoleAccessTest extends AccessTestCase
         ['GET',  '/admin/outils/import-analyse'],
     ];
 
+    /** Exécutions du contributeur, permises à l'invité (droits cumulatifs) */
+    private const CONTRIBUTOR_ADMIN_REQUESTS = [
+        ['POST', '/admin/formulaires/proposer-publication'],
+        // Retrait : contrôle sur l'auteur de la proposition, pas sur le rôle
+        ['POST', '/admin/formulaires/proposer-publication/1/retirer'],
+    ];
+
     /** Routes admin volontairement non testées pour l'invité (avec la raison) */
     private const NOT_TESTED_ADMIN_ROUTES = [
         // Simple redirection vers ajout-publication?statut=annonce (page testée)
         ['GET', '/admin/formulaires/programme-parution'],
-        // Télécharge le résultat d'une conversion gardé en session : rien sans conversion (refusée à l'invité)
+        // Télécharge le résultat d'une conversion gardé en session : rien sans conversion préalable
         ['GET', '/admin/outils/telecharge-format'],
         // Labs : essais divers, pas de règle définie pour l'invité
         ['GET', '/admin/labs'],
@@ -162,10 +170,28 @@ class GuestRoleAccessTest extends AccessTestCase
         $this->assertSame([], $failures, "Exécutions admin autorisées pour un invité :\n" . implode("\n", $failures));
     }
 
+    public function test_guest_can_run_contributor_actions(): void
+    {
+        // Proposition : l'autorisation passe, la validation (formulaire vide) renvoie au formulaire
+        $this->from('/admin/formulaires/proposer-publication')
+            ->post('/admin/formulaires/proposer-publication')
+            ->assertRedirect('/admin/formulaires/proposer-publication')
+            ->assertSessionHasErrors();
+
+        Livewire::test(ConverterFormat::class)->call('convert')->assertOk();
+
+        // Sans contenu, la conversion échoue sur l'en-tête CSV : preuve que le contrôle de rôle est passé
+        try {
+            Livewire::test(ConverterContent::class)->call('convert')->assertOk();
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+            $this->fail('Conversion de contenu refusée à un invité (' . $e->getStatusCode() . ')');
+        } catch (\Exception $e) {
+            $this->assertStringContainsString('En-tête CSV invalide', $e->getMessage());
+        }
+    }
+
     public function test_guest_cannot_run_livewire_actions(): void
     {
-        Livewire::test(ConverterFormat::class)->call('convert')->assertForbidden();
-        Livewire::test(ConverterContent::class)->call('convert')->assertForbidden();
         Livewire::test(AuthorSearchAndEdit::class)->call('save')->assertForbidden();
         Livewire::test(TitleSearchAndEdit::class)->call('save')->assertForbidden();
         Livewire::test(PublicationSummaryEditor::class)->call('saveRows')->assertForbidden();
@@ -173,6 +199,7 @@ class GuestRoleAccessTest extends AccessTestCase
         Livewire::test(EventOccurrenceAdd::class)->call('save')->assertForbidden();
         Livewire::test(ProposalReview::class)->set('selectedId', 1)->call('accept')->assertForbidden();
         Livewire::test(ProposalReview::class)->set('selectedId', 1)->call('reject')->assertForbidden();
+        Livewire::test(CollectionReorder::class)->call('apply')->assertForbidden();
     }
 
     public function test_guest_cannot_change_title_variants(): void
@@ -198,6 +225,7 @@ class GuestRoleAccessTest extends AccessTestCase
     {
         $classified = collect(self::VISIBLE_ADMIN_PAGES)->map(fn ($uri) => ['GET', $uri])
             ->merge(self::DENIED_ADMIN_REQUESTS)
+            ->merge(self::CONTRIBUTOR_ADMIN_REQUESTS)
             ->merge(self::NOT_TESTED_ADMIN_ROUTES)
             ->map(fn ($r) => [$r[0], strtok($r[1], '?')]);
 

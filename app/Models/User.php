@@ -143,54 +143,43 @@ class User extends Authenticatable  implements FilamentUser
                     ->withTimestamps();
     }
 
-    public function hasSysAdminRole()
-    {
+    // Test des rôles exacts
+    public function isSysAdmin() {
         return $this->role === UserRole::SYSADMIN;
     }
-    public function isSysAdmin()
-    {
-        return $this->role === UserRole::SYSADMIN;
-    }
-
-    public function hasAdminRole()
-    {
-        return (($this->role === UserRole::ADMIN) || ($this->role === UserRole::SYSADMIN));
-    }
-    public function isAdmin()
-    {
+    public function isAdmin() {
         return ($this->role === UserRole::ADMIN);
     }
-
-    public function hasMemberRole()
-    {
-        return (($this->role === UserRole::ADMIN) || ($this->role === UserRole::SYSADMIN) || ($this->role === UserRole::MEMBER));
-    }
-    public function isMember()
-    {
+    public function isMember() {
         return ($this->role === UserRole::MEMBER);
     }
-
-    /**
-     * Peut faire des propositions : contributeur, membre et plus.
-     * L'invité est exclu (mode découverte, lecture seule) bien qu'il soit au-dessus dans la hiérarchie.
-     */
-    public function hasProponentRole()
-    {
-        return (($this->role === UserRole::ADMIN) || ($this->role === UserRole::SYSADMIN) || ($this->role === UserRole::MEMBER) || ($this->role === UserRole::PROPONENT));
+    public function isGuest() {
+        return ($this->role === UserRole::GUEST);
     }
-    public function isProponent()
-    {
+    public function isProponent() {
         return ($this->role === UserRole::PROPONENT);
     }
+    public function isUser() {
+        return ($this->role === UserRole::USER);
+    }
 
-    /**
-     * Invité et plus : accès à toute la zone admin et à Filament (en lecture au minimum).
-     * Le contributeur, placé sous l'invité, n'en fait pas partie.
-     */
-    public function hasGuestRole()
-    {
+    // Test des droits de chaque rôle (droits cumulatifs)
+    public function hasSysAdminRole() {
+        return $this->role === UserRole::SYSADMIN;
+    }
+    public function hasAdminRole() {
+        return (($this->role === UserRole::ADMIN) || ($this->role === UserRole::SYSADMIN));
+    }
+    public function hasMemberRole() {
+        return (($this->role === UserRole::ADMIN) || ($this->role === UserRole::SYSADMIN) || ($this->role === UserRole::MEMBER));
+    }
+    public function hasGuestRole() {
         return (($this->role === UserRole::SYSADMIN) || ($this->role === UserRole::ADMIN) || ($this->role === UserRole::MEMBER) || ($this->role === UserRole::GUEST));
     }
+    public function hasProponentRole() {
+        return (($this->role === UserRole::ADMIN) || ($this->role === UserRole::SYSADMIN) || ($this->role === UserRole::MEMBER) || ($this->role === UserRole::GUEST) || ($this->role === UserRole::PROPONENT));
+    }
+
     /**
      * Un lien de la zone admin est-il ouvrable par cet utilisateur ?
      * Invité et plus : tout. Contributeur : zone de contribution seulement
@@ -208,15 +197,6 @@ class User extends Authenticatable  implements FilamentUser
         return ! preg_match('#^(filament|outils|labs|telechargements)(/|$)|^formulaires/(?!proposer-publication|mes-propositions)#', $path);
     }
 
-    public function isGuest()
-    {
-        return ($this->role === UserRole::GUEST);
-    }
-
-    public function isUser()
-    {
-        return ($this->role === UserRole::USER);
-    }
 
     /*
      * Accesseurs supplémentaires

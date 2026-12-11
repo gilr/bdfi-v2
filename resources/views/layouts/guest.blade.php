@@ -18,5 +18,8 @@
         <div class="font-sans text-gray-900 antialiased">
             {{ $slot }}
         </div>
+
+        {{-- Alpine (fourni par Livewire) : utilisé par exemple par la double authentification --}}
+        @livewireScripts
     </body>
 </html>

@@ -61,6 +61,28 @@ class RevisionPresenterTest extends TestCase
         $this->assertTrue($entries->contains(fn ($e) => $e->champ === 'nom' && $e->nouveau === 'Nouveau nom'));
     }
 
+    public function test_private_fields_are_hidden_from_recent_changes_unless_asked(): void
+    {
+        $publication = $this->publication();
+        $publication->update(['private' => 'Note de travail']);
+
+        $this->assertFalse(RevisionPresenter::recent(50)->contains(fn ($e) => $e->nouveau === 'Note de travail'));
+        $this->assertTrue(RevisionPresenter::recent(50, withPrivate: true)->contains(fn ($e) => $e->nouveau === 'Note de travail'));
+    }
+
+    public function test_site_page_shows_private_changes_to_guests_and_above_only(): void
+    {
+        $this->publication()->update(['private' => 'Note de travail']);
+
+        $this->get('/site')->assertOk()->assertDontSee('Note de travail');
+
+        $this->actingAs(User::factory()->role(\App\Enums\UserRole::PROPONENT)->create());
+        $this->get('/site')->assertOk()->assertDontSee('Note de travail');
+
+        $this->actingAs(User::factory()->role(\App\Enums\UserRole::GUEST)->create());
+        $this->get('/site')->assertOk()->assertSee('Note de travail');
+    }
+
     public function test_html_sentence_links_the_record_and_escapes_values(): void
     {
         $publication = $this->publication();

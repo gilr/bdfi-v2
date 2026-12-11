@@ -29,7 +29,8 @@ class SiteController extends Controller
             ->with('publisher')
             ->get();
         // Dernières modifications, mises en phrases (paramétrage : config/revisions.php)
-        $results2 = RevisionPresenter::recent(25);
+        // Champs privés (notes de travail) : invités et plus seulement
+        $results2 = RevisionPresenter::recent(25, withPrivate: (bool) auth()->user()?->hasGuestRole());
 
         return view('front.site.welcome', compact('results', 'results2'), $this->context);
     }

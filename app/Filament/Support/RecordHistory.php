@@ -77,12 +77,15 @@ class RecordHistory
 
     public static function userName(?int $id): string
     {
-        static $names = [];
         if (!$id) {
             return '?';
         }
 
-        return $names[$id] ??= User::withTrashed()->find($id)?->name ?? "utilisateur n° $id";
+        // Cache le temps de la requête seulement (store "array")
+        return cache()->store('array')->rememberForever(
+            "record-history-user-$id",
+            fn () => User::withTrashed()->find($id)?->name ?? "utilisateur n° $id"
+        );
     }
 
     public static function date($date): string

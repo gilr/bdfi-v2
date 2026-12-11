@@ -43,12 +43,18 @@ class RevisionPresenter
 
     /**
      * Dernières modifications de la base.
+     * Sans $withPrivate (par défaut), les champs privés (config 'champs_prives') sont retirés.
      *
      * @return Collection<int, RevisionEntry>
      */
-    public static function recent(int $limit = 25): Collection
+    public static function recent(int $limit = 25, bool $withPrivate = false): Collection
     {
-        return (new static)->present(static::query()->limit($limit)->get());
+        $query = static::query();
+        if (!$withPrivate) {
+            $query->whereNotIn('key', config('revisions.champs_prives', []));
+        }
+
+        return (new static)->present($query->limit($limit)->get());
     }
 
     /**
@@ -56,22 +62,28 @@ class RevisionPresenter
      *
      * @return Collection<int, RevisionEntry>
      */
-    public static function forModel(Model $model, ?int $limit = null): Collection
+    public static function forModel(Model $model, ?int $limit = null, bool $withPrivate = true): Collection
     {
-        $query = static::queryForModel($model);
+        $query = static::queryForModel($model, $withPrivate);
 
         return (new static)->present($limit ? $query->limit($limit)->get() : $query->get());
     }
 
     /**
      * Requête des révisions affichables d'une fiche, plus récentes d'abord (pour paginer par ex.).
+     * Sans $withPrivate, les champs privés (config 'champs_prives') sont retirés aussi.
      */
-    public static function queryForModel(Model $model): Builder
+    public static function queryForModel(Model $model, bool $withPrivate = true): Builder
     {
+        $excluded = config('revisions.champs_exclus', []);
+        if (!$withPrivate) {
+            $excluded = array_merge($excluded, config('revisions.champs_prives', []));
+        }
+
         return Revision::query()
             ->where('revisionable_type', $model->getMorphClass())
             ->where('revisionable_id', $model->getKey())
-            ->whereNotIn('key', config('revisions.champs_exclus', []))
+            ->whereNotIn('key', $excluded)
             ->orderByDesc('created_at')
             ->orderByDesc('id');
     }

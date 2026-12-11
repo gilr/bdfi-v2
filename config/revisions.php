@@ -74,6 +74,16 @@ return [
         'slug',
     ],
 
+    // Champs dont l'historique n'est montré qu'aux invités et plus, sur les fiches web
+    // et dans les dernières modifications de l'accueil (visiteurs, simples inscrits
+    // et contributeurs ne les voient pas)
+    'champs_prives' => [
+        'private',
+    ],
+
+    // Nombre de modifications montrées en bas des fiches web
+    'fiche_web_max' => 10,
+
     /*
     |--------------------------------------------------------------------------
     | Types de fiches

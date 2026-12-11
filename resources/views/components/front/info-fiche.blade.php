@@ -1,31 +1,38 @@
 @auth
-    @if (auth()->user()->hasGuestRole())
-        <div class='text-sm p-2 my-2 rounded-sm lg:mx-40 self-center border border-blue-400 w-11/12 bg-sky-100 text-blue-900 shadow-md shadow-sm shadow-blue-600'>
+    {{--
+        Bloc "Informations fiche", pour tout utilisateur connecté :
+        - simple inscrit : dates, et historique sans noms ni champs privés ;
+        - contributeur : avec les noms ;
+        - invité et plus : en plus, le contenu de travail ($content : lien Filament, nom BDFI, qualité, notes privées...).
+    --}}
+    <div class='text-sm p-2 my-2 rounded-sm lg:mx-40 self-center border border-blue-400 w-11/12 bg-sky-100 text-blue-900 shadow-md shadow-sm shadow-blue-600'>
 
 @php
-$authent = Auth::user()->name;
-$role = Auth::user()->role->getLabel();
-$vrole = Auth::user()->role->value;
-// Null-safe : created_by/updated_by peut être vide, ou pointer vers un compte qui n'existe plus
-// (référence orpheline), auquel cas la relation est elle-même null.
-$creator = $results->creator->name ?? 'compte inconnu';
-$editor = $results->editor->name ?? 'compte inconnu';
-$intro = "Fiche racine créée le $results->created_at par ". $creator . ", et mise à jour le $results->updated_at par " . $editor;
+$user = Auth::user();
+$authent = e($user->name);
+$role = $user->role->getLabel();
+$vrole = $user->role->value;
 
-$blockTitle = <<< END
-Informations fiche - $role BDFI <b>$authent</b> (role <i>'$vrole'</i>)
-END;
+if ($user->hasProponentRole()) {
+    // Null-safe : created_by/updated_by peut être vide, ou pointer vers un compte qui n'existe plus
+    // (référence orpheline), auquel cas la relation est elle-même null.
+    $creator = e($results->creator->name ?? 'compte inconnu');
+    $editor = e($results->editor->name ?? 'compte inconnu');
+    $intro = "Fiche racine créée le $results->created_at par $creator, et mise à jour le $results->updated_at par $editor";
+} else {
+    $intro = "Fiche racine créée le $results->created_at, et mise à jour le $results->updated_at";
+}
 
-$blockIntro = <<< END
-    <span class='text-sm pt-2'>$intro.</span>
-END;
+$blockTitle = "Informations fiche - $role BDFI <b>$authent</b> (role <i>'$vrole'</i>)";
+$blockIntro = "<span class='text-sm pt-2'>$intro.</span>";
+$blockContent = ($user->hasGuestRole() ? $content : '')
+    . view('front._generic.historique', ['record' => $results])->render();
 @endphp
 
-            <livewire:collapsible-block
-                title="{!! $blockTitle !!}"
-                intro="{!! $blockIntro !!}"
-                content="{!! $content !!}"
-            />
-        </div>
-    @endif
+        <livewire:collapsible-block
+            :title="$blockTitle"
+            :intro="$blockIntro"
+            :content="$blockContent"
+        />
+    </div>
 @endauth

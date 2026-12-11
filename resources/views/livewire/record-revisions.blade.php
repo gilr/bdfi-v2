@@ -13,25 +13,7 @@
                         <td class="py-1 text-gray-500 dark:text-gray-400" style="white-space: nowrap; padding-right: 0.75rem">{{ $entry->date ? $date($entry->date) : '?' }}</td>
                         <td class="py-1" style="white-space: nowrap; padding-right: 0.75rem">{{ $user($entry->userId) }}</td>
                         <td class="py-1">
-                            @switch($entry->action)
-                                @case('creation')
-                                    Création de la fiche
-                                    @break
-                                @case('suppression')
-                                    Mise en corbeille
-                                    @break
-                                @case('restauration')
-                                    Restauration (sortie de corbeille)
-                                    @break
-                                @case('ajout_valeur')
-                                    <span class="font-medium">{{ \Illuminate\Support\Str::ucfirst((string) $entry->champ) }}</span> : ajout de « {{ $entry->nouveau }} »
-                                    @break
-                                @case('effacement')
-                                    <span class="font-medium">{{ \Illuminate\Support\Str::ucfirst((string) $entry->champ) }}</span> : retrait de « {{ $entry->ancien }} »
-                                    @break
-                                @default
-                                    <span class="font-medium">{{ \Illuminate\Support\Str::ucfirst((string) $entry->champ) }}</span> : « {{ $entry->ancien }} » → « {{ $entry->nouveau }} »
-                            @endswitch
+                            <x-revision-change :entry="$entry" />
                         </td>
                     </tr>
                 @endforeach

@@ -61,7 +61,6 @@ function BuildRecordInfo($filament, $area, $results): string
         }
     }
 
-    $recordInfo .= "</div>";
     return $recordInfo;
 }
 

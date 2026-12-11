@@ -55,7 +55,7 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2 mb-1">
-                <label class="w-32 font-semibold"><input type="checkbox" wire:model.live="is_verified"> Vérifié</label>
+                <label class="w-32 font-semibold" title="Ce formulaire est une vérification ouvrage en main : toujours coché"><input type="checkbox" checked disabled> Vérifié</label>
                 <label for="verified_by" class="font-semibold ml-2">Vérifié par</label>
                 <input id="verified_by" wire:model="verified_by" maxlength="256" class="w-64 border rounded bg-yellow-100">
                 <span class="text-xs text-gray-500">Toujours le même identifiant de préférence ; si plusieurs vérificateurs : « user1; user2 ». Vide : vous.</span>

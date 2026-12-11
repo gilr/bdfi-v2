@@ -27,7 +27,8 @@ class PublicationSearchAndVerify extends Component
     public $cyclenum = '';
 
     // Les autres infos vérifiables visuellement
-    public $is_verified = false;
+    // Ce formulaire est une vraie vérification (ouvrage en main) : "vérifié" est toujours coché et non modifiable
+    public $is_verified = true;
     public $verified_by = '';
     public $dl = '';
     public $ai = '';
@@ -66,10 +67,8 @@ class PublicationSearchAndVerify extends Component
     {
         $this->success = '';
 
-        // Coché : le vérificateur est par défaut l'utilisateur courant, modifiable
-        if ($property === 'is_verified' && $this->is_verified && trim((string) $this->verified_by) === '') {
-            $this->verified_by = (string) auth()->user()?->name;
-        }
+        // Non modifiable, même si la valeur était forcée côté navigateur
+        $this->is_verified = true;
     }
 
     public function selectPublication($publicationId)
@@ -87,8 +86,11 @@ class PublicationSearchAndVerify extends Component
         $this->cycle = (string) $publication->cycle;
         $this->cyclenum = (string) $publication->cyclenum;
 
-        $this->is_verified = (bool) $publication->is_verified;
-        $this->verified_by = (string) $publication->verified_by;
+        // Vérification : toujours cochée ; le vérificateur est par défaut celui déjà indiqué, sinon l'utilisateur courant
+        $this->is_verified = true;
+        $this->verified_by = trim((string) $publication->verified_by) !== ''
+            ? (string) $publication->verified_by
+            : (string) auth()->user()?->name;
         $this->dl = (string) $publication->dl;
         $this->ai = (string) $publication->ai;
         $this->edition = (string) $publication->edition;
@@ -140,9 +142,10 @@ class PublicationSearchAndVerify extends Component
             'pagination' => 'pagination', 'pages_dpi' => 'dernière page numérotée', 'pages_dpu' => 'dernière page utile',
         ]);
 
-        // Vérifié sans vérificateur indiqué : l'utilisateur courant
+        // Toujours une vérification ; sans vérificateur indiqué : l'utilisateur courant
+        $this->is_verified = true;
         $verifiedBy = trim((string) $this->verified_by);
-        if ($this->is_verified && $verifiedBy === '') {
+        if ($verifiedBy === '') {
             $verifiedBy = (string) auth()->user()?->name;
             $this->verified_by = $verifiedBy;
         }
@@ -150,7 +153,7 @@ class PublicationSearchAndVerify extends Component
         $this->selectedPublication->update([
             'cycle'         => trim((string) $this->cycle),
             'cyclenum'      => trim((string) $this->cyclenum),
-            'is_verified'   => (bool) $this->is_verified,
+            'is_verified'   => true,
             'verified_by'   => $verifiedBy,
             'dl'            => trim((string) $this->dl),
             'ai'            => trim((string) $this->ai),

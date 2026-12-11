@@ -168,7 +168,7 @@ class AwardWinnerResource extends Resource
                     ->limit(25)
                     ->tooltip(function (TextColumn $column): ?string {
                         $state = $column->getState();
-                        if (strlen($state) <= $column->getCharacterLimit()) {
+                        if (strlen((string) $state) <= $column->getCharacterLimit()) {
                             return null;
                         }
                         // Only render the tooltip if the column contents exceeds the length limit.
@@ -182,7 +182,7 @@ class AwardWinnerResource extends Resource
                     ->limit(15)
                     ->tooltip(function (TextColumn $column): ?string {
                         $state = $column->getState();
-                        if (strlen($state) <= $column->getCharacterLimit()) {
+                        if (strlen((string) $state) <= $column->getCharacterLimit()) {
                             return null;
                         }
                         // Only render the tooltip if the column contents exceeds the length limit.
@@ -198,7 +198,7 @@ class AwardWinnerResource extends Resource
                     ->limit(25)
                     ->tooltip(function (TextColumn $column): ?string {
                         $state = $column->getState();
-                        if (strlen($state) <= $column->getCharacterLimit()) {
+                        if (strlen((string) $state) <= $column->getCharacterLimit()) {
                             return null;
                         }
                         // Only render the tooltip if the column contents exceeds the length limit.
@@ -210,7 +210,7 @@ class AwardWinnerResource extends Resource
                     ->limit(25)
                     ->tooltip(function (TextColumn $column): ?string {
                         $state = $column->getState();
-                        if (strlen($state) <= $column->getCharacterLimit()) {
+                        if (strlen((string) $state) <= $column->getCharacterLimit()) {
                             return null;
                         }
                         // Only render the tooltip if the column contents exceeds the length limit.
@@ -224,11 +224,21 @@ class AwardWinnerResource extends Resource
                     ->sortable(),
                 Tables\Columns\TextColumn::make('authors')
                     ->label('Auteurs')
-                    ->state(function (AwardWinner $record): string {
-                        return ($record->author_id == 0 ? '' : $record->author->name)
-                         . ($record->author2_id == 0 ? '' : ', ' . $record->author2->name)
-                         . ($record->author3_id == 0 ? '' : ', ' . $record->author3->name);
-                    }),
+                    // Auteur en corbeille (fusion de doublons...) : affiché avec "(supprimé)" pour repérer le lien à corriger
+                    ->state(fn (AwardWinner $record): string => collect(['author', 'author2', 'author3'])
+                        ->map(function (string $relation) use ($record): ?string {
+                            $id = $record->{$relation . '_id'};
+                            if (empty($id)) {
+                                return null;
+                            }
+                            $author = $record->$relation()->withTrashed()->first();
+                            if ($author === null) {
+                                return "n° $id (introuvable)";
+                            }
+                            return $author->name . ($author->trashed() ? ' (supprimé)' : '');
+                        })
+                        ->filter()
+                        ->implode(', ')),
                 Tables\Columns\TextColumn::make('position')
                     ->label('#')
                     ->numeric()

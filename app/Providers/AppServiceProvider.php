@@ -53,6 +53,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Filament : une fiche encore liée (clé étrangère) n'est pas supprimée, message au lieu de l'exception
         \App\Filament\Support\DeleteGuard::register();
+        // Filament : filtres et recherches conservés, icône sur les fiches supprimées
+        \App\Filament\Support\TableDefaults::register();
 
         // TODO si on peut trouver mieux (secure ?)
         Model::unguard();

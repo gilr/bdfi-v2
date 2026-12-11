@@ -30,7 +30,8 @@ class BulkTrashActionsTest extends TestCase
         $page = Livewire::test($page);
 
         // TrashedFilter : null = sans les supprimés (défaut), true = avec, false = uniquement les supprimés
-        return $trashed === null ? $page : $page->filterTable(TrashedFilter::class, $trashed);
+        // (filtres mémorisés en session : remis à zéro pour ne pas hériter de l'appel précédent)
+        return $trashed === null ? $page->resetTableFilters() : $page->filterTable(TrashedFilter::class, $trashed);
     }
 
     public function test_trash_actions_only_with_only_trashed_filter(): void

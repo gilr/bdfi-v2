@@ -31,6 +31,23 @@ class AuthorAttachLabelTest extends TestCase
         return array_values($select->getSearchResults($term));
     }
 
+    public function test_titles_attach_list_shows_type_and_copyright_to_tell_homonyms_apart(): void
+    {
+        $author = Author::create(['name' => 'Dupont', 'first_name' => 'Jean']);
+        Title::create(['name' => 'Silo', 'type' => 'novel', 'variant_type' => 'premier', 'copyright' => '2011-00-00',
+            'title_vo' => 'Wool', 'is_genre' => 'oui', 'genre_stat' => 'sf', 'target_audience' => 'inconnu']);
+        Title::create(['name' => 'Silo', 'type' => 'shortstory', 'variant_type' => 'premier', 'copyright' => '1999-00-00',
+            'is_genre' => 'oui', 'genre_stat' => 'sf', 'target_audience' => 'inconnu']);
+
+        $results = $this->searchResults(\App\Filament\Resources\AuthorResource\RelationManagers\TitlesRelationManager::class, $author, EditAuthor::class, 'Silo');
+
+        $this->assertCount(2, $results);
+        $this->assertNotSame($results[0], $results[1]);
+        $this->assertStringContainsString('2011-00-00 Wool', implode('|', $results));
+        // La recherche porte aussi sur le titre original
+        $this->assertCount(1, $this->searchResults(\App\Filament\Resources\AuthorResource\RelationManagers\TitlesRelationManager::class, $author, EditAuthor::class, 'Wool'));
+    }
+
     public function test_attach_lists_show_first_and_last_names(): void
     {
         $owner = Author::create(['name' => 'Dupont', 'first_name' => 'Jean']);

@@ -9,6 +9,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use App\Filament\Resources\TitleResource;
+use App\Models\Title;
 
 class TitlesRelationManager extends RelationManager
 {
@@ -26,7 +27,9 @@ class TitlesRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->recordTitleAttribute('name')
+            // Nom, type, copyright et titre original dans les listes de choix (le nom seul n'est pas discriminant),
+            // comme pour l'attachement depuis une publication
+            ->recordTitle(fn (Title $record): string => "{$record->name} - {$record->type->getLabel()} ({$record->copyright} {$record->title_vo})")
             ->columns([
                 Tables\Columns\TextColumn::make('name'),
             ])
@@ -35,7 +38,8 @@ class TitlesRelationManager extends RelationManager
             ])
             // Ni création ni modification depuis l'auteur : l'oeuvre se crée et se modifie depuis sa propre fiche
             ->headerActions([
-                Tables\Actions\AttachAction::make(),
+                Tables\Actions\AttachAction::make()
+                    ->recordSelectSearchColumns(['name', 'title_vo']),
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
@@ -49,7 +53,8 @@ class TitlesRelationManager extends RelationManager
             ->emptyStateHeading('Aucune oeuvre')
             ->emptyStateDescription('Aucune oeuvre n\'est rattachée à cet auteur.')
             ->emptyStateActions([
-                Tables\Actions\AttachAction::make(),
+                Tables\Actions\AttachAction::make()
+                    ->recordSelectSearchColumns(['name', 'title_vo']),
             ])
             ->modifyQueryUsing(fn (Builder $query) => $query->withoutGlobalScopes([
                 SoftDeletingScope::class,

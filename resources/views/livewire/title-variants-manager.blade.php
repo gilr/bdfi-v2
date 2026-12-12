@@ -178,6 +178,7 @@
 
         <div class="mt-4">
             <button wire:click="close" class="bg-gray-300 border border-blue-800 rounded px-4 py-2">Choisir un autre texte</button>
+            <a href="{{ url('/admin/rapports/erreurs-variantes') }}" class="inline-block ml-2 bg-gray-300 border border-blue-800 rounded px-4 py-2">Revenir au rapport</a>
         </div>
     @endif
 </div>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Enums\BiblioCollectionStatus;
 use App\Enums\BiblioPublicationStatus;
 use App\Enums\DateFormat;
 
@@ -80,7 +81,7 @@ class UserController extends Controller
                     ->exists();
             if ($exists && !$alreadyFollowed) {
                 DB::table('user_collection')->insert([
-                    'status' => "en_cours", // BiblioCollectionStatus
+                    'status' => BiblioCollectionStatus::EN_COURS->value,
                     'user_id' => $user->id,
                     'collection_id' => $col
                 ]);
@@ -96,12 +97,15 @@ class UserController extends Controller
 
         if ($request->filled('col')) {
             $col = $request->input('col');
-            $col_status = $request->input('col_status');
+            // Statut hors liste : ignoré
+            $col_status = BiblioCollectionStatus::tryFrom((string) $request->input('col_status'));
 
-            DB::table('user_collection')
-                    ->where('user_id', $user->id)
-                    ->where('collection_id', $col)
-                    ->update(['status' => $col_status]);
+            if ($col_status) {
+                DB::table('user_collection')
+                        ->where('user_id', $user->id)
+                        ->where('collection_id', $col)
+                        ->update(['status' => $col_status->value]);
+            }
         }
 
         return redirect('/user/gestion-biblio');

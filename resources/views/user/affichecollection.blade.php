@@ -76,7 +76,7 @@ $user->loadMissing([
                 },
                 add()           { this.call('/user/ajouter-publication', true, false); },
                 remove()        { this.call('/user/retirer-publication', false, false); },
-                toggleDamaged() { this.call('/user/etat-publication', true, !this.damaged, { status: this.damaged ? 'possede' : 'abime' }); },
+                toggleDamaged() { this.call('/user/etat-publication', true, !this.damaged, { status: this.damaged ? '{{ App\Enums\BiblioPublicationStatus::POSSEDE->value }}' : '{{ App\Enums\BiblioPublicationStatus::ABIME->value }}' }); },
                 sync(d) {
                     if (d.pub !== this.pub) return;
                     if (d.owned !== this.owned) this.$dispatch('biblio-count', { delta: d.owned ? 1 : -1 });

@@ -38,7 +38,7 @@ class BiblioCollectionAdd extends Component
         }
         else {
             DB::table('user_collection')->insert([
-                'status' => "en_cours", // BiblioCollectionStatus
+                'status' => \App\Enums\BiblioCollectionStatus::EN_COURS->value,
                 'user_id' => $user->id,
                 'collection_id' => $collection->id,
             ]);

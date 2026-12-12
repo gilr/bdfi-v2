@@ -112,31 +112,31 @@ class User extends Authenticatable  implements FilamentUser
     {
         return $this->belongsToMany('App\Models\Collection', 'user_collection', 'user_id', 'collection_id')
                     ->withPivot(['status'])
-                    ->wherePivot('status', 'en_cours');
+                    ->wherePivot('status', BiblioCollectionStatus::EN_COURS->value);
     }
     public function collections_quasi_ok(): BelongsToMany
     {
         return $this->belongsToMany('App\Models\Collection', 'user_collection', 'user_id', 'collection_id')
                     ->withPivot(['status'])
-                    ->wherePivot('status', 'quasi_ok');
+                    ->wherePivot('status', BiblioCollectionStatus::QUASI_OK->value);
     }
     public function collections_terminees(): BelongsToMany
     {
         return $this->belongsToMany('App\Models\Collection', 'user_collection', 'user_id', 'collection_id')
                     ->withPivot(['status'])
-                    ->wherePivot('status', 'terminee');
+                    ->wherePivot('status', BiblioCollectionStatus::TERMINEE->value);
     }
     public function collections_en_pause(): BelongsToMany
     {
         return $this->belongsToMany('App\Models\Collection', 'user_collection', 'user_id', 'collection_id')
                     ->withPivot(['status'])
-                    ->wherePivot('status', 'en_pause');
+                    ->wherePivot('status', BiblioCollectionStatus::EN_PAUSE->value);
     }
     public function collections_cachees(): BelongsToMany
     {
         return $this->belongsToMany('App\Models\Collection', 'user_collection', 'user_id', 'collection_id')
                     ->withPivot(['status'])
-                    ->wherePivot('status', 'cachee');
+                    ->wherePivot('status', BiblioCollectionStatus::CACHEE->value);
     }
     public function publications(): BelongsToMany
     {

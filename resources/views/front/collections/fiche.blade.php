@@ -1,6 +1,6 @@
 @auth
 @php
-    $suivie = auth()->user() && (auth()->user()->statusCollection($results->id)) && (auth()->user()->statusCollection($results->id) != 'cachee');
+    $suivie = auth()->user() && (auth()->user()->statusCollection($results->id)) && (auth()->user()->statusCollection($results->id) != App\Enums\BiblioCollectionStatus::CACHEE->value);
 @endphp
 <span class='text-lg mb-8 self-center'>
     @if ($suivie)

@@ -1,7 +1,7 @@
 @auth
     @if (count($results->collections))
         @foreach ($results->collections as $collection)
-            @if (auth()->user() && (auth()->user()->statusCollection($collection->id)) && (auth()->user()->statusCollection($collection->id) != 'cachee'))
+            @if (auth()->user() && (auth()->user()->statusCollection($collection->id)) && (auth()->user()->statusCollection($collection->id) != App\Enums\BiblioCollectionStatus::CACHEE->value))
                 <div class='text-lg mb-8 self-center bg-green-200 shadow-sm shadow-gray-400 rounded-sm px-1'>
                     @if (auth()->user()->ownsDamagedPublication($results->id))
                         <x-front.display-icon-pub-damaged /> Ouvrage possédé mais abîmé -

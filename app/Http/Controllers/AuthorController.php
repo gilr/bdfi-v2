@@ -188,29 +188,32 @@ class AuthorController extends Controller
                 'publications' => fn ($q) => $q->orderBy('approximate_parution')->orderBy('publications.id'),
                 'publications.publisher',
                 'websites.website_type',
-            ])->firstWhere('slug', $text)) && ($results->is_visible == 1))
+            ])
+            // Compteurs lus par la fiche (referencesCount...) : calculés dans la même requête
+            ->withCount(['references', 'signatures', 'relations', 'inverserelations'])
+            ->firstWhere('slug', $text)) && ($results->is_visible == 1))
         {
             // /auteurs/{slug}
             $this->context['page'] = $results->fullName;
             $id = $results->id;
 
             // Envoi du type pour simplifier le code de la vue d'affichage
-            $refs = $results->references()->get();
-            if ($results->ReferencesCount == 0)
+            $refs = $results->references;   // relation chargée une fois, réutilisée par la vue
+            if ($results->referencesCount == 0)
             {
                 $type = 'normal';
             }
-            else if ($results->ReferencesCount == 1)
+            else if ($results->referencesCount == 1)
             {
                 $type = 'redirect';
             }
-            else if ($results->ReferencesCount == 2)
+            else if ($results->referencesCount == 2)
             {
                 $type = 'collaboration';
             }
             else
             {
-                // if ($results->ReferencesCount > 2)
+                // if ($results->referencesCount > 2)
                 $type = 'multi';
             }
 
@@ -257,7 +260,7 @@ class AuthorController extends Controller
 
             // Détermination des autres pseudonymes de la ou des auteurs "références"
             $autres_pseudos = NULL;
-            if ($results->ReferencesCount > 0)
+            if ($results->referencesCount > 0)
             {
                 $premier = 0;
                 $query = "";

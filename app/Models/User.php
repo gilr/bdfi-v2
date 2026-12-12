@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Jetstream\HasProfilePhoto;
@@ -253,7 +254,31 @@ class User extends Authenticatable  implements FilamentUser
         return ($this->ownedPublications()[$id] ?? null) === BiblioPublicationStatus::ABIME->value;
     }
 
-    // Nombre d'ouvrages possédés parmi ceux de la collection
+    // Collections suivies par statut, déjà lues dans cette requête HTTP : [statut => collections]
+    protected $biblioCollectionsByStatus = [];
+
+    /**
+     * Collections suivies d'un statut donné, prêtes pour l'affichage "possédés / total" sans charger leurs
+     * ouvrages : éditeur préchargé, publications_count (ouvrages parus de la collection) et owned_count
+     * (ouvrages possédés, abîmés compris) calculés par la base, en une requête par statut.
+     */
+    public function biblioCollections(BiblioCollectionStatus $status): EloquentCollection
+    {
+        return $this->biblioCollectionsByStatus[$status->value] ??= $this->collections()
+                ->wherePivot('status', $status->value)
+                ->with('publisher')
+                ->withCount([
+                    'publications',
+                    'publications as owned_count' => fn ($q) => $q
+                        ->select(DB::raw('count(distinct publications.id)'))
+                        ->whereIn('publications.id', DB::table('user_publication')
+                            ->where('user_id', $this->id)
+                            ->select('publication_id')),
+                ])
+                ->get();
+    }
+
+    // Nombre d'ouvrages possédés parmi ceux de la collection (ouvrages déjà chargés)
     public function countOwnedInCollection($collection): int
     {
         return $collection->publications

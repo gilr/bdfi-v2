@@ -20,15 +20,15 @@ $user = Auth::user()
         <a class="font-semibold bg-gray-200 border px-2 py-1 m-2 border-blue-600 hover:bg-purple-100 hover:text-purple-800 hover:border-blue-800 rounded-t shadow-lg" href="/user/mancoliste">Mancoliste</a>
     </div>
 
-    @if (count($user->collections) == 0)
+    @if ($user->collections()->doesntExist())
         Aucune collection suivie pour l'instant.
     @else
         <div class='pt-2'>
             Collections suivies et en cours :
         </div>
-        @forelse ($user->collections_en_cours as $collection)
+        @forelse ($user->biblioCollections(App\Enums\BiblioCollectionStatus::EN_COURS) as $collection)
             <div class='ml-2 md:ml-8 py-0.5 my-0.5'>
-                <a class='border-b border-dotted border-purple-700 font-semibold hover:text-purple-700 focus:text-purple-900' href='/collections/{{ $collection->slug }}'>{{ $collection->name }} </a> - {{ $collection->publisher->name }} - {{ $user->countOwnedInCollection($collection) }} / {{ count($collection->publications) }}
+                <a class='border-b border-dotted border-purple-700 font-semibold hover:text-purple-700 focus:text-purple-900' href='/collections/{{ $collection->slug }}'>{{ $collection->name }} </a> - {{ $collection->publisher->name }} - {{ $collection->owned_count }} / {{ $collection->publications_count }}
             </div>
         @empty
             <span class='italic ml-2 md:ml-8'>aucune</span>
@@ -37,9 +37,9 @@ $user = Auth::user()
         <div class='pt-2'>
             Collections suivies et presque OK :
         </div>
-        @forelse ($user->collections_quasi_ok as $collection)
+        @forelse ($user->biblioCollections(App\Enums\BiblioCollectionStatus::QUASI_OK) as $collection)
             <div class='ml-2 md:ml-8 py-0.5 my-0.5'>
-                <a class='border-b border-dotted border-purple-700 font-semibold hover:text-purple-700 focus:text-purple-900' href='/collections/{{ $collection->slug }}'>{{ $collection->name }} </a> - {{ $collection->publisher->name }} - {{ $user->countOwnedInCollection($collection) }} / {{ count($collection->publications) }}
+                <a class='border-b border-dotted border-purple-700 font-semibold hover:text-purple-700 focus:text-purple-900' href='/collections/{{ $collection->slug }}'>{{ $collection->name }} </a> - {{ $collection->publisher->name }} - {{ $collection->owned_count }} / {{ $collection->publications_count }}
             </div>
         @empty
             <span class='italic ml-2 md:ml-8'>aucune</span>
@@ -48,9 +48,9 @@ $user = Auth::user()
         <div class='pt-2'>
             Collections suivies et terminées :
         </div>
-        @forelse ($user->collections_terminees as $collection)
+        @forelse ($user->biblioCollections(App\Enums\BiblioCollectionStatus::TERMINEE) as $collection)
             <div class='ml-2 md:ml-8 py-0.5 my-0.5'>
-                <a class='border-b border-dotted border-purple-700 font-semibold hover:text-purple-700 focus:text-purple-900' href='/collections/{{ $collection->slug }}'>{{ $collection->name }} </a> - {{ $collection->publisher->name }} - {{ $user->countOwnedInCollection($collection) }} / {{ count($collection->publications) }}
+                <a class='border-b border-dotted border-purple-700 font-semibold hover:text-purple-700 focus:text-purple-900' href='/collections/{{ $collection->slug }}'>{{ $collection->name }} </a> - {{ $collection->publisher->name }} - {{ $collection->owned_count }} / {{ $collection->publications_count }}
             </div>
         @empty
             <span class='italic ml-2 md:ml-8'>aucune</span>
@@ -59,9 +59,9 @@ $user = Auth::user()
         <div class='pt-2'>
             Collections en pause (plus suivies pour l'instant) :
         </div>
-        @forelse ($user->collections_en_pause as $collection)
+        @forelse ($user->biblioCollections(App\Enums\BiblioCollectionStatus::EN_PAUSE) as $collection)
             <div class='ml-2 md:ml-8 py-0.5 my-0.5'>
-                <a class='border-b border-dotted border-purple-700 font-semibold hover:text-purple-700 focus:text-purple-900' href='/collections/{{ $collection->slug }}'>{{ $collection->name }} </a> - {{ $collection->publisher->name }} - {{ $user->countOwnedInCollection($collection) }} / {{ count($collection->publications) }}
+                <a class='border-b border-dotted border-purple-700 font-semibold hover:text-purple-700 focus:text-purple-900' href='/collections/{{ $collection->slug }}'>{{ $collection->name }} </a> - {{ $collection->publisher->name }} - {{ $collection->owned_count }} / {{ $collection->publications_count }}
             </div>
         @empty
             <span class='italic ml-2 md:ml-8'>aucune</span>
@@ -70,9 +70,9 @@ $user = Auth::user()
         <div class='pt-2'>
             Collections cachées :
         </div>
-        @forelse ($user->collections_cachees as $collection)
+        @forelse ($user->biblioCollections(App\Enums\BiblioCollectionStatus::CACHEE) as $collection)
             <div class='ml-2 md:ml-8 py-0.5 my-0.5'>
-                <a class='border-b border-dotted border-purple-700 font-semibold hover:text-purple-700 focus:text-purple-900' href='/collections/{{ $collection->slug }}'>{{ $collection->name }} </a> - {{ $collection->publisher->name }} - {{ $user->countOwnedInCollection($collection) }} / {{ count($collection->publications) }}
+                <a class='border-b border-dotted border-purple-700 font-semibold hover:text-purple-700 focus:text-purple-900' href='/collections/{{ $collection->slug }}'>{{ $collection->name }} </a> - {{ $collection->publisher->name }} - {{ $collection->owned_count }} / {{ $collection->publications_count }}
             </div>
         @empty
             <span class='italic ml-2 md:ml-8'>aucune</span>

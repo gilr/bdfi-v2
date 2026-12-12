@@ -26,51 +26,51 @@ $user = Auth::user()
         L'ajout (ou le retrait) des ouvrages possédés se fait dans l'onglet "Listing".
     </div>
 
-    @if (count($user->collections) == 0)
+    @if ($user->collections()->doesntExist())
         Aucune collection suivie pour l'instant.
     @else
 
-        @if (count($user->collections_en_cours) != 0)
+        @if (count($user->biblioCollections(App\Enums\BiblioCollectionStatus::EN_COURS)) != 0)
             <div class='pt-2'>
                 Collections suivies et en cours :
             </div>
-            @foreach ($user->collections_en_cours as $collection)
+            @foreach ($user->biblioCollections(App\Enums\BiblioCollectionStatus::EN_COURS) as $collection)
                 @include('user._bibliocollectionline')
             @endforeach
         @endif
 
-        @if (count($user->collections_quasi_ok) != 0)
+        @if (count($user->biblioCollections(App\Enums\BiblioCollectionStatus::QUASI_OK)) != 0)
             <div class='pt-2'>
                 Collections suivies et presque OK :
             </div>
-            @foreach ($user->collections_quasi_ok as $collection)
+            @foreach ($user->biblioCollections(App\Enums\BiblioCollectionStatus::QUASI_OK) as $collection)
                 @include('user._bibliocollectionline')
             @endforeach
         @endif
 
-        @if (count($user->collections_terminees) != 0)
+        @if (count($user->biblioCollections(App\Enums\BiblioCollectionStatus::TERMINEE)) != 0)
             <div class='pt-2'>
                 Collections suivies et terminées :
             </div>
-            @foreach ($user->collections_terminees as $collection)
+            @foreach ($user->biblioCollections(App\Enums\BiblioCollectionStatus::TERMINEE) as $collection)
                 @include('user._bibliocollectionline')
             @endforeach
         @endif
 
-        @if (count($user->collections_en_pause) != 0)
+        @if (count($user->biblioCollections(App\Enums\BiblioCollectionStatus::EN_PAUSE)) != 0)
             <div class='pt-2'>
                 Collections en pause (plus suivies pour l'instant) :
             </div>
-            @foreach ($user->collections_en_pause as $collection)
+            @foreach ($user->biblioCollections(App\Enums\BiblioCollectionStatus::EN_PAUSE) as $collection)
                 @include('user._bibliocollectionline')
             @endforeach
         @endif
 
-        @if (count($user->collections_cachees) != 0)
+        @if (count($user->biblioCollections(App\Enums\BiblioCollectionStatus::CACHEE)) != 0)
             <div class='pt-2'>
                 Collections cachées :
             </div>
-            @foreach ($user->collections_cachees as $collection)
+            @foreach ($user->biblioCollections(App\Enums\BiblioCollectionStatus::CACHEE) as $collection)
                 @include('user._bibliocollectionline')
             @endforeach
         @endif

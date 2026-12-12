@@ -1,5 +1,5 @@
 <div class='ml-2 md:ml-8 py-0.5 my-0.5'>
-    <a class='border-b border-dotted border-purple-700 font-semibold hover:text-purple-700 focus:text-purple-900' href='/collections/{{ $collection->slug }}'>{{ $collection->name }} </a> - {{ $collection->publisher->name }} - {{ $user->countOwnedInCollection($collection) }} / {{ count($collection->publications) }}
+    <a class='border-b border-dotted border-purple-700 font-semibold hover:text-purple-700 focus:text-purple-900' href='/collections/{{ $collection->slug }}'>{{ $collection->name }} </a> - {{ $collection->publisher->name }} - {{ $collection->owned_count }} / {{ $collection->publications_count }}
 
     {{ html()->form('POST', '/user/modifier-collection')->class("inline-block")->open() }}
         - Changement du suivi :

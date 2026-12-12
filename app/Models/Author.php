@@ -275,27 +275,45 @@ class Author extends Model
         );
     }
 
-    public function getWebsitesCountAttribute()
+    /*
+     * Nombres de liens : websitesCount, referencesCount, signaturesCount, relationsCount, inverserelationsCount
+     * (attributs websites_count... : mêmes noms que ceux de withCount('websites')...).
+     * Sans requête si le nombre est déjà connu : withCount() ou relation déjà chargée.
+     */
+    public function websitesCount(): Attribute
     {
-        return $this->websites()->count();
+        return Attribute::make(get: fn ($value) => $this->linkCount('websites', $value));
     }
 
-    public function getReferencesCountAttribute()
+    public function referencesCount(): Attribute
     {
-        return $this->references()->count();
+        return Attribute::make(get: fn ($value) => $this->linkCount('references', $value));
     }
 
-    public function getSignaturesCountAttribute()
+    public function signaturesCount(): Attribute
     {
-        return $this->signatures()->count();
+        return Attribute::make(get: fn ($value) => $this->linkCount('signatures', $value));
     }
-    public function getRelationsCountAttribute()
+
+    public function relationsCount(): Attribute
     {
-        return $this->relations()->count();
+        return Attribute::make(get: fn ($value) => $this->linkCount('relations', $value));
     }
-    public function getInverseRelationsCountAttribute()
+
+    public function inverserelationsCount(): Attribute
     {
-        return $this->inverserelations()->count();
+        return Attribute::make(get: fn ($value) => $this->linkCount('inverserelations', $value));
+    }
+
+    private function linkCount(string $relation, $value): int
+    {
+        // Lu en camelCase ($author->relationsCount), $value est vide : le nombre de withCount() est sous "relations_count"
+        $value ??= $this->getAttributes()["{$relation}_count"] ?? null;
+        if ($value !== null) {
+            return (int) $value;
+        }
+
+        return $this->relationLoaded($relation) ? $this->getRelation($relation)->count() : $this->$relation()->count();
     }
 
     /*

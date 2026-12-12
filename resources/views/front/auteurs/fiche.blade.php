@@ -75,7 +75,8 @@
             @endif
             </div>
         @endif
-        @if(($results->relationsCount !== 0) && ($results->inverserelationsCount !== 0))
+        {{-- Relations dans les deux sens, en une seule liste séparée par des virgules --}}
+        @if(($results->relationsCount !== 0) || ($results->inverserelationsCount !== 0))
             <div class='text-base'>Relations :
                 @foreach ($results->relations as $relation)
                     @if (!$loop->first)
@@ -84,7 +85,7 @@
                     <a class='text-red-800 border-b border-dotted border-purple-700 hover:text-purple-700' href='/auteurs/{{ $relation->slug }}'>{{ $relation->firstNameFirst }}</a> ({{ $relation->pivot->relationship_type->reverse_relationship }})
                 @endforeach
                 @foreach ($results->inverserelations as $relation)
-                    @if (!$loop->first)
+                    @if (!$loop->first || $results->relationsCount !== 0)
                         ,
                     @endif
                     <a class='text-red-800 border-b border-dotted border-purple-700 hover:text-purple-700' href='/auteurs/{{ $relation->slug }}'>{{ $relation->firstNameFirst }}</a> ({{ $relation->pivot->relationship_type->relationship }})

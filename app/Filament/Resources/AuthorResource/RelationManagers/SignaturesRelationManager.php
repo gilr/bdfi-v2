@@ -6,6 +6,7 @@ use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
+use Filament\Tables\Actions\AttachAction;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
@@ -27,7 +28,8 @@ class SignaturesRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->recordTitleAttribute('name')
+            // Nom et prénom dans les listes de choix (homonymes sur le nom seul)
+            ->recordTitle(fn ($record): string => trim("{$record->name} {$record->first_name}"))
             ->columns([
                 Tables\Columns\TextColumn::make('fullName')
                     ->label('Nom complet'),
@@ -67,7 +69,12 @@ class SignaturesRelationManager extends RelationManager
                 Tables\Filters\TrashedFilter::make()
             ])
             ->headerActions([
-                Tables\Actions\AttachAction::make(),
+                Tables\Actions\AttachAction::make()
+                    ->recordSelectSearchColumns(['name', 'first_name'])
+                    ->form(fn (AttachAction $action): array => [
+                        $action->getRecordSelect()
+                            ->helperText('Recherche par le nom OU le prénom'),
+                    ]),
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
@@ -81,7 +88,12 @@ class SignaturesRelationManager extends RelationManager
             ->emptyStateHeading('Aucune autre signature')
             ->emptyStateDescription('Aucune autre signature ou pseudonyme n\'est associé à cette dénomination.')
             ->emptyStateActions([
-                Tables\Actions\AttachAction::make(),
+                Tables\Actions\AttachAction::make()
+                    ->recordSelectSearchColumns(['name', 'first_name'])
+                    ->form(fn (AttachAction $action): array => [
+                        $action->getRecordSelect()
+                            ->helperText('Recherche par le nom OU le prénom'),
+                    ]),
             ])
             ->modifyQueryUsing(fn (Builder $query) => $query->withoutGlobalScopes([
                 SoftDeletingScope::class,

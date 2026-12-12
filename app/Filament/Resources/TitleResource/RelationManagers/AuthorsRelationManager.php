@@ -30,7 +30,8 @@ class AuthorsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->recordTitleAttribute('name')
+            // Nom et prénom dans les listes de choix (homonymes sur le nom seul)
+            ->recordTitle(fn (Author $record): string => trim("{$record->name} {$record->first_name}"))
             ->columns([
                 Tables\Columns\TextColumn::make('fullName')
                     ->label('Nom'),
@@ -60,7 +61,12 @@ class AuthorsRelationManager extends RelationManager
             ->emptyStateHeading('Aucun auteur')
             ->emptyStateDescription('Aucun auteur n\'est rattaché à cette oeuvre.')
             ->emptyStateActions([
-                Tables\Actions\AttachAction::make(),
+                Tables\Actions\AttachAction::make()
+                    ->recordSelectSearchColumns(['name', 'first_name'])
+                    ->form(fn (AttachAction $action): array => [
+                        $action->getRecordSelect()
+                            ->helperText('Recherche par le nom OU le prénom'),
+                    ]),
             ])
             ->modifyQueryUsing(fn (Builder $query) => $query->withoutGlobalScopes([
                 SoftDeletingScope::class,

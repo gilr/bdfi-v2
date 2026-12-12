@@ -33,7 +33,7 @@
         @endforelse
     </div>
 
-    @if ($results->is_novelization->value != 'non')
+    @if ($results->is_novelization !== App\Enums\IsNovelization::NON)
         <div class='text-base'>
             Novelisation {{ $results->is_novelization->getLabel() }}
         </div>

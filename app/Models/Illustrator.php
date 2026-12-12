@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Venturecraft\Revisionable\RevisionableTrait;
 use Wildside\Userstamps\Userstamps;
 use App\Enums\AuthorGender;
-use App\Enums\QualityStatus;
 
 class Illustrator extends Model
 {
@@ -21,7 +20,6 @@ class Illustrator extends Model
 
     protected $casts = [
         'gender' => AuthorGender::class,
-        'quality' => QualityStatus::class,
     ];
 
     protected $revisionEnabled = true;

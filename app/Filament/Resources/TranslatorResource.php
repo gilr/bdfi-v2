@@ -15,7 +15,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Filament\Forms\Components\Section;
 use App\Enums\AuthorGender;
-use App\Enums\QualityStatus;
 use App\Models\Author;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
@@ -75,12 +74,6 @@ class TranslatorResource extends Resource
                             ->getOptionLabelFromRecordUsing(fn (Author $record) => "{$record->fullName}")
                             ->searchable(['name', 'first_name'])
                             ->nullable(),
-                        Forms\Components\Select::make('quality')
-                            ->label('Etat d\'avancement fiche')
-                            ->enum(QualityStatus::class)
-                            ->options(QualityStatus::class)
-                            ->default(QualityStatus::VIDE)
-                            ->required(),
                         Forms\Components\Textarea::make('information')
                             ->label('Courte biographie')
                             ->helperText("Biographie succincte. Pas de copier-coller de textes trouvés sur Internet (mais on peut s'inspirer pour résumer bien sur).")
@@ -118,9 +111,6 @@ class TranslatorResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->searchable(),
                 Tables\Columns\TextColumn::make('gender')
-                    ->searchable(),
-                Tables\Columns\TextColumn::make('quality')
-                    ->toggleable(isToggledHiddenByDefault: true)
                     ->searchable(),
 
                 Tables\Columns\TextColumn::make('created_at')

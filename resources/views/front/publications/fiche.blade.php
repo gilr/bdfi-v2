@@ -135,7 +135,7 @@
     <div class='text-base'>
         Support : <span class='font-semibold'>{{ $results->support->getLabel() }}</span> -
 
-       @if ($results->support->value == 'papier')
+       @if ($results->support === App\Enums\PublicationSupport::PAPIER)
             <span class='font-semibold'>
             @if ($results->is_hardcover)
                 relié
@@ -337,7 +337,7 @@
     </div>
     <div class='border border-purple-800 p-1'>
         <div class='text-base'>
-            @if ($results->format !== "")
+            @if ($results->format !== App\Enums\PublicationFormat::INCONNU)
                 @if (($results->format == App\Enums\PublicationFormat::POCHE) || ($results->format == App\Enums\PublicationFormat::MF) || ($results->format == App\Enums\PublicationFormat::GF))
                     {{ $results->format->getLabel() }}
                 @elseif ($results->format != App\Enums\PublicationFormat::NA)

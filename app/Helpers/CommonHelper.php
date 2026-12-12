@@ -300,19 +300,10 @@ function StrDateformat($date)
         return 'date invalide : ' . $date;
     }
 
-    $format = Auth::user()->format_date ?? 'abr'; // Utilise 'abr' comme valeur par défaut si aucune préférence n'est définie
+    // Format choisi par l'utilisateur, ou format par défaut (visiteur, pas de préférence)
+    $format = Auth::user()?->format_date ?? \App\Enums\DateFormat::default();
 
-    // Table de correspondance des formats
-    $formats = [
-        'abr' => fn() => StrDateformatClair($date, 1),
-        'clair' => fn() => StrDateformatClair($date, 0),
-        'fr' => fn() => StrDateformatFR($date, 0),
-        'fru' => fn() => StrDateformatFR($date, 1),
-        'db' => fn() => $date
-    ];
-
-    // Utilise le format défini ou retourne la date brute si le format est inconnu
-    return $formats[$format]($date) ?? $date;
+    return $format->format($date);
 }
 
 function StrDateformatClair ($date, $abrege)
@@ -333,18 +324,20 @@ function StrDateformatClair ($date, $abrege)
     }
     else if (substr($date, 4) == "-circa")
     {
+        // Abrégé : "c. 1570", "c. 200 av. J.-C." ; complet : "circa 1570", "circa 200 avant J.-C."
+        $circa = ($abrege == 1) ? "c. " : "circa ";
         if (substr($date, 0, 1) == "-")
         {
-            $formatted_date = "c. " . substr($date, 1, 3) . " av. J.-C.";
+            $formatted_date = $circa . substr($date, 1, 3) . (($abrege == 1) ? " av. J.-C." : " avant J.-C.");
         }
         else
         {
-            $formatted_date = "c. " . substr($date, 0, 4);
+            $formatted_date = $circa . substr($date, 0, 4);
         }
     }
     else if (substr($date, 0, 1) == "-")
     {
-        $formatted_date = substr($date, 1, 3) . " av. J.-C.";
+        $formatted_date = substr($date, 1, 3) . (($abrege == 1) ? " av. J.-C." : " avant J.-C.");
     }
     else if (substr($date, 5, 1) == "T")
     {
@@ -414,13 +407,15 @@ function StrDateformatFR ($date, $uniforme)
     }
     else if (substr($date, 4) == "-circa")
     {
+        // Abrégé : "c. 1570" ; uniforme : "circa 1570"
+        $circa = ($uniforme == 1) ? "circa " : "c. ";
         if (substr($date, 0, 1) == "-")
         {
-            $formatted_date = "circa " . substr($date, 1, 3) . " av. J.-C.";
+            $formatted_date = $circa . substr($date, 1, 3) . " av. J.-C.";
         }
         else
         {
-            $formatted_date = "circa " . substr($date, 0, 4);
+            $formatted_date = $circa . substr($date, 0, 4);
         }
     }
     else if (substr($date, 0, 1) == "-")

@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Enums\BiblioPublicationStatus;
+use App\Enums\DateFormat;
 
 class UserController extends Controller
 {
@@ -18,16 +19,8 @@ class UserController extends Controller
         // C'est le bordel ! ...alors qu'il y a 4-5 ans, j'ai fait toute une admin à la main :-(
         //dd($request);
         if ($request->filled('fad')) {
-            $fad = $request->input('fad');
-            // protection
-            if (($fad == 'clair') || ($fad == 'abr') || ($fad == 'fr') || ($fad == 'fru') || ($fad == 'db'))
-            {
-                $user->format_date = $fad;
-            }
-            else
-            {
-                $user->format_date = 'abr';
-            }
+            // Valeur hors liste : format par défaut
+            $user->format_date = DateFormat::tryFrom((string) $request->input('fad')) ?? DateFormat::default();
         }
 
         if ($request->filled('ipp')) {

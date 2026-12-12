@@ -19,26 +19,13 @@
                         Format d'affichage des dates en pages du site
                     </div>
                     <ul class="p-2">
-                        <li>
-                            <input type="radio" name="fad" value="abr" class="bg-blue-200" {{ Auth::user()->format_date === "abr" ? "checked" : "" }} /> Clair abrégé : <span class='font-semibold'>JJ mmmm AAAA</span>
-                            (<span class='hidden sm:inline'>Exemples : </span>6 sept. 1987<span class='hidden lg:inline'> ; août 2012 ; 1er trim. 2022 ; c. 1570 ; c. 200 av. J.-C.</span>)
-                        </li>
-                        <li>
-                            <input type="radio" name="fad" value="clair" class="bg-blue-200" {{ Auth::user()->format_date === "clair" ? "checked" : "" }} /> Clair complet : <span class='font-semibold'>JJ mmmmmm AAAA</span>
-                            (<span class='hidden sm:inline'>Exemples : </span>6 septembre 1987<span class='hidden lg:inline'> ; août 2012 ; 1er trimestre 2022 ; circa 1570 ; circa 200 avant J.-C.</span>)
-                        </li>
-                        <li>
-                            <input type="radio" name="fad" value="fr" class="bg-blue-200" {{ Auth::user()->format_date === "fr" ? "checked" : "" }} /> Abrégé : <span class='font-semibold'>J/M/AAAA</span>
-                            (<span class='hidden sm:inline'>Exemples : </span>6/9/1987<span class='hidden lg:inline'> ; 8/2012 ; T1/2022 ; c. 1570. ; c. 200 av. J.-C.</span>)
-                        </li>
-                        <li>
-                            <input type="radio" name="fad" value="fru" class="bg-blue-200" {{ Auth::user()->format_date === "fru" ? "checked" : "" }} /> Abrégé uniforme : <span class='font-semibold'>JJ/MM/AAAA</span>
-                            (<span class='hidden sm:inline'>Exemples : </span>06/09/1987<span class='hidden lg:inline'> ; 08/2012 ; T1/2022 ; circa 1570 ; circa 200 av. J.-C.</span>)
-                        </li>
-                        <li>
-                            <input type="radio" name="fad" value="db" class="bg-blue-200" {{ Auth::user()->format_date === "db" ? "checked" : "" }} /> Interne : <span class='font-semibold'>AAAA-MM-JJ</span>
-                            (<span class='hidden sm:inline'>Exemples : </span>1987-19-06<span class='hidden lg:inline'> ; 2012-08-00 ; 2022-T1-00 ; 1570-circa ; -200-circa</span>)
-                        </li>
+                        @foreach (App\Enums\DateFormat::cases() as $format)
+                            @php $examples = $format->examples(); @endphp
+                            <li>
+                                <input type="radio" name="fad" value="{{ $format->value }}" class="bg-blue-200" @checked(Auth::user()->format_date === $format) /> {{ $format->getLabel() }} : <span class='font-semibold'>{{ $format->pattern() }}</span>
+                                (<span class='hidden sm:inline'>Exemples : </span>{{ $examples[0] }}<span class='hidden lg:inline'> ; {{ implode(' ; ', array_slice($examples, 1)) }}</span>)
+                            </li>
+                        @endforeach
                     </ul>
 
                     <div class="px-2 pt-4 text-lg sm:text-2xl border-b border-blue-800">

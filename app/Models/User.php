@@ -18,6 +18,7 @@ use Venturecraft\Revisionable\RevisionableTrait;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Wildside\Userstamps\Userstamps;
 use App\Enums\UserRole;
+use App\Enums\DateFormat;
 use App\Enums\BiblioCollectionStatus;
 use App\Enums\BiblioPublicationStatus;
 use Illuminate\Support\Facades\Auth;
@@ -65,7 +66,7 @@ class User extends Authenticatable  implements FilamentUser
     protected $casts = [
         'email_verified_at' => 'datetime',
         'role' => UserRole::class,
-        'status' => BiblioCollectionStatus::class,
+        'format_date' => DateFormat::class,
     ];
 
     /**

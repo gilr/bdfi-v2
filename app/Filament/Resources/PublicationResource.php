@@ -135,6 +135,15 @@ class PublicationResource extends Resource
                             ->helperText('Ne renseigner qu\'en cas de certitude : livre entre les mains, photo 4ième de couv, informations croisées (éditeur, BNF, libraire...). Indiquer "?" si l\'ISBN est inconnu, "-" si la publication n\'en a pas (ouvrage ancien, fanzine...).')
                             ->default('?')
                             ->maxLength(18),
+                        Forms\Components\TextInput::make('number')
+                            ->label('Numéro de l\'ouvrage')
+                            ->helperText('Pour les éditeurs qui numérotent tous leurs ouvrages, même hors collection ou groupe. Texte libre (par exemple "54bis"). Laisser vide s\'il n\'y a pas de numéro.')
+                            ->maxLength(255),
+                        Forms\Components\TextInput::make('pagination')
+                            ->label('Nombre total de pages')
+                            ->helperText('Deux cas exclusifs. Livre pas entre les mains : nombre de pages approximatif (BNF, revendeur, autre site...), à lui seul. Livre entre les mains : nombre de pages effectif en comptant toutes les pages de fin, y compris blanches (par exemple "xiv + 256" avec des pages en chiffres romains au départ), avec alors la dernière page numérotée et la dernière page utile de l\'onglet "Infos livre" (où ce champ est répété : c\'est la même valeur). Ce champ est affiché dans le formulaire de vérification.')
+                            ->live(onBlur: true)
+                            ->maxLength(32),
                         Forms\Components\TextInput::make('cover')
                             ->label('Illustrateur de couverture')
                             ->helperText('Ne renseigner qu\'en cas de certitude (signature visible sur l\'illustration, indication intérieure du livre, informations croisées).')
@@ -253,9 +262,12 @@ class PublicationResource extends Resource
                             ->label('Xième édition')
                             ->helperText('Si indiqué dans le livre, noter l\'indication d\'édition, par exemple "1ère édition", "5ème tirage" ou "Edition VIII". Utilisé surtout dans les ouvrages anciens. Laisser vide sinon.')
                             ->maxLength(64),
+                        // Même champ que dans l'onglet "Général" (même valeur en base, les deux se mettent à jour ensemble) :
+                        // valeur effective ici, avec les deux champs suivants, quand le livre est entre les mains
                         Forms\Components\TextInput::make('pagination')
-                            ->label('Nombre total de page effectif')
-                            ->helperText("Nombre de pages total (façon Gilles :-)) en comptant toutes les pages de fin, y compris blanches. Si présence de pages en chiffres romains au départ (la numérotion à 1 commençant ensuite), indiquer par exemple \"xiv + 256\".")
+                            ->label('Nombre total de pages')
+                            ->helperText('Même champ que dans l\'onglet "Général". Livre entre les mains : nombre de pages effectif en comptant toutes les pages de fin, y compris blanches (par exemple "xiv + 256" avec des pages en chiffres romains au départ), avec la dernière page numérotée et la dernière page utile ci-dessous. Sinon, valeur approximative seule.')
+                            ->live(onBlur: true)
                             ->maxLength(32),
                         Forms\Components\TextInput::make('pages_dpi')
                             ->label('Dernière page numérotée')
@@ -280,23 +292,11 @@ class PublicationResource extends Resource
                             ->maxLength(4),
                         Forms\Components\TextInput::make('printed_price')
                             ->label('Prix ou code prix')
-                            ->helperText('Tel qu\'imprimé sur ou dans le livre. Par exemple "Code Prix LP13". Laisser vide si aucune indication, dans ce cas le prix "Approx" peut être utilisé')
+                            ->helperText('Tel qu\'imprimé sur ou dans le livre. Par exemple "Code Prix LP13". Laisser vide si aucune indication, dans ce cas le prix approximatif peut être utilisé')
                             ->maxLength(32),
-                        ])
-                    ->columns(2),
-                Tabs\Tab::make('Infos "approx"')
-                    ->schema([
-                        Placeholder::make('No Label')
-                            ->hiddenLabel()
-                            ->content('Informations indicatives, déduites ou extérieures (éditeur, revendeur, autre site...)')
-                            ->columnSpanFull(),
-                        Forms\Components\TextInput::make('approximate_pages')
-                            ->label('Nombre de pages')
-                            ->helperText('Nombre de pages indicatif, BNF ou revendeur...')
-                            ->numeric(),
                         Forms\Components\TextInput::make('approximate_price')
-                            ->label('Prix')
-                            ->helperText('Prix indicatif, BNF ou revendeur...')
+                            ->label('Prix approximatif')
+                            ->helperText('Prix indicatif (BNF, revendeur, autre site...), à utiliser lorsque le prix imprimé n\'est pas connu.')
                             ->maxLength(32),
                         ])
                     ->columns(2),
@@ -411,10 +411,10 @@ class PublicationResource extends Resource
                     ->label('Parution')
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->searchable(),
-                Tables\Columns\TextColumn::make('approximate_pages')
+                Tables\Columns\TextColumn::make('number')
+                    ->label('Numéro')
                     ->toggleable(isToggledHiddenByDefault: true)
-                    ->numeric()
-                    ->sortable(),
+                    ->searchable(),
                 Tables\Columns\TextColumn::make('approximate_price')
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->searchable(),

@@ -41,8 +41,8 @@
                 ISBN {{ $selectedPublication->isbn }}
                 · date {{ $selectedPublication->approximate_parution }}
                 · {{ $selectedPublication->support->getLabel() }}, {{ $selectedPublication->format->getLabel() }}
-                @if (filled($selectedPublication->approximate_pages))
-                    · ~{{ $selectedPublication->approximate_pages }} pages
+                @if (filled($selectedPublication->number))
+                    · n° {{ $selectedPublication->number }}
                 @endif
                 @if (filled($selectedPublication->approximate_price))
                     · ~{{ $selectedPublication->approximate_price }}

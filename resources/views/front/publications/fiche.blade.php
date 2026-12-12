@@ -191,6 +191,11 @@
             {{ isbnCheckAndConvert($results->isbn) }}
         </div>
     @endif
+    @if (filled($results->number))
+        <div class='text-base'>
+            Numéro de l'ouvrage : <span class='font-semibold'>{{ $results->number }}</span>
+        </div>
+    @endif
     @if ($results->first_edition_id !== NULL)
         <div class='text-base'>
             Nouvelle édition dans la collection.
@@ -368,9 +373,10 @@
                 </div>
             @endif
 
-            @if ((auth()->user() && auth()->user()->hasGuestRole()) || ($results->approximate_pages))
+            {{-- Ouvrage non vérifié : la pagination est une valeur approximative --}}
+            @if ((auth()->user() && auth()->user()->hasGuestRole()) || ($results->pagination))
                 <div class='text-base'>
-                    Nombre de pages : {{ $results->approximate_pages }}
+                    Nombre de pages : {{ $results->pagination }}
                 </div>
             @endif
         @endif

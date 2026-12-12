@@ -75,6 +75,8 @@ final class BookValidator
             'ai'                   => ['nullable', 'string', 'max:10'],
             'dimensions'           => ['nullable', 'string', 'max:10'],
             'imprimeur'            => ['nullable', 'string', 'max:128'],
+            'approximate_pages'    => ['nullable', 'string', 'max:32'],     // publications.pagination(32), valeur approximative
+            'numero'               => ['nullable', 'string', 'max:255'],    // publications.number
             'approximate_parution' => ['nullable', 'string', 'max:10'],
 
             // authors.name(32) = nom, authors.first_name(32) = prénom

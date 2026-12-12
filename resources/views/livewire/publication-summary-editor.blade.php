@@ -41,7 +41,7 @@
                 <br />
                 {{ $publication->type->getLabel() }} · date {{ $publication->approximate_parution }} · ISBN {{ $publication->isbn }}
                 · {{ $publication->support->getLabel() }}, {{ $publication->format->getLabel() }}
-                @if (filled($publication->approximate_pages)) · ~{{ $publication->approximate_pages }} pages @endif
+                @if (filled($publication->pagination)) · {{ $publication->pagination }} pages @endif
                 · <a class="text-red-700" href="/publications/{{ $publication->slug }}" target="_blank">page</a>
                 @if (auth()->user()?->hasGuestRole())
                     · <a class="text-red-700" href="/filament/publications/{{ $publication->id }}" target="_blank">fiche</a>

@@ -55,13 +55,12 @@ class PublicationSeeder extends Seeder
                 'printer'          => $obj->printer ?: "",
                 'pages_dpi'        => $obj->dpi ?: '',  // dernière page imprimée
                 'pages_dpu'        => $obj->dpu ?: '',  // dernière page charge utile
-                'pagination'       => $obj->pto ?: '',  // pagination totale
+                'pagination'       => $obj->pto ?: (($obj->dpi || $obj->dpu) ? '' : ($obj->pages ?: '')),  // pagination totale, ou approximative sans pages relevées
                 'printed_price'    => $obj->codeprix ?: "",
 
                 'cover'                  => $obj->cover ?: "",
                 'illustrators'           => $obj->illustrators ?: "",
                 'approximate_parution'   => $obj->approximate_parution ?: "",
-                'approximate_pages'      => $obj->pages ?: null,
                 'approximate_price'      => $obj->prix ?: "",
 
 

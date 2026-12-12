@@ -458,7 +458,10 @@ final class BookImporter
             'dimensions'   => $book['dimensions'] ?? null,
             'printer'      => $book['imprimeur'] ?? null,
 
-            'approximate_pages'    => $book['approximate_pages'] ?? null,
+            // Nombre de pages approximatif du format d'échange : c'est la valeur de "pagination" (valeur effective
+            // seulement si dpi et dpu sont aussi relevées, ce que l'import ne fait pas)
+            'pagination'           => $book['approximate_pages'] ?? null,
+            'number'               => $book['numero'] ?? null,
             'approximate_parution' => $book['approximate_parution'] ?? null,
 
             'support'         => $book['support'] ?? null,

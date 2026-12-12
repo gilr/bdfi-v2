@@ -76,7 +76,8 @@ abstract class AbstractBookConverter implements BookFormatHandler
                                 // $table->string('pages_dpu')->nullable();
 
         // Données indicatives :
-        'approximate_pages' => null,    // $table->string('approximate_pages')->nullable();
+        'approximate_pages' => null,    // nombre de pages approximatif : importé dans publications.pagination
+        'numero' => null,               // $table->string('number')->nullable(); numéro de l'ouvrage chez l'éditeur
             // Format CSV => à remplacer par format base 'approximate parution'
             // 'mois_parution' => null,
             // 'annee_parution' => null,

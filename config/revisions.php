@@ -194,7 +194,7 @@ return [
         'printer'              => 'imprimeur',
         'printed_price'        => 'prix imprimé',
         'pagination'           => 'pagination',
-        'approximate_pages'    => 'nombre de pages',
+        'number'               => 'numéro de l\'ouvrage',
         'approximate_parution' => 'date de parution',
         'approximate_price'    => 'prix',
         'support'              => 'support',

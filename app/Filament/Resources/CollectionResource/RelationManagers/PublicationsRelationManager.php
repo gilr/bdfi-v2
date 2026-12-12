@@ -92,11 +92,14 @@ class PublicationsRelationManager extends RelationManager
                 ->helperText('Ordre de l\'ouvrage dans la collection')
                 ->numeric()
                 ->default(1)
-                ->required(),
+                ->required()
+                ->afterStateHydrated(fn ($component, $record) => $record?->pivot ? $component->state($record->pivot->order) : null),
+            // Valeur lue sur le lien : la publication a aussi son propre champ "number" (numéro chez l'éditeur)
             Forms\Components\TextInput::make('number')
                 ->label('Numéro')
                 ->helperText('Numéro dans la collection - Ne renseigner que s\'il existe')
-                ->maxLength(16),
+                ->maxLength(16)
+                ->afterStateHydrated(fn ($component, $record) => $record?->pivot ? $component->state($record->pivot->number) : null),
         ];
     }
 
@@ -107,8 +110,10 @@ class PublicationsRelationManager extends RelationManager
             ->columns([
                 Tables\Columns\TextColumn::make('name')
                     ->label('Nom'),
+                // Numéro dans la collection (lien), pas le numéro de la publication chez son éditeur
                 Tables\Columns\TextColumn::make('number')
-                    ->label('n°'),
+                    ->label('n°')
+                    ->getStateUsing(fn ($record) => $record->pivot?->number),
                 Tables\Columns\TextColumn::make('order')
                     ->label('ordre'),
                 Tables\Columns\TextColumn::make('approximate_parution')

@@ -60,12 +60,19 @@
                 <span class="text-xs text-gray-500">AAAA-MM-00 (1983-05-00 pour mai 1983), AAAA-00-00 si l'année seule est connue, AAAA-MM-JJ si le jour est donné, AAAA-Tn-00 (trimestre), AAAA-circa si approximative</span>
             </div>
             <div class="flex flex-wrap items-center gap-2 mb-1">
-                <label for="approximate_pages" class="w-32 font-semibold">Pages approx</label>
-                <input id="approximate_pages" wire:model="approximate_pages" maxlength="5" class="w-32 border rounded bg-yellow-100 font-mono">
+                <label for="number" class="w-32 font-semibold">Numéro</label>
+                <input id="number" wire:model="number" maxlength="255" class="w-32 border rounded bg-yellow-100 font-mono" placeholder="ex. 54bis">
+                <span class="text-xs text-gray-500">Numéro de l'ouvrage chez son éditeur, même hors collection (vide s'il n'y en a pas)</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+                <label for="pagination" class="w-32 font-semibold">Pages approx</label>
+                <input id="pagination" wire:model="pagination" maxlength="32" @disabled($pagination_is_exact)
+                       class="w-32 border rounded font-mono {{ $pagination_is_exact ? 'bg-gray-200' : 'bg-yellow-100' }}">
                 <label for="approximate_price" class="font-semibold ml-2">Prix approx</label>
                 <input id="approximate_price" wire:model="approximate_price" maxlength="32" class="w-32 border rounded bg-yellow-100 font-mono"
                        placeholder="ex. 20 euros">
-                <span class="text-xs text-gray-500">Indicatifs (BNF, revendeur...) ; les valeurs relevées sur le livre se saisissent dans « vérifier une publication »</span>
+                <span class="text-xs text-gray-500">Indicatifs (BNF, revendeur...) ; les valeurs relevées sur le livre se saisissent dans « vérifier une publication »
+                    @if ($pagination_is_exact) (pages effectives déjà relevées : modifiables seulement dans « vérifier une publication ») @endif</span>
             </div>
             <div class="flex flex-wrap items-center gap-2 mb-1">
                 <label for="is_genre" class="w-32 font-semibold">Genres réf. *</label>

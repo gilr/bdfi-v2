@@ -296,7 +296,7 @@ class PublicationSummaryEditor extends Component
             'name'         => $t->name,
             'slug'         => $t->slug,
             'type'         => $t->type?->getLabel(),
-            'variant'      => (string) $t->variant_type,
+            'variant'      => (string) $t->getRawOriginal('variant_type'),
             'authors'      => $t->authors->map(fn ($a) => trim($a->first_name . ' ' . $a->name))->implode(', '),
             'copyright_fr' => $t->copyright_fr,
             'title_vo'     => $t->title_vo,

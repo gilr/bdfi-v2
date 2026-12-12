@@ -26,6 +26,9 @@ final class VariantErrors
         // Par ordre de gravité décroissante : ce même ordre sert à classer les lignes du rapport
         $queries = [
             'Type de variante inconnu' => "SELECT id FROM titles WHERE deleted_at IS NULL AND variant_type NOT IN ({$in($valid)})",
+            // Valeur d'attente (ex-« ??? ») : le vrai type reste à déterminer
+            'Type « inconnu » à préciser' => "SELECT id FROM titles WHERE deleted_at IS NULL
+                AND variant_type = '" . TitleVariantType::INCONNU->value . "'",
             'Parent supprimé' => "SELECT c.id FROM titles c JOIN titles p ON p.id = c.parent_id
                 WHERE c.deleted_at IS NULL AND p.deleted_at IS NOT NULL",
             'Parent de lui-même' => "SELECT id FROM titles WHERE deleted_at IS NULL AND parent_id = id",

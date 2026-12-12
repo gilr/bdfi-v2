@@ -86,9 +86,9 @@
             @endif
             <x-front.lien-texte link='/oeuvres/{{ $results->parent->slug }}'>{!! $results->parent->name !!}</x-front.lien-texte>
             {{-- on affiche l'auteur que si la variante courante est une variante incluant la  signature --}}
-            @if (($results->variant_type === App\Enums\TitleVariantType::SIGN->value) ||
-                 ($results->variant_type === App\Enums\TitleVariantType::SIGNTRAD->value) ||
-                 ($results->variant_type === App\Enums\TitleVariantType::SIGNTRADTITRE->value))
+            @if (($results->variant_type === App\Enums\TitleVariantType::SIGN) ||
+                 ($results->variant_type === App\Enums\TitleVariantType::SIGNTRAD) ||
+                 ($results->variant_type === App\Enums\TitleVariantType::SIGNTRADTITRE))
                 -
                 @forelse($results->parent->authors as $author)
                     <x-front.lien-auteur link='/auteurs/{{ $author->slug }}'>{{ $author->firstNameFirst }}</x-front.lien-auteur>
@@ -122,17 +122,17 @@
     case TRADTITRE     = 'trad+titre';
     case INCONNU       = 'inconnu';
 --}}
-                        @if (($variant->variant_type === App\Enums\TitleVariantType::SIGN->value) ||
-                             ($variant->variant_type === App\Enums\TitleVariantType::SIGNTRAD->value) ||
-                             ($variant->variant_type === App\Enums\TitleVariantType::SIGNTRADTITRE->value))
+                        @if (($variant->variant_type === App\Enums\TitleVariantType::SIGN) ||
+                             ($variant->variant_type === App\Enums\TitleVariantType::SIGNTRAD) ||
+                             ($variant->variant_type === App\Enums\TitleVariantType::SIGNTRADTITRE))
                             <span class='italic'> - signé</span>
                             @forelse($variant->authors as $author)
                                 <x-front.lien-auteur link='/auteurs/{{ $author->slug }}'>{{ $author->firstNameFirst }}</x-front.lien-auteur>
                             @empty
                                 <span class='font-semibold text-red-500'> Non crédité ou inconnu</span>
                             @endforelse
-                        @elseif (($variant->variant_type === App\Enums\TitleVariantType::TRAD->value) ||
-                             ($variant->variant_type === App\Enums\TitleVariantType::TRADTITRE->value))
+                        @elseif (($variant->variant_type === App\Enums\TitleVariantType::TRAD) ||
+                             ($variant->variant_type === App\Enums\TitleVariantType::TRADTITRE))
                             <span class='italic'> - nouvelle traduction</span>
                         @endif
                     @endif
@@ -151,17 +151,17 @@
                 <div class='ml-2 md:ml-8'>
                     <x-front.lien-texte link='/oeuvres/{{ $variant->slug }}'>{!! $variant->name !!}</x-front.lien-texte>
 
-                    @if (($variant->variant_type === App\Enums\TitleVariantType::SIGN->value) ||
-                         ($variant->variant_type === App\Enums\TitleVariantType::SIGNTRAD->value) ||
-                         ($variant->variant_type === App\Enums\TitleVariantType::SIGNTRADTITRE->value))
+                    @if (($variant->variant_type === App\Enums\TitleVariantType::SIGN) ||
+                         ($variant->variant_type === App\Enums\TitleVariantType::SIGNTRAD) ||
+                         ($variant->variant_type === App\Enums\TitleVariantType::SIGNTRADTITRE))
                         <span class='italic'>- signé</span>
                         @forelse($variant->authors as $author)
                             <x-front.lien-auteur link='/auteurs/{{ $author->slug }}'>{{ $author->firstNameFirst }}</x-front.lien-auteur>
                         @empty
                             <span class='font-semibold text-red-500'> Non crédité ou inconnu</span>
                         @endforelse
-                    @elseif (($variant->variant_type === App\Enums\TitleVariantType::TRAD->value) ||
-                         ($variant->variant_type === App\Enums\TitleVariantType::TRADTITRE->value))
+                    @elseif (($variant->variant_type === App\Enums\TitleVariantType::TRAD) ||
+                         ($variant->variant_type === App\Enums\TitleVariantType::TRADTITRE))
                         <span class='italic'>- nouvelle traduction</span>
                     @endif
 

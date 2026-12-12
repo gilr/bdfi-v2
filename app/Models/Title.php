@@ -17,6 +17,7 @@ use App\Enums\GenreAppartenance;
 use App\Enums\GenreStat;
 use App\Enums\IsNovelization;
 use App\Enums\AudienceTarget;
+use App\Enums\TitleVariantType;
 
 class Title extends Model
 {
@@ -101,6 +102,18 @@ class Title extends Model
                     ->withTimestamps()
                     ->withPivot('number', 'order', 'deleted_at')
                     ->wherePivot('deleted_at', null);
+    }
+
+    /*
+     * Type de variante : lecture tolérante (null si la valeur en base est hors enum, valeur brute via
+     * getRawOriginal(), signalée par le rapport des variantes), écriture stricte (enum ou valeur valide).
+     */
+    public function variantType(): Attribute
+    {
+        return Attribute::make(
+            get: fn ($value) => $value === null ? null : TitleVariantType::tryFrom($value),
+            set: fn ($value) => $value instanceof TitleVariantType ? $value->value : TitleVariantType::from($value)->value,
+        );
     }
 
     /*

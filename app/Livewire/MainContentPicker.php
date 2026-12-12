@@ -93,7 +93,7 @@ class MainContentPicker extends Component
                 'name'         => $t->name,
                 'slug'         => $t->slug,
                 'type'         => $t->type?->getLabel(),
-                'variant'      => (string) $t->variant_type,
+                'variant'      => (string) $t->getRawOriginal('variant_type'),
                 'authors'      => $t->authors->map(fn ($a) => trim($a->first_name . ' ' . $a->name))->implode(', '),
                 'copyright'    => $t->copyright,
                 'copyright_fr' => $t->copyright_fr,

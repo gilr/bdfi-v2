@@ -22,9 +22,6 @@ class TitleVariantsManager extends Component
 {
     private const PARENT_TYPES = ['premier', 'virtuel'];
 
-    // Une partie de texte ne peut pas devenir le parent de l'ensemble
-    private const PART_TYPES = ['feuilleton', 'extrait'];
-
     public string $search = '';
     public ?int $rootId = null;
     public ?int $selectedId = null;
@@ -148,7 +145,7 @@ class TitleVariantsManager extends Component
         if (!$new || !$old || $new->id === $old->id) {
             return;
         }
-        if (in_array($new->variant_type, self::PART_TYPES, true)) {
+        if ($new->variant_type?->isPart()) {
             $this->error = 'Un épisode ou un extrait ne peut pas devenir le parent : changez d\'abord son type.';
 
             return;
@@ -156,8 +153,8 @@ class TitleVariantsManager extends Component
 
         DB::transaction(function () use ($group, $new, $old) {
             // L'écart entre les deux textes (signature, traduction, titre) est le même vu dans l'autre sens
-            $relation = in_array($new->variant_type, self::PARENT_TYPES, true)
-                ? TitleVariantType::TITRE->value
+            $relation = ($new->variant_type === null || $new->variant_type->isParent())
+                ? TitleVariantType::TITRE
                 : $new->variant_type;
 
             $new->parent_id = null;
@@ -214,7 +211,7 @@ class TitleVariantsManager extends Component
             foreach ($group as $member) {
                 if ($member->id === $this->rootId) {
                     $member->parent_id = null;
-                    if (!in_array($member->variant_type, self::PARENT_TYPES, true)) {
+                    if (!$member->variant_type?->isParent()) {
                         $member->variant_type = TitleVariantType::PREMIER->value;
                     }
                 } else {
@@ -336,8 +333,8 @@ class TitleVariantsManager extends Component
         if ($root->parent_id) {
             $anomalies[] = 'Le parent a lui-même un parent (lui-même, ou une boucle).';
         }
-        if (!in_array($root->variant_type, self::PARENT_TYPES, true)) {
-            $anomalies[] = "Le parent est de type « {$root->variant_type} » au lieu de « premier » ou « virtuel ».";
+        if (!$root->variant_type?->isParent()) {
+            $anomalies[] = "Le parent est de type « {$root->getRawOriginal('variant_type')} » au lieu de « premier » ou « virtuel ».";
         }
         if (max($this->depths ?: [0]) > 1) {
             $anomalies[] = 'Des variantes sont rattachées à une autre variante au lieu du parent.';
@@ -356,7 +353,7 @@ class TitleVariantsManager extends Component
         $rootDate = $group->get($this->rootId)?->copyright_fr;
 
         return $group
-            ->filter(fn ($t) => $t->id !== $this->rootId && $t->variant_type !== TitleVariantType::EPISODE->value
+            ->filter(fn ($t) => $t->id !== $this->rootId && $t->variant_type !== TitleVariantType::EPISODE
                 && VariantDates::isEarlier($t->copyright_fr, $rootDate))
             ->keys()->all();
     }
@@ -396,7 +393,6 @@ class TitleVariantsManager extends Component
             'candidates'  => $this->rootId ? $this->searchTitles($this->addSearch, $group) : collect(),
             'parentTypes' => [TitleVariantType::PREMIER, TitleVariantType::VIRTUEL],
             'childTypes'  => $childTypes,
-            'partTypes'   => self::PART_TYPES,
             'canEdit'     => (bool) auth()->user()?->hasMemberRole(),
         ]);
     }

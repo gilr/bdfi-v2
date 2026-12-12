@@ -10,8 +10,8 @@
                     <span wire:click="selectTitle({{ $title->id }})" class="p-2 cursor-pointer hover:bg-gray-200 {{ $selectedTitle && $selectedTitle->id === $title->id ? 'bg-blue-400 font-bold' : '' }}">
                         {{ $title->name }}
                         <span class="text-sm italic text-red-700">{{ $title->authors->map(fn ($a) => trim($a->first_name . ' ' . $a->name))->implode(', ') }} {{ substr((string) $title->copyright_fr, 0, 4) }}</span>
-                        @if ($title->variant_type !== 'premier')
-                            <span class="text-xs bg-yellow-200 px-1">{{ $title->variant_type }}</span>
+                        @if ($title->variant_type !== App\Enums\TitleVariantType::PREMIER)
+                            <span class="text-xs bg-yellow-200 px-1">{{ $title->variant_type?->value ?? $title->getRawOriginal('variant_type') }}</span>
                         @endif
                     </span>
                 </div>
@@ -28,7 +28,7 @@
             <h3 class="font-bold mb-1">Modifier le texte {{ $selectedTitle->name }} <span class="text-xs text-gray-500">#{{ $selectedTitle->id }}</span></h3>
             <div class="text-sm text-gray-600 mb-2">
                 de {{ $selectedTitle->authors->map(fn ($a) => trim($a->first_name . ' ' . $a->name))->implode(', ') ?: '?' }}
-                · variante : {{ $selectedTitle->variant_type }}
+                · variante : {{ $selectedTitle->variant_type?->value ?? $selectedTitle->getRawOriginal('variant_type') }}
                 @if ($selectedTitle->parent)
                     de « {{ $selectedTitle->parent->name }} » (#{{ $selectedTitle->parent->id }})
                 @endif

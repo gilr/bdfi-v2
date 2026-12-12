@@ -57,9 +57,9 @@
                         @foreach ($title->variants as $variant)
 
                             <div class='ml-5 md:ml-16'>
-                                @if ($variant->variant_type !== App\Enums\TitleVariantType::TRAD->value)
+                                @if ($variant->variant_type !== App\Enums\TitleVariantType::TRAD)
 
-                                    @if ($variant->variant_type === App\Enums\TitleVariantType::TRADTITRE->value)
+                                    @if ($variant->variant_type === App\Enums\TitleVariantType::TRADTITRE)
                                         <i>Retraduit sous</i>
                                     @else
                                         <i>Sous</i>

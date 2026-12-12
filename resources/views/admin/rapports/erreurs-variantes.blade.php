@@ -37,7 +37,7 @@
                                     </td>
                                     <td class="py-1 px-2 border border-blue-500">
                                         @foreach ($errors[$title->id] as $label)
-                                            <div>{{ $label }}@if ($label === 'Type de variante inconnu') (« {{ $title->variant_type }} »)@endif</div>
+                                            <div>{{ $label }}@if ($label === 'Type de variante inconnu') (« {{ $title->getRawOriginal('variant_type') }} »)@endif</div>
                                         @endforeach
                                     </td>
                                     <td class="py-1 px-2 border border-blue-500" style="white-space: nowrap">

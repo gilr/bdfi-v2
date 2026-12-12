@@ -31,7 +31,7 @@
                     <div wire:key="res-{{ $t->id }}" wire:click="select({{ $t->id }})" class="p-1 cursor-pointer hover:bg-gray-200">
                         <span class="font-semibold">{{ $t->name }}</span>
                         <span class="text-sm">— {{ $describe($t) }}</span>
-                        <span class="text-xs text-gray-500">#{{ $t->id }}@if ($t->parent_id) · variante ({{ $t->variant_type }})@endif</span>
+                        <span class="text-xs text-gray-500">#{{ $t->id }}@if ($t->parent_id) · variante ({{ $t->variant_type?->value ?? $t->getRawOriginal('variant_type') }})@endif</span>
                     </div>
                 @endforeach
             </div>
@@ -82,7 +82,7 @@
                         $isRoot = $t->id === $rootId;
                         $depth = $depths[$t->id] ?? 1;
                         $types = $isRoot ? $parentTypes : $childTypes;
-                        $known = collect($types)->contains(fn ($c) => $c->value === $t->variant_type);
+                        $known = collect($types)->contains(fn ($c) => $c === $t->variant_type);
                     @endphp
                     <tr wire:key="row-{{ $t->id }}" class="{{ $isRoot ? 'bg-blue-100' : '' }}">
                         <td class="py-1 px-2 border border-blue-500" style="white-space: nowrap">
@@ -108,16 +108,16 @@
                             <select wire:change="setType({{ $t->id }}, $event.target.value)" @disabled(!$canEdit)
                                     class="border rounded bg-yellow-100 text-sm">
                                 @unless ($known)
-                                    <option value="" selected>⚠ {{ $t->variant_type }}</option>
+                                    <option value="" selected>⚠ {{ $t->getRawOriginal('variant_type') }}</option>
                                 @endunless
                                 @foreach ($types as $c)
-                                    <option value="{{ $c->value }}" @selected($t->variant_type === $c->value)>{{ $c->getLabel() }}</option>
+                                    <option value="{{ $c->value }}" @selected($t->variant_type === $c)>{{ $c->getLabel() }}</option>
                                 @endforeach
                             </select>
                         </td>
                         <td class="py-1 px-2 border border-blue-500" style="white-space: nowrap">
                             @unless ($isRoot)
-                                @unless (in_array($t->variant_type, $partTypes, true))
+                                @unless ($t->variant_type?->isPart())
                                     <button wire:click="promote({{ $t->id }})" @disabled(!$canEdit)
                                             wire:confirm="Faire de « {{ $t->name }} » (#{{ $t->id }}) le parent de tout l'ensemble ?"
                                             class="bg-blue-400 border border-blue-800 rounded px-2 py-1 disabled:opacity-50 disabled:cursor-not-allowed">
@@ -166,7 +166,7 @@
                             <span>
                                 <span class="font-semibold">{{ $t->name }}</span>
                                 <span class="text-sm">— {{ $describe($t) }}</span>
-                                <span class="text-xs text-gray-500">#{{ $t->id }}@if ($t->parent_id) · déjà variante ({{ $t->variant_type }})@endif</span>
+                                <span class="text-xs text-gray-500">#{{ $t->id }}@if ($t->parent_id) · déjà variante ({{ $t->variant_type?->value ?? $t->getRawOriginal('variant_type') }})@endif</span>
                             </span>
                         </div>
                     @endforeach

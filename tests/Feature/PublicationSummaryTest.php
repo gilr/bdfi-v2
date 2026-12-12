@@ -209,7 +209,7 @@ class PublicationSummaryTest extends TestCase
         $this->assertSame('Silo', $title->name);
         $this->assertSame('Wool', $title->title_vo);
         $this->assertSame([$this->author->id], $title->authors->pluck('id')->all());
-        $this->assertSame('premier', $title->variant_type);
+        $this->assertSame(\App\Enums\TitleVariantType::PREMIER, $title->variant_type);
         $this->assertEquals(0.0, (float) TableOfContent::first()->level);
     }
 

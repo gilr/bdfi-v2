@@ -17,6 +17,18 @@ enum TitleVariantType: string implements HasLabel {
     case TRADTITRE     = 'trad+titre';
     case INCONNU       = 'inconnu';
 
+    /** Type d'un texte parent d'un ensemble de variantes */
+    public function isParent(): bool
+    {
+        return $this === self::PREMIER || $this === self::VIRTUEL;
+    }
+
+    /** Partie d'un texte (épisode, extrait) : ne peut pas devenir le parent de l'ensemble */
+    public function isPart(): bool
+    {
+        return $this === self::EPISODE || $this === self::EXTRAIT;
+    }
+
     public function getLabel(): ?string
     {
         return match ($this) {

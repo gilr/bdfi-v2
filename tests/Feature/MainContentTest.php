@@ -111,7 +111,7 @@ class MainContentTest extends TestCase
             'new_title_extract' => '1', 'new_title_novelization' => 'film',
         ]))->assertSessionHasNoErrors();
         $created = Title::where('id', '!=', $extract->id)->first();
-        $this->assertSame('extrait', $created->variant_type);
+        $this->assertSame(\App\Enums\TitleVariantType::EXTRAIT, $created->variant_type);
         $this->assertSame('film', $created->is_novelization->value);
 
         // Extrait refusé pour un roman

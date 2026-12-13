@@ -196,6 +196,7 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
 //        Route::get('/admin/rapports/manque-fiche', [ReportController::class, 'getMissingRecords']);
         Route::get('/admin/rapports/prix-{an}', [ReportController::class, 'getMissingAwards']);
         Route::get('/admin/rapports/erreurs-variantes', [ReportController::class, 'getVariantErrors']);
+        Route::get('/admin/rapports/variantes-manquantes', [ReportController::class, 'getMissingVariants']);
         Route::get('/admin/rapports/publications-sans-contenu', [ReportController::class, 'getPublicationsWithoutContent']);
         Route::get('/admin/rapports/textes-dates', [ReportController::class, 'getTitleDateErrors']);
         Route::get('/admin/rapports/publications-dates-textes', [ReportController::class, 'getPublicationTextDateErrors']);

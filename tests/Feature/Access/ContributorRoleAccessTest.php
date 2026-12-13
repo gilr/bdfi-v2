@@ -37,6 +37,7 @@ class ContributorRoleAccessTest extends AccessTestCase
         ['GET',  'admin/rapports/erreur-nationalite'],
         ['GET',  'admin/rapports/prix-{an}'],
         ['GET',  'admin/rapports/erreurs-variantes'],
+        ['GET',  'admin/rapports/variantes-manquantes'],
         ['GET',  'admin/rapports/publications-sans-contenu'],
         ['GET',  'admin/rapports/textes-dates'],
         ['GET',  'admin/rapports/publications-dates-textes'],

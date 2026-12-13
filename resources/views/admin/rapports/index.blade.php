@@ -26,6 +26,7 @@
                                 <li><x-admin.link lien='rapports/collections-mal-ordonnees'>Collections mal ordonnées</x-admin.link> (ordres à 0 ou en double entre publications d'une même collection)</li>
                             @endif
                             <li><x-admin.link lien='rapports/erreurs-variantes'>Erreurs sur les variantes de textes</x-admin.link> (rattachements incohérents)</li>
+                            <li><x-admin.link lien='rapports/variantes-manquantes'>Variantes de textes potentiellement manquantes</x-admin.link> (non critique : même titre sans VO, ou même titre VO, chez un même auteur ou ses signatures)</li>
                             <li><x-admin.link lien='rapports/textes-dates'>Textes : 1ère parution française avant le copyright</x-admin.link> (critique : une traduction ne précède pas l'original)</li>
                             <li><x-admin.link lien='rapports/publications-types-contenus'>Type de publication et contenu incohérents</x-admin.link> (critique : texte de niveau 0 incompatible avec le type ; cas « à examiner » en second tableau)</li>
                             <li><x-admin.link lien='rapports/publications-dates-textes'>Publications datées avant un de leurs textes</x-admin.link> (critique : avant la 1ère parution française ou le copyright du texte)</li>

@@ -20,6 +20,7 @@ use App\Bdfi\Reports\PublicationsWithoutContent;
 use App\Bdfi\Reports\PublicationTextDateErrors;
 use App\Bdfi\Reports\TitleDateErrors;
 use App\Bdfi\Reports\MissingVariants;
+use App\Bdfi\TitleSimilarity;
 use App\Bdfi\Reports\VariantErrors;
 use App\Bdfi\VariantDates;
 use App\Enums\QualityStatus;
@@ -251,6 +252,27 @@ class ReportController extends Controller
         $sameVo = $build($groups['same_vo']);
 
         return view('admin/rapports/variantes-manquantes', compact('sameName', 'sameVo'));
+    }
+
+    /**
+     * Respond to request get /admin/rapports/doublons-textes
+     * Doublons de textes, certains ou probables (voir TitleSimilarity), à fusionner.
+     */
+    public function getTitleDuplicates()
+    {
+        $groups = TitleSimilarity::groups([TitleSimilarity::CERTAIN, TitleSimilarity::PROBABLE]);
+        $titles = Title::with('authors')->whereIn('id', collect($groups)->pluck('ids')->flatten())->get()->keyBy('id');
+
+        // Chaque groupe : ses textes par numéro (le plus ancien en base d'abord) ; les groupes par titre
+        $groups = collect($groups)
+            ->map(fn ($group) => $group + ['titles' => collect($group['ids'])->map(fn ($id) => $titles[$id])])
+            ->sortBy(fn ($group) => TitleSimilarity::normalize($group['titles']->first()->name))
+            ->values();
+        [$certain, $probable] = $groups->partition(fn ($group) => $group['categories'] === [TitleSimilarity::CERTAIN]);
+        $probable = $probable->values();
+        $certain = $certain->values();
+
+        return view('admin/rapports/doublons-textes', compact('certain', 'probable'));
     }
 
     /**

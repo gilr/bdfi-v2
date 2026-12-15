@@ -142,6 +142,28 @@
         {{-- Ajout d'une variante --}}
         <div class="mt-4 p-2 border rounded">
             <div class="font-semibold mb-1">Ajouter une variante à cet ensemble</div>
+            @if ($proposals->isNotEmpty())
+                {{-- Autres textes du groupe du rapport des variantes manquantes --}}
+                <div class="mb-2">
+                    <div class="text-sm">Textes proposés (même groupe dans le rapport des variantes manquantes), à rattacher avec le type choisi ci-dessous :</div>
+                    <div class="border rounded mt-1">
+                        @foreach ($proposals as $t)
+                            <div wire:key="prop-{{ $t->id }}" class="p-1 flex flex-wrap items-center gap-2 hover:bg-gray-200">
+                                <button wire:click="addVariant({{ $t->id }})" @disabled(!$canEdit || isset($blocked[$t->id]))
+                                        class="bg-blue-400 border border-blue-800 rounded px-2 disabled:opacity-50 disabled:cursor-not-allowed">Rattacher</button>
+                                <span>
+                                    <span class="font-semibold">{{ $t->name }}</span>
+                                    <span class="text-sm">— {{ $describe($t) }}</span>
+                                    <span class="text-xs text-gray-500">#{{ $t->id }}</span>
+                                    @isset($blocked[$t->id])
+                                        <span class="text-xs text-red-700">— {{ $blocked[$t->id] }}</span>
+                                    @endisset
+                                </span>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
             <div class="flex flex-wrap items-center gap-2">
                 <label for="add_type" class="text-sm">Type</label>
                 <select id="add_type" wire:model.live="addType" class="border rounded bg-yellow-100 text-sm">
@@ -178,7 +200,7 @@
 
         <div class="mt-4">
             <button wire:click="close" class="bg-gray-300 border border-blue-800 rounded px-4 py-2">Choisir un autre texte</button>
-            <a href="{{ url('/admin/rapports/erreurs-variantes') }}" class="inline-block ml-2 bg-gray-300 border border-blue-800 rounded px-4 py-2">Revenir au rapport</a>
+            <a href="{{ $backUrl }}" class="inline-block ml-2 bg-gray-300 border border-blue-800 rounded px-4 py-2">Revenir au rapport</a>
         </div>
     @endif
 </div>

@@ -29,6 +29,9 @@ class TitleVariantsManager extends Component
     public string $addSearch = '';
     public string $addType = 'titre';
 
+    /** @var int[] textes proposés au rattachement (?proposes=12,34 : depuis le rapport des variantes manquantes) */
+    public array $proposed = [];
+
     public string $notice = '';
     public string $error = '';
 
@@ -46,6 +49,11 @@ class TitleVariantsManager extends Component
         // Accès direct à un ensemble : ?titre=<id> (lien depuis une fiche, un rapport…)
         if (filled(request('titre')) && ctype_digit((string) request('titre'))) {
             $this->select((int) request('titre'));
+        }
+        // Autres textes du même groupe du rapport, proposés au rattachement sans passer par la recherche
+        $ids = array_map('intval', array_filter(explode(',', (string) request('proposes')), 'ctype_digit'));
+        if ($ids && $this->rootId) {
+            $this->proposed = Title::whereIn('id', $ids)->where('id', '<>', $this->selectedId)->orderBy('id')->pluck('id')->all();
         }
     }
 
@@ -72,7 +80,7 @@ class TitleVariantsManager extends Component
 
     public function close(): void
     {
-        $this->reset(['search', 'rootId', 'selectedId', 'addSearch', 'notice', 'error']);
+        $this->reset(['search', 'rootId', 'selectedId', 'addSearch', 'proposed', 'notice', 'error']);
     }
 
     public function addVariant(int $titleId): void
@@ -314,6 +322,19 @@ class TitleVariantsManager extends Component
         return $group;
     }
 
+    /** Pourquoi un texte proposé ne peut pas être rattaché directement (null s'il le peut) */
+    private function blockReason(Title $title): ?string
+    {
+        if ($title->parent_id && $title->parent_id !== $title->id) {
+            return "déjà variante de #{$title->parent_id} : retirez-le d'abord de cet ensemble";
+        }
+        if (Title::where('parent_id', $title->id)->where('id', '!=', $title->id)->exists()) {
+            return 'a ses propres variantes : ouvrez plutôt son ensemble, ou retirez-les d\'abord';
+        }
+
+        return null;
+    }
+
     private function belongsToAnotherGroup(Title $title): bool
     {
         $hasParent = $title->parent_id && $title->parent_id !== $title->id;
@@ -381,6 +402,10 @@ class TitleVariantsManager extends Component
             $this->rootId = null;
         }
 
+        $proposals = ($this->rootId && $this->proposed)
+            ? Title::with('authors')->whereIn('id', $this->proposed)->whereNotIn('id', $group->keys())->orderBy('id')->get()
+            : collect();
+
         $childTypes = collect(TitleVariantType::cases())
             ->reject(fn ($c) => in_array($c->value, self::PARENT_TYPES, true))->values();
 
@@ -391,6 +416,9 @@ class TitleVariantsManager extends Component
             'anomalies'   => $this->anomalies($group),
             'results'     => $this->rootId ? collect() : $this->searchTitles($this->search),
             'candidates'  => $this->rootId ? $this->searchTitles($this->addSearch, $group) : collect(),
+            'proposals'   => $proposals,
+            'blocked'     => $proposals->mapWithKeys(fn (Title $t) => [$t->id => $this->blockReason($t)])->filter()->all(),
+            'backUrl'     => url($this->proposed ? '/admin/rapports/variantes-manquantes' : '/admin/rapports/erreurs-variantes'),
             'parentTypes' => [TitleVariantType::PREMIER, TitleVariantType::VIRTUEL],
             'childTypes'  => $childTypes,
             'canEdit'     => (bool) auth()->user()?->hasMemberRole(),

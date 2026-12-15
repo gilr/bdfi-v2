@@ -37,13 +37,14 @@ class MissingVariantsTest extends TestCase
     public function test_variants_are_listed_with_their_differences_and_links(): void
     {
         $a = $this->title('A chacun son hobby', ['title_vo' => 'Man With a Hobby', 'copyright' => '1957', 'translators' => 'DEMUTH Michel']);
-        $this->title('A chacun son hobby', ['title_vo' => 'Man With a Hobby', 'copyright' => '1957', 'translators' => 'DEUTSCH Michel']);
+        $b = $this->title('A chacun son hobby', ['title_vo' => 'Man With a Hobby', 'copyright' => '1957', 'translators' => 'DEUTSCH Michel']);
 
         $this->get('/admin/rapports/variantes-manquantes')
             ->assertOk()
             ->assertSee('Variantes probables : 1 groupe(s)')
             ->assertSee('traducteur')
-            ->assertSee("/admin/formulaires/gerer-variantes?titre={$a->id}", false);
+            ->assertSee("/admin/formulaires/gerer-variantes?titre={$a->id}", false)
+            ->assertSee("/admin/formulaires/gerer-variantes?titre={$a->id}&amp;proposes={$b->id}", false);
     }
 
     public function test_duplicates_are_left_to_the_duplicates_report(): void

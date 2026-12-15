@@ -18,7 +18,8 @@
                     Les textes identiques, ou qui ne diffèrent que par une information manquante, sont des doublons : voir le
                     <x-admin.link lien='/admin/rapports/doublons-textes'>rapport des doublons</x-admin.link>.<br />
                     Quand seule la date VO diffère, il peut s'agir d'une révision par l'auteur (ou d'une erreur de date) : ces cas sont listés à part.<br />
-                    « Analyser » ouvre le formulaire de gestion des variantes sur le texte concerné.
+                    « Analyser » ouvre le formulaire de gestion des variantes sur le texte concerné ; « analyser avec le groupe » y propose en plus
+                    les autres textes du groupe, à rattacher sans passer par la recherche.
                 </div>
             </div>
 
@@ -55,7 +56,8 @@
                                                 </x-admin.title-summary>
                                             </td>
                                             <td class="py-1 px-2 border border-blue-500" style="white-space: nowrap; {{ $rowStyle }}">
-                                                <x-admin.link lien='/admin/formulaires/gerer-variantes?titre={{ $title->id }}'>analyser</x-admin.link>
+                                                <x-admin.link lien='/admin/formulaires/gerer-variantes?titre={{ $title->id }}'>analyser</x-admin.link><br />
+                                                <x-admin.link lien='/admin/formulaires/gerer-variantes?titre={{ $title->id }}&proposes={{ implode(",", array_diff($group["ids"], [$title->id])) }}'>analyser avec le groupe</x-admin.link>
                                             </td>
                                             @if ($loop->first)
                                                 <td class="py-1 px-2 border border-blue-500 align-top" style="border-top: 2px solid #1e40af; border-bottom: 2px solid #1e40af;" rowspan="{{ $group['titles']->count() }}">

@@ -19,7 +19,6 @@ use App\Bdfi\Reports\PublicationContentTypeErrors;
 use App\Bdfi\Reports\PublicationsWithoutContent;
 use App\Bdfi\Reports\PublicationTextDateErrors;
 use App\Bdfi\Reports\TitleDateErrors;
-use App\Bdfi\Reports\MissingVariants;
 use App\Bdfi\TitleSimilarity;
 use App\Bdfi\Reports\VariantErrors;
 use App\Bdfi\VariantDates;
@@ -236,22 +235,25 @@ class ReportController extends Controller
     /**
      * Respond to request get /admin/rapports/variantes-manquantes
      * Variantes potentiellement manquantes (non critique) : homonymes non traduits, ou même titre VO,
-     * d'un même auteur ou d'auteurs reliés par signature, non rattachés entre eux (voir MissingVariants).
+     * d'un même auteur ou d'auteurs reliés par signature, non rattachés entre eux, qui diffèrent par le titre,
+     * la signature ou la traduction (voir TitleSimilarity) ; à part, ceux dont seule la date VO diffère.
      */
     public function getMissingVariants()
     {
-        $groups = MissingVariants::detect();
-        $titles = Title::with('authors')->whereIn('id', collect($groups)->flatten()->unique())->get()->keyBy('id');
+        $groups = TitleSimilarity::groups([TitleSimilarity::VARIANT, TitleSimilarity::VO_DATE]);
+        $titles = Title::with('authors')->whereIn('id', collect($groups)->pluck('ids')->flatten())->get()->keyBy('id');
 
         // Chaque groupe : ses textes par date de parution française ; les groupes par titre de leur premier texte
-        $build = fn (array $list) => collect($list)
-            ->map(fn ($ids) => collect($ids)->map(fn ($id) => $titles[$id])->sortBy([['copyright_fr', 'asc'], ['id', 'asc']])->values())
-            ->sortBy(fn ($group) => mb_strtolower($group->first()->name))
+        $groups = collect($groups)
+            ->map(fn ($group) => $group + ['titles' => collect($group['ids'])->map(fn ($id) => $titles[$id])
+                ->sortBy([['copyright_fr', 'asc'], ['id', 'asc']])->values()])
+            ->sortBy(fn ($group) => TitleSimilarity::normalize($group['titles']->first()->name))
             ->values();
-        $sameName = $build($groups['same_name']);
-        $sameVo = $build($groups['same_vo']);
+        [$voDate, $variants] = $groups->partition(fn ($group) => $group['categories'] === [TitleSimilarity::VO_DATE]);
+        $variants = $variants->values();
+        $voDate = $voDate->values();
 
-        return view('admin/rapports/variantes-manquantes', compact('sameName', 'sameVo'));
+        return view('admin/rapports/variantes-manquantes', compact('variants', 'voDate'));
     }
 
     /**

@@ -172,7 +172,8 @@ class PublicationSummaryEditor extends Component
         }
 
         $this->validate([
-            'rows.*.order'      => ['required', 'integer', 'min:1', 'max:9999'],
+            // 0 accepté : c'est la valeur historique du contenu principal, renumérotée de 1 à n à l'enregistrement
+            'rows.*.order'      => ['required', 'integer', 'min:0', 'max:9999'],
             'rows.*.level'      => ['required', Rule::in(self::LEVELS)],
             'rows.*.start_page' => ['nullable', 'max:8'],
             'rows.*.end_page'   => ['nullable', 'max:8'],

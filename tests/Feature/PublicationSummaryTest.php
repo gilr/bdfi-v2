@@ -107,6 +107,17 @@ class PublicationSummaryTest extends TestCase
         $this->assertSame(3, (int) $a->fresh()->order);
     }
 
+    public function test_main_content_with_historical_order_zero_can_be_saved_and_is_renumbered(): void
+    {
+        $main = $this->attach($this->title('Silo'), 0, 0);
+        $a = $this->attach($this->title('Texte A'), 1, 1);
+
+        $this->editor()->call('saveRows')->assertHasNoErrors();
+
+        $this->assertSame(1, (int) $main->fresh()->order);
+        $this->assertSame(2, (int) $a->fresh()->order);
+    }
+
     public function test_omnibus_and_periodical_have_a_single_level_zero_text(): void
     {
         foreach (['omnibus', 'periodique'] as $type) {

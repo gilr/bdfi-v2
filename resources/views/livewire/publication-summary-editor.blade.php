@@ -25,7 +25,6 @@
 
             <div class="flex justify-between items-start">
                 <h3 class="font-bold mb-1">Sommaire de {{ $publication->name }} <span class="text-xs text-gray-500">#{{ $publication->id }}</span></h3>
-                <button wire:click="resetSelection" class="bg-gray-500 text-white px-2 rounded">Fermer</button>
             </div>
 
             {{-- Rappel des données de la publication (non modifiables ici) --}}
@@ -85,7 +84,8 @@
             @endif
 
             @if($toc->isNotEmpty())
-                <table class="table-auto border-collapse border border-blue-800 w-full mb-2">
+                <div class="overflow-x-auto mb-2">
+                <table class="table-auto border-collapse border border-blue-800 w-full">
                     <thead>
                         <tr class="bg-blue-50">
                             <th class="p-1">Ordre</th>
@@ -98,19 +98,20 @@
                     <tbody>
                         @foreach ($toc as $t)
                             @php($isMain = $main && $main->id === $t->id)
-                            <tr class="border border-blue-500 {{ $isMain ? 'bg-yellow-50' : '' }}" wire:key="toc-{{ $t->id }}">
-                                <td class="py-1 px-2 border border-blue-500">
+                            {{-- level suit le sélecteur de niveau (sans aller-retour serveur) pour les étiquettes "contenu principal" / "section" --}}
+                            <tr class="border border-blue-500 {{ $isMain ? 'bg-yellow-50' : '' }}" wire:key="toc-{{ $t->id }}" x-data="{ level: '{{ $isMain ? '0' : ($rows[$t->id]['level'] ?? '0') }}' }">
+                                <td class="py-0.5 px-1 sm:py-1 sm:px-2 border border-blue-500">
                                     @if($isMain && !$siblings)
                                         <span class="font-mono">1</span>
                                     @else
-                                        <input type="text" wire:model="rows.{{ $t->id }}.order" maxlength="4" class="w-14 border rounded bg-yellow-100 font-mono">
+                                        <input type="text" wire:model="rows.{{ $t->id }}.order" maxlength="4" tabindex="-1" class="w-14 border rounded bg-yellow-100 font-mono">
                                     @endif
                                 </td>
-                                <td class="py-1 px-2 border border-blue-500">
+                                <td class="py-0.5 px-1 sm:py-1 sm:px-2 border border-blue-500">
                                     @if($isMain)
                                         <span class="font-mono">0</span>
                                     @else
-                                        <select wire:model="rows.{{ $t->id }}.level" class="w-20 border rounded bg-yellow-100">
+                                        <select wire:model="rows.{{ $t->id }}.level" x-model="level" tabindex="-1" class="w-20 border rounded bg-yellow-100">
                                             @foreach ($levels as $l)
                                                 @if ($l !== '0' || $siblings)
                                                     <option value="{{ $l }}">{{ $l }}</option>
@@ -119,28 +120,31 @@
                                         </select>
                                     @endif
                                 </td>
-                                <td class="py-1 px-2 border border-blue-500">
+                                <td class="py-0.5 px-1 sm:py-1 sm:px-2 border border-blue-500">
                                     <div style="padding-left: {{ (int) round(((float) $t->level) * 24) }}px">
-                                        @if($isMain) <span class="text-xs bg-yellow-200 px-1">contenu principal</span> @endif
+                                        <span x-show="parseFloat(level) === 0" class="text-xs bg-yellow-200 px-1">contenu principal</span>
+                                        <span x-show="[0.5, 1.5, 2.5].includes(parseFloat(level))" class="text-xs bg-orange-200 px-1">section</span>
                                         <span class="{{ $isMain ? 'font-bold' : '' }}">{{ $t->title->name }}</span>
+                                        @php($vo = collect([$t->title->title_vo, filled($t->title->copyright) ? substr($t->title->copyright, 0, 4) : null])->filter()->implode(', '))
+                                        @if ($vo !== '') <span class="text-xs text-gray-500">({{ $vo }})</span> @endif
                                         <span class="text-sm italic text-red-700">{{ $t->title->authors->map(fn ($a) => trim($a->first_name . ' ' . $a->name))->implode(', ') }}</span>
-                                        <span class="text-xs text-gray-500">({{ $t->title->type?->getLabel() }}, #{{ $t->title->id }}{{ $t->title->copyright_fr ? ', ' . substr($t->title->copyright_fr, 0, 4) : '' }})</span>
-                                        <a href="/oeuvres/{{ $t->title->slug }}" target="_blank" class="text-red-700 text-sm">voir</a>
+                                        <span class="text-xs text-gray-500">({{ $t->title->type?->getLabel() }})</span>
+                                        <a href="/oeuvres/{{ $t->title->slug }}" target="_blank" tabindex="-1" class="text-red-700 text-sm">voir</a>
                                         @if (auth()->user()?->hasGuestRole())
-                                            <a href="/admin/formulaires/modifier-oeuvre?id={{ $t->title->id }}" target="_blank" class="text-red-700 text-sm">modifier</a>
+                                            <a href="/admin/formulaires/modifier-oeuvre?id={{ $t->title->id }}" target="_blank" tabindex="-1" class="text-red-700 text-sm">modifier</a>
                                         @endif
                                     </div>
                                 </td>
-                                <td class="py-1 px-2 border border-blue-500 whitespace-nowrap">
-                                    <div class="flex items-center gap-1">
-                                        <input type="text" wire:model="rows.{{ $t->id }}.start_page" maxlength="8" class="w-14 border rounded bg-yellow-100 font-mono px-1" aria-label="Page de début">
-                                        <span>-</span>
-                                        <input type="text" wire:model="rows.{{ $t->id }}.end_page" maxlength="8" class="w-14 border rounded bg-yellow-100 font-mono px-1" aria-label="Page de fin">
+                                <td class="py-0.5 px-1 sm:py-1 sm:px-2 border border-blue-500 whitespace-nowrap">
+                                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-0.5 sm:gap-1">
+                                        <input type="text" wire:model="rows.{{ $t->id }}.start_page" maxlength="8" class="w-20 border rounded bg-yellow-100 font-mono px-1 py-1" aria-label="Page de début">
+                                        <span class="hidden sm:inline">-</span>
+                                        <input type="text" wire:model="rows.{{ $t->id }}.end_page" maxlength="8" class="w-20 border rounded bg-yellow-100 font-mono px-1 py-1" aria-label="Page de fin">
                                     </div>
                                 </td>
-                                <td class="py-1 px-2 border border-blue-500">
+                                <td class="py-0.5 px-1 sm:py-1 sm:px-2 border border-blue-500">
                                     @if(!$isMain)
-                                        <button wire:click="removeRow({{ $t->id }})" wire:confirm="Retirer ce texte du sommaire ? Le texte reste en base." @disabled(! auth()->user()?->hasMemberRole())
+                                        <button wire:click="removeRow({{ $t->id }})" tabindex="-1" wire:confirm="Retirer ce texte du sommaire ? Le texte reste en base." @disabled(! auth()->user()?->hasMemberRole())
                                                 class="bg-gray-500 text-white px-2 rounded disabled:opacity-50">Retirer</button>
                                     @endif
                                 </td>
@@ -148,6 +152,7 @@
                         @endforeach
                     </tbody>
                 </table>
+                </div>
                 <div class="text-xs text-gray-500 mb-2">
                     Niveaux : 0 contenu principal (racine) · 0.5 et 1.5 sections · 1 texte du sommaire · 2 et plus sous-niveaux. Les ordres sont renumérotés de 1 à n à l'enregistrement.
                     @if ($siblings)
@@ -157,9 +162,17 @@
                     @endif
                     « Retirer » rompt seulement le rattachement à cette publication.
                 </div>
-                <button wire:click="saveRows" @disabled(! auth()->user()?->hasMemberRole()) class="bg-blue-400 text-white px-3 py-1 rounded disabled:opacity-50 disabled:cursor-not-allowed">Enregistrer les rattachements</button>
-            @elseif($main === null)
-                <p class="italic text-sm">Sommaire vide.</p>
+                <div class="flex justify-between items-center">
+                    <button wire:click="saveRows" @disabled(! auth()->user()?->hasMemberRole()) class="bg-blue-400 text-white px-3 py-1 rounded disabled:opacity-50 disabled:cursor-not-allowed">Enregistrer les modifications</button>
+                    <button wire:click="resetSelection" wire:confirm="Quitter ce sommaire ? Les modifications non enregistrées seront perdues." class="bg-gray-500 text-white px-3 py-1 rounded">Quitter</button>
+                </div>
+            @else
+                @if($main === null)
+                    <p class="italic text-sm">Sommaire vide.</p>
+                @endif
+                <div class="flex justify-end">
+                    <button wire:click="resetSelection" wire:confirm="Quitter ce sommaire ? Les modifications non enregistrées seront perdues." class="bg-gray-500 text-white px-3 py-1 rounded">Quitter</button>
+                </div>
             @endif
 
             {{-- Rattacher un texte existant --}}
@@ -327,9 +340,9 @@
                             <span class="text-sm">contenu principal : niveau 0{{ $siblings ? '' : ', en premier' }}</span>
                         @endif
                         <label for="n_sp" class="ml-2">Pages</label>
-                        <input id="n_sp" wire:model="new.start_page" maxlength="8" class="w-14 border rounded bg-yellow-100 font-mono px-1" aria-label="Page de début">
+                        <input id="n_sp" wire:model="new.start_page" maxlength="8" class="w-20 border rounded bg-yellow-100 font-mono px-1 py-1" aria-label="Page de début">
                         <span>-</span>
-                        <input wire:model="new.end_page" maxlength="8" class="w-14 border rounded bg-yellow-100 font-mono px-1" aria-label="Page de fin">
+                        <input wire:model="new.end_page" maxlength="8" class="w-20 border rounded bg-yellow-100 font-mono px-1 py-1" aria-label="Page de fin">
                     </div>
 
                     <div class="flex gap-2 mt-2">

@@ -57,7 +57,7 @@ class PublicationSummaryTest extends TestCase
 
     private function editor()
     {
-        return Livewire::test(PublicationSummaryEditor::class)->call('selectPublication', $this->publication->id);
+        return Livewire::test(PublicationSummaryEditor::class)->call('selectPublication', $this->publication->id)->call('startEditing');
     }
 
     public function test_shows_main_content_at_root_and_others_below(): void
@@ -116,6 +116,38 @@ class PublicationSummaryTest extends TestCase
 
         $this->assertSame(1, (int) $main->fresh()->order);
         $this->assertSame(2, (int) $a->fresh()->order);
+    }
+
+    public function test_selection_is_a_preview_until_locked_then_other_choices_are_frozen(): void
+    {
+        $this->attach($this->title('Silo'), 0, 1);
+        $a = $this->attach($this->title('Texte A'), 1, 2);
+        $other = Publication::create([
+            'status' => 'paru', 'name' => 'Autre', 'type' => 'roman', 'support' => 'papier', 'format' => 'inconnu',
+            'approximate_parution' => '2021-05-00', 'is_genre' => 'oui', 'genre_stat' => 'sf', 'target_audience' => 'inconnu',
+            'isbn' => '?', 'is_verified' => false,
+        ]);
+
+        // Aperçu : on peut changer de choix, mais rien n'est modifiable
+        $c = Livewire::test(PublicationSummaryEditor::class)
+            ->call('selectPublication', $this->publication->id)
+            ->assertSet('editing', false)
+            ->call('saveRows')
+            ->assertSet('notice', '')
+            ->call('selectPublication', $other->id)
+            ->assertSet('publicationId', $other->id)
+            ->call('selectPublication', $this->publication->id)
+            ->set("rows.{$a->id}.start_page", '99')
+            ->call('saveRows');
+        $this->assertNull($a->fresh()->start_page);
+
+        // Verrouillé : les autres choix sont refusés jusqu'à "Quitter"
+        $c->call('startEditing')->assertSet('editing', true)
+            ->call('selectPublication', $other->id)
+            ->assertSet('publicationId', $this->publication->id)
+            ->call('resetSelection')
+            ->assertSet('editing', false)
+            ->assertSet('publicationId', null);
     }
 
     public function test_omnibus_and_periodical_have_a_single_level_zero_text(): void

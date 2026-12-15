@@ -39,6 +39,13 @@ class PublicationSummaryEditor extends Component
 
     public ?int $publicationId = null;
 
+    /**
+     * Choix verrouillé : tant qu'on n'a pas cliqué sur "Modifier ce sommaire", la publication choisie n'est qu'un aperçu
+     * (on peut changer de choix d'un clic) ; ensuite les autres choix sont gelés jusqu'à "Quitter", pour ne pas perdre
+     * les modifications saisies.
+     */
+    public bool $editing = false;
+
     /** @var array<int, array{order: string, level: string, start_page: string, end_page: string}> rattachements, par id de ligne de sommaire */
     public array $rows = [];
 
@@ -73,6 +80,8 @@ class PublicationSummaryEditor extends Component
     {
         if (is_numeric(request()->query('id'))) {
             $this->selectPublication((int) request()->query('id'));
+            // Lien direct : la publication est déjà décidée, pas d'étape d'aperçu
+            $this->editing = $this->publicationId !== null && auth()->user()?->hasMemberRole();
         }
     }
 
@@ -136,13 +145,28 @@ class PublicationSummaryEditor extends Component
         abort_unless(auth()->user()?->hasMemberRole(), 403);
         $this->notice = $this->error = '';
 
-        return $this->publicationId !== null && $this->publication() !== null;
+        return $this->editing && $this->publicationId !== null && $this->publication() !== null;
+    }
+
+    /** Verrouille la publication choisie pour la modifier (les autres choix sont gelés jusqu'à "Quitter") */
+    public function startEditing(): void
+    {
+        abort_unless(auth()->user()?->hasMemberRole(), 403);
+
+        if ($this->publicationId !== null && $this->publication() !== null) {
+            $this->editing = true;
+        }
     }
 
     // ------------------------------------------------------------------ Choix de la publication
 
     public function selectPublication($publicationId): void
     {
+        // Choix gelé pendant la modification : il faut d'abord quitter
+        if ($this->editing) {
+            return;
+        }
+
         $publication = Publication::find($publicationId);
         if (!$publication) {
             return;
@@ -157,7 +181,7 @@ class PublicationSummaryEditor extends Component
 
     public function resetSelection(): void
     {
-        $this->reset(['search', 'publications', 'publicationId', 'rows', 'addSearch', 'addResults', 'notice', 'error']);
+        $this->reset(['editing', 'search', 'publications', 'publicationId', 'rows', 'addSearch', 'addResults', 'notice', 'error']);
         $this->resetNew();
         $this->resetErrorBag();
     }

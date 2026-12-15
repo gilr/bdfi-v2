@@ -1,9 +1,9 @@
 <div>
     <!-- Choix de la publication -->
-    <input type="text" wire:model.live.debounce.500ms="search" class="border p-2 w-full mb-4" placeholder="Extrait du titre ou de l'ISBN de la publication..." />
+    <input type="text" wire:model.live.debounce.500ms="search" @disabled($editing) class="border p-2 w-full mb-4 disabled:opacity-50" placeholder="Extrait du titre ou de l'ISBN de la publication..." />
 
     @if($publications && count($publications) > 0)
-        <div class='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-0 lg:gap-0.5 border py-2'>
+        <div class='{{ $editing ? 'opacity-50 pointer-events-none ' : '' }}grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-0 lg:gap-0.5 border py-2'>
             @foreach($publications as $p)
                 <div wire:key="pub-{{ $p->id }}">
                     <span wire:click="selectPublication({{ $p->id }})" class="p-2 cursor-pointer hover:bg-gray-200 {{ $publicationId === $p->id ? 'bg-blue-400 font-bold' : '' }}">
@@ -48,6 +48,17 @@
                 @endif
             </div>
 
+            {{-- Verrouillage du choix (aperçu => modification) et sortie --}}
+            <div class="flex justify-between items-center mb-2">
+                @if($editing)
+                    <span class="text-xs text-gray-500">Choix verrouillé jusqu'à « Quitter ».</span>
+                    <button wire:click="resetSelection" wire:confirm="Quitter ce sommaire ? Les modifications non enregistrées seront perdues." class="bg-gray-500 text-white px-3 py-1 rounded">Quitter</button>
+                @else
+                    <button wire:click="startEditing" @disabled(! auth()->user()?->hasMemberRole()) class="bg-blue-400 text-white px-3 py-1 rounded disabled:opacity-50 disabled:cursor-not-allowed">Modifier ce sommaire</button>
+                    <span class="text-xs text-gray-500">Aperçu : cliquez sur « Modifier ce sommaire » pour verrouiller ce choix et éditer.</span>
+                @endif
+            </div>
+
             @if($notice !== '')
                 <div class="p-2 mb-2 text-green-800 bg-green-100 border border-green-500">{{ $notice }}</div>
             @endif
@@ -68,7 +79,7 @@
                     Cette publication n'a pas de contenu principal : il est obligatoire (l'équivalent du titre de l'ouvrage, à la racine du sommaire).
                     Rattachez un texte existant identique, ou créez-le ci-dessous.
                 </div>
-                @foreach ($mainCandidates as $c)
+                @foreach ($editing ? $mainCandidates : [] as $c)
                     <div class="border rounded p-1 my-1" wire:key="mcand-{{ $c['id'] }}">
                         <span class="font-semibold">{{ $c['name'] }}</span> <span class="text-sm">de {{ $c['authors'] }}</span>
                         <span class="text-xs text-gray-500">(#{{ $c['id'] }}, {{ $c['type'] }})</span>
@@ -104,14 +115,14 @@
                                     @if($isMain && !$siblings)
                                         <span class="font-mono">1</span>
                                     @else
-                                        <input type="text" wire:model="rows.{{ $t->id }}.order" maxlength="4" tabindex="-1" class="w-14 border rounded bg-yellow-100 font-mono">
+                                        <input type="text" wire:model="rows.{{ $t->id }}.order" @disabled(! $editing) maxlength="4" tabindex="-1" class="w-14 border rounded bg-yellow-100 font-mono">
                                     @endif
                                 </td>
                                 <td class="py-0.5 px-1 sm:py-1 sm:px-2 border border-blue-500">
                                     @if($isMain)
                                         <span class="font-mono">0</span>
                                     @else
-                                        <select wire:model="rows.{{ $t->id }}.level" x-model="level" tabindex="-1" class="w-20 border rounded bg-yellow-100">
+                                        <select wire:model="rows.{{ $t->id }}.level" x-model="level" @disabled(! $editing) tabindex="-1" class="w-20 border rounded bg-yellow-100">
                                             @foreach ($levels as $l)
                                                 @if ($l !== '0' || $siblings)
                                                     <option value="{{ $l }}">{{ $l }}</option>
@@ -136,15 +147,15 @@
                                     </div>
                                 </td>
                                 <td class="py-0.5 px-1 sm:py-1 sm:px-2 border border-blue-500 whitespace-nowrap">
-                                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-0.5 sm:gap-1">
-                                        <input type="text" wire:model="rows.{{ $t->id }}.start_page" maxlength="8" class="w-20 border rounded bg-yellow-100 font-mono px-1 py-1" aria-label="Page de début">
-                                        <span class="hidden sm:inline">-</span>
-                                        <input type="text" wire:model="rows.{{ $t->id }}.end_page" maxlength="8" class="w-20 border rounded bg-yellow-100 font-mono px-1 py-1" aria-label="Page de fin">
+                                    <div class="flex items-center gap-1">
+                                        <input type="text" wire:model="rows.{{ $t->id }}.start_page" @disabled(! $editing) maxlength="8" class="w-20 border rounded bg-yellow-100 font-mono px-1 py-1" aria-label="Page de début">
+                                        <span>-</span>
+                                        <input type="text" wire:model="rows.{{ $t->id }}.end_page" @disabled(! $editing) maxlength="8" class="w-20 border rounded bg-yellow-100 font-mono px-1 py-1" aria-label="Page de fin">
                                     </div>
                                 </td>
                                 <td class="py-0.5 px-1 sm:py-1 sm:px-2 border border-blue-500">
                                     @if(!$isMain)
-                                        <button wire:click="removeRow({{ $t->id }})" tabindex="-1" wire:confirm="Retirer ce texte du sommaire ? Le texte reste en base." @disabled(! auth()->user()?->hasMemberRole())
+                                        <button wire:click="removeRow({{ $t->id }})" tabindex="-1" wire:confirm="Retirer ce texte du sommaire ? Le texte reste en base." @disabled(! $editing || ! auth()->user()?->hasMemberRole())
                                                 class="bg-gray-500 text-white px-2 rounded disabled:opacity-50">Retirer</button>
                                     @endif
                                 </td>
@@ -162,19 +173,15 @@
                     @endif
                     « Retirer » rompt seulement le rattachement à cette publication.
                 </div>
-                <div class="flex justify-between items-center">
-                    <button wire:click="saveRows" @disabled(! auth()->user()?->hasMemberRole()) class="bg-blue-400 text-white px-3 py-1 rounded disabled:opacity-50 disabled:cursor-not-allowed">Enregistrer les modifications</button>
-                    <button wire:click="resetSelection" wire:confirm="Quitter ce sommaire ? Les modifications non enregistrées seront perdues." class="bg-gray-500 text-white px-3 py-1 rounded">Quitter</button>
-                </div>
-            @else
-                @if($main === null)
-                    <p class="italic text-sm">Sommaire vide.</p>
-                @endif
-                <div class="flex justify-end">
-                    <button wire:click="resetSelection" wire:confirm="Quitter ce sommaire ? Les modifications non enregistrées seront perdues." class="bg-gray-500 text-white px-3 py-1 rounded">Quitter</button>
-                </div>
+            @elseif($main === null)
+                <p class="italic text-sm">Sommaire vide.</p>
             @endif
 
+            @if($editing && $toc->isNotEmpty())
+                <button wire:click="saveRows" @disabled(! auth()->user()?->hasMemberRole()) class="bg-blue-400 text-white px-3 py-1 rounded disabled:opacity-50 disabled:cursor-not-allowed">Enregistrer les modifications</button>
+            @endif
+
+            @if($editing)
             {{-- Rattacher un texte existant --}}
             @if($main)
                 <div class="mt-4 border-t pt-2">
@@ -351,6 +358,7 @@
                     </div>
                 @endif
             </div>
+            @endif
         </div>
     @endif
 </div>

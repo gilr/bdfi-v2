@@ -130,6 +130,7 @@ class PublicationSummaryTest extends TestCase
 
         // Aperçu : on peut changer de choix, mais rien n'est modifiable
         $c = Livewire::test(PublicationSummaryEditor::class)
+            ->set('search', 'Silo')
             ->call('selectPublication', $this->publication->id)
             ->assertSet('editing', false)
             ->call('saveRows')
@@ -147,7 +148,9 @@ class PublicationSummaryTest extends TestCase
             ->assertSet('publicationId', $this->publication->id)
             ->call('resetSelection')
             ->assertSet('editing', false)
-            ->assertSet('publicationId', null);
+            ->assertSet('publicationId', null)
+            ->assertSet('search', 'Silo')
+            ->assertCount('publications', 1);
     }
 
     public function test_omnibus_and_periodical_have_a_single_level_zero_text(): void

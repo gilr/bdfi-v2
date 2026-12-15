@@ -181,7 +181,7 @@ class PublicationSummaryEditor extends Component
 
     public function resetSelection(): void
     {
-        $this->reset(['editing', 'search', 'publications', 'publicationId', 'rows', 'addSearch', 'addResults', 'notice', 'error']);
+        $this->reset(['editing', 'publicationId', 'rows', 'addSearch', 'addResults', 'notice', 'error']);
         $this->resetNew();
         $this->resetErrorBag();
     }

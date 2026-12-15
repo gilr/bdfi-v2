@@ -37,14 +37,19 @@
                             <tbody>
                                 @foreach ($groups as $group)
                                     @foreach ($group as $title)
-                                        <tr class="{{ $loop->first ? 'border-t-2 border-t-blue-800' : '' }}">
-                                            <td class="py-1 px-2 border border-blue-500">
+                                        @php
+                                            // Séparation des groupes en bleu continu, des textes d'un même groupe en gris pointillé
+                                            $edge = fn (bool $outer) => $outer ? '2px solid #1e40af' : '1px dotted #9ca3af';
+                                            $rowStyle = "border-top: {$edge($loop->first)}; border-bottom: {$edge($loop->last)};";
+                                        @endphp
+                                        <tr>
+                                            <td class="py-1 px-2 border border-blue-500" style="{{ $rowStyle }}">
                                                 <x-admin.title-summary :title="$title">
                                                     @if (filled($title->title_vo)) — VO « {{ $title->title_vo }} »@endif
                                                     @if ($title->parent_id && $title->parent_id !== $title->id) — variante de #{{ $title->parent_id }}@endif
                                                 </x-admin.title-summary>
                                             </td>
-                                            <td class="py-1 px-2 border border-blue-500" style="white-space: nowrap">
+                                            <td class="py-1 px-2 border border-blue-500" style="white-space: nowrap; {{ $rowStyle }}">
                                                 <x-admin.link lien='/admin/formulaires/gerer-variantes?titre={{ $title->id }}'>analyser</x-admin.link>
                                             </td>
                                         </tr>

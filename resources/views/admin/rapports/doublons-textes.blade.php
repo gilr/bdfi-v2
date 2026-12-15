@@ -33,22 +33,30 @@
                             <thead>
                                 <tr class="bg-blue-50">
                                     <th class="p-1">Textes</th>
-                                    <th class="p-1">Écart</th>
+                                    <th class="p-1">Écart et fusion</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach ($groups as $group)
                                     @foreach ($group['titles'] as $title)
-                                        <tr class="{{ $loop->first ? 'border-t-2 border-t-blue-800' : '' }}">
-                                            <td class="py-1 px-2 border border-blue-500">
+                                        @php
+                                            // Séparation des groupes en bleu continu, des textes d'un même groupe en gris pointillé
+                                            $edge = fn (bool $outer) => $outer ? '2px solid #1e40af' : '1px dotted #9ca3af';
+                                            $rowStyle = "border-top: {$edge($loop->first)}; border-bottom: {$edge($loop->last)};";
+                                        @endphp
+                                        <tr>
+                                            <td class="py-1 px-2 border border-blue-500" style="{{ $rowStyle }}">
                                                 <x-admin.title-summary :title="$title">
                                                     @if (filled($title->title_vo)) — VO « {{ $title->title_vo }} »@endif
                                                     @if ($title->parent_id && $title->parent_id !== $title->id) — variante de #{{ $title->parent_id }}@endif
                                                 </x-admin.title-summary>
                                             </td>
                                             @if ($loop->first)
-                                                <td class="py-1 px-2 border border-blue-500 align-top" rowspan="{{ $group['titles']->count() }}">
+                                                <td class="py-1 px-2 border border-blue-500 align-top" style="border-top: 2px solid #1e40af; border-bottom: 2px solid #1e40af;" rowspan="{{ $group['titles']->count() }}">
                                                     {{ $group['gaps'] ? 'manque d\'un côté : ' . implode(', ', $group['gaps']) : '' }}
+                                                    <div class="mt-1">
+                                                        <x-admin.link lien='/admin/formulaires/fusionner-textes?titres={{ implode(",", $group["ids"]) }}'>fusionner</x-admin.link>
+                                                    </div>
                                                 </td>
                                             @endif
                                         </tr>

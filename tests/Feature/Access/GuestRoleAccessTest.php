@@ -58,6 +58,7 @@ class GuestRoleAccessTest extends AccessTestCase
         '/admin/formulaires/programmes-echus',
         '/admin/formulaires/programmes-non-echus',
         '/admin/formulaires/gerer-variantes',
+        '/admin/formulaires/fusionner-textes',
         '/admin/formulaires/ajout-evenement',
         '/admin/formulaires/ajout-annonce',
         // Outils (affichés, conversion désactivée)

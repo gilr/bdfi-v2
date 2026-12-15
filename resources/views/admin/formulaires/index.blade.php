@@ -57,6 +57,7 @@
                                 <li><x-admin.link lien='formulaires/modifier-publication'>Modifier ou améliorer une publication</x-admin.link></li>
                                 <li><x-admin.link lien='formulaires/verifier-publication'>Passer une publication à "vérifié" et compléter les infos "fines"</x-admin.link>(il faut l'avoir entre les mains)</li>
                                 <li><x-admin.link lien='formulaires/gerer-variantes'>Gérer les variantes de textes</x-admin.link> (ajouter, retirer, changer le parent)</li>
+                                <li><x-admin.link lien='formulaires/fusionner-textes'>Fusionner des textes en doublon</x-admin.link> (administrateurs ; depuis le rapport des doublons)</li>
                                 <li><x-admin.link lien='formulaires/modifier-oeuvre'>Modifier ou compléter un texte (oeuvre, contenu)</x-admin.link></li>
                                 <li><x-admin.link lien='formulaires/programmes-echus'>Lister, ajuster ou confirmer une publication programmée, date échue</x-admin.link></li>
                                 <li></span><x-admin.link lien='formulaires/programmes-non-echus'>Lister et ajuster une publication programmée, date non échue</ x-admin.link></li>

@@ -106,6 +106,18 @@ class TitleController extends Controller
             return redirect('oeuvres');
         }
     }
+
+    /** Texte conservé, si le slug est celui d'un texte supprimé par fusion (en suivant les fusions successives) */
+    private function mergedTarget(string $slug): ?Title
+    {
+        $title = Title::onlyTrashed()->where('slug', $slug)->whereNotNull('merged_into_id')->first();
+        for ($hops = 0; $title && $title->trashed() && $title->merged_into_id && $hops < 10; $hops++) {
+            $title = Title::withTrashed()->find($title->merged_into_id);
+        }
+
+        return ($title && ! $title->trashed()) ? $title : null;
+    }
+
     public function page(Request $request, $text)
     {
         if ($results=Title::with(['publications.authors', 'publications.collections', 'publications.publisher'])->firstWhere('slug', $text))
@@ -114,6 +126,11 @@ class TitleController extends Controller
             $this->context['page'] = $results->name;
             $info = buildRecordInfo($this->context['filament'], $this->context['area'], $results);
             return view ('front._generic.fiche', compact('results', 'info'), $this->context);
+        }
+        else if ($merged = $this->mergedTarget($text))
+        {
+            // Texte supprimé par fusion de doublons : redirection permanente vers le texte conservé
+            return redirect("oeuvres/{$merged->slug}", 301);
         }
         else if ((strlen($text) == 1) && ctype_alpha($text))
         {

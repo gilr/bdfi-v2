@@ -4,8 +4,8 @@
         Environnement : <b>{{ $this->environment['env'] }}</b> — base : <b>{{ $this->environment['database'] }}</b>
     </div>
 
-    {{-- Paramètres --}}
-    <div class="flex flex-wrap gap-4 items-center mb-2">
+    {{-- Paramètres (figés après un import réel : « Autre fichier ? » pour recommencer) --}}
+    <fieldset @disabled($this->realImportDone()) class="flex flex-wrap gap-4 items-center mb-2 {{ $this->realImportDone() ? 'opacity-60' : '' }}">
         <div>
             <label class="block text-sm">Fichier (storage/app/import)</label>
             <select wire:model="file" class="border rounded">
@@ -31,9 +31,9 @@
             <label class="mr-2"><input type="radio" wire:model.live="mode" value="dry-run"> Simulation (tout est annulé)</label>
             <label><input type="radio" wire:model.live="mode" value="real"> <b>Import réel</b></label>
         </div>
-    </div>
+    </fieldset>
 
-    @if ($mode === 'real')
+    @if ($mode === 'real' && !$this->realImportDone())
         <div class="mb-2 p-2 rounded bg-red-100 border border-red-700">
             <label>
                 <input type="checkbox" wire:model.live="confirmed">
@@ -42,12 +42,28 @@
         </div>
     @endif
 
-    <button wire:click="import" wire:loading.attr="disabled" wire:target="import"
-            @disabled($mode === 'real' && !$confirmed)
-            class="bg-gray-300 px-4 py-2 border border-blue-800 rounded">
-        {{ $mode === 'real' ? 'Importer' : 'Simuler l\'import' }}
-    </button>
-    <span wire:loading wire:target="import" class="text-gray-600">Import en cours…</span>
+    @if ($this->realImportDone())
+        {{-- Pas de bouton d'import : un second clic réimporterait le fichier --}}
+        <div class="flex flex-wrap gap-4 items-center p-2 rounded bg-green-100 border border-green-700">
+            <span class="text-lg font-semibold">
+                Import réel terminé.
+                @if (($result['stats']['aborted'] ?? false) || !$result['stats']) <span class="text-red-700">Import interrompu.</span> @endif
+            </span>
+            <button wire:click="otherFile" class="bg-gray-300 px-4 py-2 border border-blue-800 rounded">Autre fichier ?</button>
+            @if ($result['collection'] ?? null)
+                <x-admin.link lien="/admin/outils/reordonner-collection?collection={{ $result['collection']['id'] }}">
+                    Réordonnancer la collection {{ $result['collection']['label'] }}
+                </x-admin.link>
+            @endif
+        </div>
+    @else
+        <button wire:click="import" wire:loading.attr="disabled" wire:target="import"
+                @disabled($mode === 'real' && !$confirmed)
+                class="bg-gray-300 px-4 py-2 border border-blue-800 rounded">
+            {{ $mode === 'real' ? 'Importer' : 'Simuler l\'import' }}
+        </button>
+        <span wire:loading wire:target="import" class="text-gray-600">Import en cours…</span>
+    @endif
 
     @foreach ($errors->all() as $message)
         <div class="text-red-700 mt-2">{{ $message }}</div>
@@ -57,10 +73,12 @@
     @endif
 
     @if ($result)
-        <div class="mt-2 p-2 rounded {{ $result['dryRun'] ? 'bg-yellow-100' : 'bg-green-100' }}">
-            {{ $result['dryRun'] ? 'Simulation terminée : rien n\'a été conservé en base.' : 'Import réel terminé.' }}
-            @if ($result['stats']['aborted'] ?? false) <b>Import interrompu.</b> @endif
-        </div>
+        @if ($result['dryRun'])
+            <div class="mt-2 p-2 rounded bg-yellow-100">
+                Simulation terminée : rien n'a été conservé en base.
+                @if ($result['stats']['aborted'] ?? false) <b>Import interrompu.</b> @endif
+            </div>
+        @endif
 
         @if ($result['stats'])
             @php($s = $result['stats'])

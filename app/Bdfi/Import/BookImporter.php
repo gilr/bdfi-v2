@@ -5,6 +5,7 @@ namespace App\Bdfi\Import;
 use App\Enums\AudienceTarget;
 use App\Enums\CycleType;
 use App\Enums\GenreStat;
+use App\Enums\PublicationContent;
 use App\Enums\QualityStatus;
 use App\Enums\TitleVariantType;
 use App\Models\Author;
@@ -58,7 +59,8 @@ final class BookImporter
 
         try {
             foreach ($books as $index => $book) {
-                $label = sprintf('--- Livre #%d : %s', $index + 1, $book['titre']);
+                $type = PublicationContent::tryFrom($book['type_ouvrage'] ?? '')?->getLabel();
+                $label = sprintf('--- Livre #%d : %s%s', $index + 1, $book['titre'], $type ? " ({$type})" : '');
 
                 // Information (tous les livres, comme l'analyse) : cycle en base sans parent, parent indiqué par le fichier
                 $this->noteCyclesMissingParent($book, $index + 1);
@@ -106,7 +108,7 @@ final class BookImporter
             // ---- Étape 1 ----
             [$publisher, $collection] = $this->step('1', 'Éditeur / Collection',
                 fn () => $this->checkPublisherAndCollection($book),
-                fn ($r) => "Éditeur #{$r[0]->id}, " . ($r[1] ? "collection #{$r[1]->id}" : 'sans collection'));
+                fn ($r) => "Éditeur #{$r[0]->id} ({$r[0]->name}), " . ($r[1] ? "collection #{$r[1]->id} ({$r[1]->name})" : 'sans collection'));
 
             // ---- Étape 2 : auteurs du livre + auteurs de chaque texte (clé => Author) ----
             $authors = $this->step('2', 'Auteurs',

@@ -6,6 +6,7 @@ use App\Bdfi\Import\BookImporter;
 use App\Bdfi\Import\BookImportPreparer;
 use App\Bdfi\Import\ImportOptions;
 use App\Bdfi\Import\WebInteractor;
+use App\Models\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -69,9 +70,55 @@ class BookImport extends Component
         $this->confirmed = false;
     }
 
+    /**
+     * Import réel terminé : le bouton d'import est masqué jusqu'au choix d'un autre fichier (évite un réimport
+     * en doublon). Méthode ordinaire (pas de suffixe "Property") : la convention historique de "propriété
+     * calculée" de Livewire mémorise la valeur dès son premier accès dans la requête (ici, celui du garde-fou
+     * en tête de import()) ; une fois mémorisée, le template recevait l'ancienne valeur même après la mise à
+     * jour de $result un peu plus loin dans la même méthode.
+     */
+    public function realImportDone(): bool
+    {
+        return $this->result !== null && !$this->result['dryRun'];
+    }
+
+    /** Après un import réel : repart d'un formulaire vierge (aucun fichier, mode simulation) */
+    public function otherFile(): void
+    {
+        $this->reset('file', 'mode', 'confirmed', 'result', 'error');
+        $this->resetValidation();
+    }
+
+    /** Collection commune à toutes les publications créées (lien de réordonnancement), sinon null */
+    private function commonCollection(array $created): ?array
+    {
+        if (!$created) {
+            return null;
+        }
+
+        $ids = array_column($created, 'id');
+        $links = DB::table('collection_publication')
+            ->whereIn('publication_id', $ids)
+            ->whereNull('deleted_at')
+            ->get(['collection_id', 'publication_id']);
+
+        $collectionIds = $links->pluck('collection_id')->unique();
+        if ($collectionIds->count() !== 1 || $links->pluck('publication_id')->unique()->count() !== count(array_unique($ids))) {
+            return null;
+        }
+
+        $collection = Collection::find($collectionIds->first());
+
+        return $collection ? ['id' => $collection->id, 'label' => $collection->full_short_name] : null;
+    }
+
     public function import(BookImportPreparer $preparer): void
     {
         abort_unless(auth()->user()?->hasSysAdminRole(), 403); // Imports : sysadmin seul pour l'instant
+
+        if ($this->realImportDone()) {
+            return; // bouton masqué : passer par « Autre fichier ? »
+        }
 
         $this->reset('result', 'error');
 
@@ -129,6 +176,7 @@ class BookImport extends Component
                 'books'  => $count,
                 'stats'  => $stats,
                 'log'    => $ui->log(),
+                'collection' => $dryRun ? null : $this->commonCollection($stats['created'] ?? []),
             ];
         } catch (Throwable $e) {
             // Le livre en cours est annulé ; en import réel, les livres précédents restent enregistrés

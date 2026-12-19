@@ -20,7 +20,7 @@
 
 <div class='{{ $reed ? 'reed ' : '' }}m-auto p-2 relative image-container'>
     <a class='m-auto p-1 lg:p-2' href='/publications/{{ $publication['slug'] }}'>
-        <img class='m-auto p-0.5 md:p-1 border border-purple-800{{ $taille === 'medium' ? ' h-40' : '' }}' src="{{ $src }}" alt="couv" title="Couverture {{ $publication['name'] }} - Aller vers la page ouvrage">
+        <img class='m-auto p-0.5 md:p-1 border border-purple-800{{ $taille === 'medium' ? ' h-40' : '' }}' src="{{ $src }}" alt="couv" title="Couverture {{ $publication['name'] }} - Aller vers la page publication">
     </a>
     <!-- Icône loupe -->
     <div class="zoom-icon" title="Agrandir la couverture" onclick="openZoomedImage('https://www.bdfi.info/couvs/{{ $initiale }}/{{ $cover }}.jpg')">🔍</div>

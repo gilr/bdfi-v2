@@ -19,6 +19,10 @@
                         <x-admin.link lien='labs/livres-3d'>Livres en 3D</x-admin.link> :
                         les ouvrages disposant d'une couverture, d'une 4e de couverture et d'un dos, affichés en volume.
                     </div>
+                    <div class="p-2">
+                        <x-admin.link lien='labs/collections'>Pages collection</x-admin.link> :
+                        essais de mise en forme de la page collection, sur quelques collections, avec un modèle au choix.
+                    </div>
                     <div class="p-2 text-sm text-gray-600">
                         Les outils stabilisés sont dans la zone <x-admin.link lien='outils'>Outils</x-admin.link>.
                     </div>

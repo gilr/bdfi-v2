@@ -10,14 +10,7 @@
         <div class='text-base pt-4'>
             <div class="flex flex-wrap">
                 @foreach ($pubs as $pub)
-                    <!-- zone couverture -->
-                    <div class='m-auto p-2 relative image-container'>
-                        <a class='m-auto p-1 lg:p-2' href="/publications/{{ $pub['slug'] }}">
-                            <img class='m-auto p-0.5 md:p-1 border border-purple-800 h-40' src="https://www.bdfi.info/medium/{{ InitialeCouv($pub['cover_front']) }}/m_{{ $pub['cover_front'] }}.jpg" alt="couv" title="Couverture {{ $pub['name'] }} - Aller vers la page ouvrage">
-                        </a>
-                        <!-- Icône loupe -->
-                        <div class="zoom-icon" title="Agrandir la couverture" onclick="openZoomedImage('https://www.bdfi.info/couvs/{{ InitialeCouv($pub['cover_front']) }}/{{ $pub['cover_front'] }}.jpg')">🔍</div>
-                    </div>
+                    <x-front.couv-galerie :publication="$pub" taille="medium" />
                 @endforeach
             </div>
         </div>

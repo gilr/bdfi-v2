@@ -14,8 +14,10 @@
         border-radius: 50%;
         display: none;
     }
-    .book-icon img { height: 20px; }
-    .book-icon:hover { background: rgba(128, 0, 128, 0.3); }
+    .book-icon img { height: 20px; transition: filter 0.2s; }
+    /* Survol : c'est le livre lui-même qui vire au violet (le fond ne change pas).
+       Variante simplement plus foncée : filter: brightness(0.6); */
+    .book-icon:hover img { filter: sepia(1) saturate(5) hue-rotate(240deg) brightness(0.6); }
     .image-container:hover .book-icon { display: block; }
 
     /* Écran tactile (pas de survol) : icône toujours visible */

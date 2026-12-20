@@ -348,7 +348,7 @@ class Author extends Model
 
         $auteurs = DB::select ("SELECT id, slug, nom_bdfi, name, first_name, birth_date, date_death FROM authors WHERE
             SUBSTR(birth_date,5,6) = '$today'
-            AND deleted_at IS NULL
+            AND deleted_at IS NULL AND is_author = 1
             ORDER BY birth_date");
 
         return $auteurs;;
@@ -359,7 +359,7 @@ class Author extends Model
 
         $auteurs = DB::select ("SELECT id, slug, nom_bdfi, name, first_name, birth_date, date_death FROM authors WHERE
             SUBSTR(date_death,5,6) = '$today'
-            AND deleted_at IS NULL
+            AND deleted_at IS NULL AND is_author = 1
             ORDER BY date_death");
 
         return $auteurs;;

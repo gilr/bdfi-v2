@@ -34,7 +34,7 @@ class AuthorController extends Controller
         $countries = Country::select('name', 'code')
             ->orderBy('name', 'asc')
             ->get();
-        $results = Author::orderBy('updated_at', 'desc')
+        $results = Author::authors()->orderBy('updated_at', 'desc')
             ->limit(25)
             ->get();
 
@@ -76,7 +76,7 @@ class AuthorController extends Controller
         $text = $request->input('s');
         $large = $request->input('m');
 
-        $results = Author::where(function($query) use($text, $large) {
+        $results = Author::authors()->where(function($query) use($text, $large) {
             // Recherche sur nom et prénom (dans n'importe quel ordre : "Stephen King", "King Stephen"...)
             $this->whereNameMatches($query, $text);
 
@@ -120,7 +120,7 @@ class AuthorController extends Controller
         $this->context['page'] = 'Index ' . strtoupper($initial);
         if ((strlen($initial) == 1) && ctype_alpha($initial))
         {
-            $results = Author::where('is_visible', 1)
+            $results = Author::authors()->where('is_visible', 1)
                 ->where('name', 'like', $initial.'%')
                 ->orderBy('name', 'asc')
                 ->simplePaginate($pagin)
@@ -167,7 +167,7 @@ class AuthorController extends Controller
             $countries = Country::select('name', 'code')
                 ->orderBy('name', 'asc')
                 ->get();
-            $results = Author::where('is_visible', 1)
+            $results = Author::authors()->where('is_visible', 1)
                 ->where('country_id', $searched_country[0]->id)
                 ->orderBy('name', 'asc')
                 ->simplePaginate(1000)
@@ -300,7 +300,7 @@ class AuthorController extends Controller
         {
             // /auteurs/{pattern}
             // Recherche de tous les auteurs avec le pattern fourni
-            $results = Author::where('is_visible', 1)->where(function($query) use($text) {
+            $results = Author::authors()->where('is_visible', 1)->where(function($query) use($text) {
                                 $this->whereNameMatches($query, $text);
                             })
                             ->orderBy('name', 'asc')

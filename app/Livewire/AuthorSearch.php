@@ -36,7 +36,7 @@ class AuthorSearch extends Component
         {
             $authors = Author::where('name', 'like', '%' . $this->search . '%')
                 ->orderBy('name', 'asc')
-                ->select('name', 'first_name', 'birth_date', 'slug')
+                ->select('name', 'first_name', 'birth_date', 'slug', 'is_author')
                 ->simplePaginate(15);
         }
         return view('livewire.author-search',  [

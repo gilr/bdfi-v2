@@ -20,7 +20,7 @@ class StatsOverview extends BaseWidget
     protected function getStats(): array
     {
         return [
-            Stat::make('Auteurs', Author::count())->description('Nombre de signatures d\'auteurs')
+            Stat::make('Auteurs', Author::authors()->count())->description('Nombre de signatures d\'auteurs')
                 ->extraAttributes(['style' => 'background-color: rgb(187 247 208);'
             ]),
             Stat::make('Collections', Collection::count())->description('Nombre de collections et de groupes d\'ouvrages'),

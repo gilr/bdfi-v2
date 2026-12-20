@@ -28,7 +28,7 @@
                         @foreach($authors as $author)
                             <div>
                                 <x-admin.link-ext lien='/auteurs/{{ $author->slug }}'>
-                                    {{ $author->name }}, {{ $author->first_name }} - {{ $author->birth_date }}
+                                    {{ $author->name }}, {{ $author->first_name }} - {{ $author->birth_date }}@if (! $author->is_author) <span class="text-xs text-gray-500 italic">(traducteur)</span>@endif
                                 </x-admin.link-ext>
                             </div>
                         @endforeach

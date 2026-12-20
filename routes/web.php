@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
+use App\Http\Controllers\AdminHistoryController;
 use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\AwardController;
 use App\Http\Controllers\AwardWinnerController;
@@ -208,6 +209,9 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
         Route::get('/admin/rapports/anniversaires-fb-jour', [ReportController::class, 'getFbToday']);
         Route::get('/admin/rapports/anniversaires-fb-semaine', [ReportController::class, 'getFbWeek']);
         Route::get('/admin/rapports/anniversaires-fb-mois', [ReportController::class, 'getFbMonth']);
+
+        // Historique de la base : contributeur et plus (champs privés et auteurs des modifications : membre et plus)
+        Route::get('/admin/historique-base', [AdminHistoryController::class, 'index']);
 
         // Reste de la zone admin : invité et plus (refusé au contributeur)
         Route::middleware(['auth.bdfiadmin:guest'])->group(function () {

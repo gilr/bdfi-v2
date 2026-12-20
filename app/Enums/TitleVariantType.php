@@ -43,7 +43,7 @@ enum TitleVariantType: string implements HasLabel {
             self::SIGNTRAD      => 'Signature et traduction',
             self::SIGNTITRE     => 'Signature et titre',
             self::TRADTITRE     => 'Traduction et titre',
-            self::INCONNU       => 'Traducteur inconnu',
+            self::INCONNU       => 'Type à préciser',
         };
     }
     public function getDescription(): ?string
@@ -60,7 +60,7 @@ enum TitleVariantType: string implements HasLabel {
             self::SIGNTRAD      => 'Autre signature et autre traduction par rapport aux publications précédentes',
             self::SIGNTITRE     => 'Autre signature et autre titre par rapport aux publications précédentes',
             self::TRADTITRE     => 'Autre traduction et autre titre par rapport aux publications précédentes',
-            self::INCONNU       => 'Le traducteur de ce texte est inconnu',
+            self::INCONNU       => 'Le type de variante n\'est pas connu - Ce peut être un traducteur inconnu par exemple',
         };
     }
 }

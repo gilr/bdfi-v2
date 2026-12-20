@@ -23,9 +23,9 @@ if ($user->hasProponentRole()) {
     $intro = "Fiche racine créée le $results->created_at, et mise à jour le $results->updated_at";
 }
 
-$blockTitle = "Informations fiche - $role BDFI <b>$authent</b> (role <i>'$vrole'</i>)";
-$blockIntro = "<span class='text-sm pt-2'>$intro.</span>";
-$blockContent = ($user->hasGuestRole() ? $content : '')
+$blockTitle = "Informations fiche - <span class='text-sm'>$role BDFI <b>$authent</b> (role <i>'$vrole'</i>)</span>";
+$blockIntro = "<span class='text-sm'>$intro.</span>";
+$blockContent = ($user->hasGuestRole() ? "<span class='text-sm'>$content</span>" : '')
     . view('front._generic.historique', ['record' => $results])->render();
 @endphp
 

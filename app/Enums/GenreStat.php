@@ -20,7 +20,7 @@ enum GenreStat: string implements HasLabel {
             self::FANTASTIQUE => 'Fantastique',
             self::FANTASY     => 'Fantasy',
             self::HYBRIDE     => 'Hybride',
-            self::AUTRE       => 'Autre',
+            self::AUTRE       => 'Genre : autre',
             self::MAINSTREAM  => 'Blanche / Mainstream',
         };
     }

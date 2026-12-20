@@ -354,10 +354,14 @@
                     Dépot légal : {{ StrDateformat($results->dl) }}
                 </div>
             @endif
-
             @if ((auth()->user() && auth()->user()->hasGuestRole()) || ($results->ai))
                 <div class='text-base'>
                     Achevé d'imprimé : {{ StrDateformat($results->ai) }}
+                </div>
+            @endif
+            @if ((auth()->user() && auth()->user()->hasGuestRole()) || ($results->printer))
+                <div class='text-base'>
+                    Imprimeur : {{ $results->printer }}
                 </div>
             @endif
 
@@ -453,11 +457,16 @@
                             <x-front.lien-auteur link='/auteurs/{{ $author->slug }}'>{{ $author->fullname }}</x-front.lien-auteur>
                         @endforeach
                     @endif
-                    <span class='hidden lg:inline'>
+                    <span class='hidden lg:inline text-sm'>
                     @if ($title->pivot->start_page != '')
-                        - Page {{ $title->pivot->start_page }}
-                        @if ($title->pivot->end_page)
-                            à {{ $title->pivot->end_page }}
+                        @if ($title->pivot->end_page != '')
+                            @if ($title->pivot->end_page !== $title->pivot->start_page)
+                                - p. {{ $title->pivot->start_page }}-{{ $title->pivot->end_page }}
+                            @else
+                                - p. {{ $title->pivot->start_page }}
+                            @endif
+                        @else
+                            - p. {{ $title->pivot->start_page }} et suiv.
                         @endif
                     @endif
                     </span>

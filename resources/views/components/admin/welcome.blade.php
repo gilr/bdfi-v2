@@ -26,59 +26,13 @@
             @endif
         </div>
 
-        <div class="ml-12">
+        <div class="ml-12 text-sm">
             @if (auth()->user()->hasGuestRole())
-            <a href="admin/formulaires/ajout-auteur">
-                <div class="mt-2 flex items-center text-sm font-semibold text-indigo-700">
-                    Ajouter un auteur non référencé
-                    <div class="ml-1 text-indigo-500">
-                        <svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
-                    </div>
-                </div>
-            </a>
-            <a href="admin/formulaires/ajout-publication">
-                <div class="mt-2 flex items-center text-sm font-semibold text-indigo-700">
-                    Ajouter un ouvrage paru
-                    <div class="ml-1 text-indigo-500">
-                        <svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
-                    </div>
-                </div>
-            </a>
-            <a href="admin/formulaires/programme-parution">
-                <div class="mt-2 flex items-center text-sm font-semibold text-indigo-700">
-                    Ajouter un ouvrage à paraître
-                    <div class="ml-1 text-indigo-500">
-                        <svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
-                    </div>
-                </div>
-            </a>
-            <a href="admin/formulaires/ajout-editeur">
-                <div class="mt-2 flex items-center text-sm font-semibold text-indigo-700">
-                    Ajouter un éditeur
-                    <div class="ml-1 text-indigo-500">
-                        <svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
-                    </div>
-                </div>
-            </a>
+                Ajout <a class="text-indigo-500 font-semibold" href="admin/formulaires/ajout-auteur">auteur</a>, <a class="text-indigo-500 font-semibold" href="admin/formulaires/ajout-publication">ouvrage paru</a>, <a class="text-indigo-500 font-semibold" href="admin/formulaires/programme-parution">ouvrage à paraître</a>, <a class="text-indigo-500 font-semibold" href="admin/formulaires/ajout-editeur">éditeur</a>.
             @endif
 
             @if (auth()->user()->isProponent() || auth()->user()->isGuest())
-            <a href="admin/formulaires/proposer-publication">
-                <div class="mt-2 flex items-center text-sm font-semibold text-indigo-700">
-                    Proposer l'ajout d'une publication non référencée
-                    <div class="ml-1 text-indigo-500">
-                        <svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
-                    </div>
-                </div>
-            </a>
-            <a href="admin/formulaires/mes-propositions">
-                <div class="mt-2 flex items-center text-sm font-semibold text-indigo-700">
-                    Voir l'état de mes propositions
-                    <div class="ml-1 text-indigo-500">
-                        <svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
-                    </div>
-                </div>
-            </a>
+                Proposition de référencement : <a class="text-indigo-500 font-semibold" href="admin/formulaires/proposer-publication">proposer l'ajout d'une publication</a>, voir <a class="text-indigo-500 font-semibold" href="admin/formulaires/mes-propositions">l'état de mes propositions</a>
             @endif
         </div>
     </div>
@@ -89,39 +43,12 @@
             <div class="ml-4 text-lg text-gray-600 leading-7 font-semibold"><a href="admin/rapports">Rapports</a></div>
         </div>
 
-        <div class="ml-12">
-            <a href="admin/rapports/dates-bizarres">
-                <div class="mt-2 flex items-center text-sm font-semibold text-indigo-700">
-                    Dates "circa"
-                    <div class="ml-1 text-indigo-500">
-                        <svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
-                    </div>
-                </div>
-            </a>
-            <a href="admin/rapports/manque-date-naissance">
-                <div class="mt-2 flex items-center text-sm font-semibold text-indigo-700">
-                    Naissances inconnues mais décès connus
-                    <div class="ml-1 text-indigo-500">
-                        <svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
-                    </div>
-                </div>
-            </a>
-           <a href="admin/rapports/etat-biographies-0">
-                <div class="mt-2 flex items-center text-sm font-semibold text-indigo-700">
-                    Biographies à l'état juste "créées"
-                    <div class="ml-1 text-indigo-500">
-                        <svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
-                    </div>
-                </div>
-            </a>
-            <a href="admin/rapports/anniversaires-fb-semaine">
-                <div class="mt-2 flex items-center text-sm font-semibold text-indigo-700">
-                    Anniversaires de la semaine
-                    <div class="ml-1 text-indigo-500">
-                        <svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
-                    </div>
-                </div>
-            </a>
+        <div class="ml-12 text-sm">
+            <a class="text-indigo-500 font-semibold" href="admin/rapports/dates-bizarres">Dates erronées</a>,
+            <a class="text-indigo-500 font-semibold" href="admin/rapports/manque-date-naissance">Naissances inconnues mais décès connus</a>,
+            <a class="text-indigo-500 font-semibold" href="admin/rapports/etat-biographies-0">Biographies à l'état "vide"</a>,
+            <a class="text-indigo-500 font-semibold" href="admin/rapports/anniversaires-fb-semaine">Anniversaires de la semaine</a>
+            ...
         </div>
     </div>
 

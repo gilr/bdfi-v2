@@ -292,7 +292,7 @@
                                      ({{ StrDateformat($publication->approximate_parution) }})
 
                                     @if($publication->pivot->start_page)
-                                        en page {{ $publication->pivot->start_page }}
+                                        - Page {{ $publication->pivot->start_page }}
                                     @endif
                                 </div>
                             @endforeach
@@ -341,7 +341,7 @@
                      ({{ StrDateformat($publication->approximate_parution) }})
 
                     @if($publication->pivot->start_page)
-                        en page {{ $publication->pivot->start_page }}
+                        - Page {{ $publication->pivot->start_page }}
                     @endif
 
                      @if ($publication->status === App\Enums\PublicationStatus::ANNONCE)
@@ -396,7 +396,7 @@
                              ({{ StrDateformat($publication->approximate_parution) }})
 
                             @if($publication->pivot->start_page)
-                                en page {{ $publication->pivot->start_page }}
+                                - Page {{ $publication->pivot->start_page }}
                             @endif
                         </div>
                     @endforeach
@@ -452,7 +452,7 @@
                          ({{ StrDateformat($publication->approximate_parution) }})
 
                         @if($publication->pivot->start_page)
-                            en page {{ $publication->pivot->start_page }}
+                            - Page {{ $publication->pivot->start_page }}
                         @endif
                     </div>
                 @endforeach
@@ -500,7 +500,7 @@
                          ({{ StrDateformat($publication->approximate_parution) }})
 
                         @if($publication->pivot->start_page)
-                            en page {{ $publication->pivot->start_page }}
+                            - Page {{ $publication->pivot->start_page }}
                         @endif
                     </div>
                 @endforeach
@@ -545,7 +545,7 @@
                          ({{ StrDateformat($publication->approximate_parution) }})
 
                         @if($publication->pivot->start_page)
-                            en page {{ $publication->pivot->start_page }}
+                            - Page {{ $publication->pivot->start_page }}
                         @endif
                     </div>
                 @endforeach
@@ -588,7 +588,7 @@
                          ({{ StrDateformat($publication->approximate_parution) }})
 
                         @if($publication->pivot->start_page)
-                            en page {{ $publication->pivot->start_page }}
+                            - Page {{ $publication->pivot->start_page }}
                         @endif
                     </div>
                 @endif

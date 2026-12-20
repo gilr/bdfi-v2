@@ -24,7 +24,7 @@ enum BiblioCollectionStatus: string implements HasLabel {
     {
         return match ($this) {
             self::EN_COURS       => 'La collection est recherchée',
-            self::QUASI_OK       => 'Presque terminée, ou quelque ouvrages à remplacer',
+            self::QUASI_OK       => 'Presque terminée, ou quelques ouvrages à remplacer',
             self::TERMINEE       => 'La collection est considérée terminée',
             self::EN_PAUSE       => 'La collection est marquée en pause, mais reste visible',
             self::CACHEE         => 'Collection et ouvrages ne sont plus taggés sur le site',

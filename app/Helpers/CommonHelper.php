@@ -35,29 +35,29 @@ function BuildRecordInfo($filament, $area, $results): string
 
     if (Auth::user() && (Auth::user()->hasMemberRole()))
     {
-        $recordInfo .= "<br />Vous pouvez modifier la <a class='text-red-700' href='/filament/$filament/$results->id' target='_blank'>fiche $area <span class='font-bold'>" . ($results->full_name ?: $results->name) . "</span></a> (s'ouvre dans un nouvel onglet).";
+        $recordInfo .= "Vous pouvez modifier la <a class='text-red-700' href='/filament/$filament/$results->id' target='_blank'>fiche $area <span class='font-bold'>" . ($results->full_name ?: $results->name) . "</span></a> (s'ouvre dans un nouvel onglet).";
     }
     if (isset($results->nom_bdfi) && ($results->nom_bdfi !== ""))
     {
-        $recordInfo .= "<br />Nom BDFI (temporaire) : <span class='font-semibold'>" . $results->nom_bdfi . "</span>";
+        $recordInfo .= "<div class='px-2'>Nom BDFI (temporaire) : <span class='font-semibold'>" . $results->nom_bdfi . "</span></div>";
     }
     if (isset($results->sigle_bdfi) && ($results->sigle_bdfi !== ""))
     {
-        $recordInfo .= "<br />Sigle BDFI (temporaire) : <span class='font-semibold'>" . $results->sigle_bdfi . "</span>";
+        $recordInfo .= "<div class='px-2'>Sigle BDFI (temporaire) : <span class='font-semibold'>" . $results->sigle_bdfi . "</span></div>";
     }
     if (isset($results->quality))
     {
-        $recordInfo .= "<br />Qualité fiche  : <span class='font-semibold'>" . $results->quality->getLabel() . "</span>";
+        $recordInfo .= "<div class='px-2'>Qualité fiche  : <span class='font-semibold'>" . $results->quality->getLabel() . "</span></div>";
     }
     if (isset($results->private))
     {
         if ($results->private)
         {
-            $recordInfo .= "<br />Infos internes/privées/de travail : <div class='my-2 p-1 border border-yellow-500 bg-yellow-50'>" . $results->private . "</div>";
+            $recordInfo .= "<div class='px-2'>Infos internes/privées/de travail : <span class='my-2 p-1 border border-yellow-500 bg-yellow-50'>" . $results->private . "</span></div>";
         }
         else
         {
-            $recordInfo .= "<br />Pas d'infos internes/privées/de travail.";
+            $recordInfo .= "<div class='l-2'>Pas d'infos internes/privées/de travail.</div>";
         }
     }
 

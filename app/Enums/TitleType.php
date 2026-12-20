@@ -61,7 +61,7 @@ enum TitleType: string implements HasLabel {
             self::ESSAI        => 'Essai',
             self::GUIDE        => 'Guide',
             self::ARTICLE      => 'Article',
-            self::SECTION      => 'Section',
+            self::SECTION      => 'Groupement de textes',
             self::OMNIBUS      => 'Omnibus',
             self::RECUEIL      => 'Recueil',
             self::ANTHO        => 'Anthologie',

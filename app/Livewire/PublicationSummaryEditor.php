@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Bdfi\AuthorCounters;
 use App\Bdfi\Import\BookLookup;
 use App\Bdfi\MainContentFinder;
 use App\Enums\AudienceTarget;
@@ -619,6 +620,7 @@ class PublicationSummaryEditor extends Component
             ]);
             if ($authorIds) {
                 $title->authors()->attach($authorIds);
+                AuthorCounters::refresh($authorIds);
             }
             TableOfContent::create([
                 'publication_id' => $this->publicationId, 'title_id' => $title->id,

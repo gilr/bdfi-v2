@@ -2,6 +2,7 @@
 
 namespace App\Bdfi\Import;
 
+use App\Bdfi\AuthorCounters;
 use App\Enums\AudienceTarget;
 use App\Enums\CycleType;
 use App\Enums\GenreStat;
@@ -220,6 +221,7 @@ final class BookImporter
         if (!$title) {
             $title = Title::create($this->titleAttributes($text, $book));
             $title->authors()->attach($authorIds);                  // author_title
+            AuthorCounters::refresh($authorIds);
         }
 
         return $title;

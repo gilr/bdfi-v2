@@ -148,6 +148,18 @@ class Author extends Model
                     ->withTimestamps();
     }
 
+    /** Fiches d'auteur : toutes les fiches existantes, et les traducteurs qui ont au moins une œuvre */
+    public function scopeAuthors($query)
+    {
+        return $query->where('authors.is_author', true);
+    }
+
+    /** Fiches de traducteur : au moins une traduction ou révision */
+    public function scopeTranslators($query)
+    {
+        return $query->where('authors.translations_count', '>', 0);
+    }
+
     /** Œuvres traduites ou révisées (stage 1 = traduction, 2+ = révision) */
     public function translations(): BelongsToMany
     {

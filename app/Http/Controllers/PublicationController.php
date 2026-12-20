@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Bdfi\AuthorCounters;
 use App\Http\Requests\UpdatePublicationRequest;
 use App\Http\Requests\StorePublicationRequest;
 use Illuminate\Support\Facades\DB;
@@ -476,6 +477,7 @@ class PublicationController extends Controller
 
         if ($authorIds) {
             $title->authors()->attach($authorIds);
+            AuthorCounters::refresh($authorIds);
         }
 
         return $title;

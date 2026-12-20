@@ -262,6 +262,7 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
             Route::get('/admin/outils/import', function () { return view('admin/outils/import'); });
             Route::get('/admin/outils/reordonner-collection', function () { return view('admin/outils/reordonner-collection'); });
             Route::get('/admin/outils/collection-v2beta', function () { return view('admin/outils/collection-v2beta'); });
+            Route::get('/admin/outils/recompter-auteurs', function () { return view('admin/outils/recompter-auteurs'); });
 //            Route::get('/admin/outils/conversion-sommaire', [ToolController::class, 'getConvertContent']);
 
             // Labs : essais divers

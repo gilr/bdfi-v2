@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use App\Filament\Resources\TitleResource;
 use App\Models\Title;
+use App\Bdfi\AuthorCounters;
 
 class TitlesRelationManager extends RelationManager
 {
@@ -39,21 +40,25 @@ class TitlesRelationManager extends RelationManager
             // Ni création ni modification depuis l'auteur : l'oeuvre se crée et se modifie depuis sa propre fiche
             ->headerActions([
                 Tables\Actions\AttachAction::make()
+                    ->after(fn () => AuthorCounters::refresh([$this->getOwnerRecord()->getKey()]))
                     ->recordSelectSearchColumns(['name', 'title_vo']),
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
-                Tables\Actions\DetachAction::make(),
+                Tables\Actions\DetachAction::make()
+                    ->after(fn () => AuthorCounters::refresh([$this->getOwnerRecord()->getKey()])),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DetachBulkAction::make(),
+                    Tables\Actions\DetachBulkAction::make()
+                        ->after(fn () => AuthorCounters::refresh([$this->getOwnerRecord()->getKey()])),
                 ]),
             ])
             ->emptyStateHeading('Aucune oeuvre')
             ->emptyStateDescription('Aucune oeuvre n\'est rattachée à cet auteur.')
             ->emptyStateActions([
                 Tables\Actions\AttachAction::make()
+                    ->after(fn () => AuthorCounters::refresh([$this->getOwnerRecord()->getKey()]))
                     ->recordSelectSearchColumns(['name', 'title_vo']),
             ])
             ->modifyQueryUsing(fn (Builder $query) => $query->withoutGlobalScopes([

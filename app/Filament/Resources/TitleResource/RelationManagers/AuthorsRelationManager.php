@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use App\Filament\Resources\AuthorResource;
 use App\Models\Author;
+use App\Bdfi\AuthorCounters;
 
 class AuthorsRelationManager extends RelationManager
 {
@@ -42,6 +43,7 @@ class AuthorsRelationManager extends RelationManager
             ->headerActions([
 //                Tables\Actions\CreateAction::make(),
                 Tables\Actions\AttachAction::make()
+                    ->after(fn () => AuthorCounters::refreshTitle($this->getOwnerRecord()->getKey()))
                     ->recordSelectSearchColumns(['name', 'first_name'])
                     ->form(fn (AttachAction $action): array => [
                         $action->getRecordSelect()
@@ -51,17 +53,20 @@ class AuthorsRelationManager extends RelationManager
             ->actions([
                 Tables\Actions\ViewAction::make(),
 //                Tables\Actions\EditAction::make(),
-                Tables\Actions\DetachAction::make(),
+                Tables\Actions\DetachAction::make()
+                    ->after(fn (Author $record) => AuthorCounters::refresh([$record->id])),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DetachBulkAction::make(),
+                    Tables\Actions\DetachBulkAction::make()
+                        ->after(fn ($records) => AuthorCounters::refresh($records->pluck('id'))),
                 ]),
             ])
             ->emptyStateHeading('Aucun auteur')
             ->emptyStateDescription('Aucun auteur n\'est rattaché à cette oeuvre.')
             ->emptyStateActions([
                 Tables\Actions\AttachAction::make()
+                    ->after(fn () => AuthorCounters::refreshTitle($this->getOwnerRecord()->getKey()))
                     ->recordSelectSearchColumns(['name', 'first_name'])
                     ->form(fn (AttachAction $action): array => [
                         $action->getRecordSelect()

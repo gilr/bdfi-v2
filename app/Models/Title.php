@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Venturecraft\Revisionable\RevisionableTrait;
 use Wildside\Userstamps\Userstamps;
 use Cviebrock\EloquentSluggable\Sluggable;
+use App\Bdfi\AuthorCounters;
 use App\Enums\TitleType;
 use App\Enums\GenreAppartenance;
 use App\Enums\GenreStat;
@@ -46,6 +47,13 @@ class Title extends Model
     protected $revisionCreationsEnabled = true;
 
     protected $dontKeepRevisionOf = ['deleted_by'];
+
+    /** Une œuvre supprimée ne compte plus pour ses auteurs et traducteurs ; restaurée, elle recompte */
+    protected static function booted(): void
+    {
+        static::deleted(fn (Title $title) => AuthorCounters::refreshTitle($title->id));
+        static::restored(fn (Title $title) => AuthorCounters::refreshTitle($title->id));
+    }
 
     /**
      * Return the sluggable configuration array for this model.

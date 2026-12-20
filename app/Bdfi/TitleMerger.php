@@ -92,6 +92,8 @@ final class TitleMerger
         $userId = auth()->id();
         $now = now();
         $notes = [];
+        // Auteurs et traducteurs des textes fusionnés, relevés avant que leurs liaisons ne bougent
+        $authorIds = AuthorCounters::authorsOfTitles($removed->pluck('id')->push($kept->id)->all());
 
         DB::transaction(function () use ($kept, $removed, $values, $userId, $now, &$notes) {
             foreach ($removed as $title) {
@@ -108,6 +110,7 @@ final class TitleMerger
                 self::moveRows('table_of_content', 'publication_id', $title->id, $kept->id, $userId, $now);
                 self::moveRows('cycle_title', 'cycle_id', $title->id, $kept->id, $userId, $now);
                 self::moveAuthors($title->id, $kept->id, $userId, $now);
+                self::moveRows('title_translator', 'author_id', $title->id, $kept->id, $userId, $now);
 
                 DB::table('award_winners')->where('title_id', $title->id)
                     ->update(['title_id' => $kept->id, 'updated_by' => $userId, 'updated_at' => $now]);
@@ -137,6 +140,8 @@ final class TitleMerger
             }
             $kept->save();
         });
+
+        AuthorCounters::refresh($authorIds);
 
         return $notes;
     }

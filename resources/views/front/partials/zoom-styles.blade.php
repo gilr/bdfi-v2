@@ -9,21 +9,27 @@
     cursor: pointer;
 }
 
-.zoom-icon {
+/* Couverture de galerie : un clic l'agrandit */
+.cursor-zoom { cursor: zoom-in; }
+
+/* Icône livre (lien vers la page publication) : en haut à droite de la couverture, visible au survol */
+.book-icon {
     position: absolute;
     top: 10px;
     right: -10px;
-    font-size: 18px;
-    background: rgba(160, 160, 160, 0.7);
-    color: white;
-    padding: 5px;
+    background: rgba(160, 160, 160, 0.2);
+    padding: 4px;
     border-radius: 50%;
-    cursor: pointer;
     display: none;
 }
+.book-icon img { height: 20px; transition: filter 0.2s; }
+/* Survol : c'est le livre lui-même qui vire au violet (le fond ne change pas) */
+.book-icon:hover img { filter: sepia(1) saturate(5) hue-rotate(240deg) brightness(0.6); }
+.image-container:hover .book-icon { display: block; }
 
-.image-container:hover .zoom-icon {
-    display: block;
+/* Écran tactile (pas de survol) : icône toujours visible */
+@media (hover: none) {
+    .book-icon { display: block; }
 }
 
 /* Ombre au survol d'une image cliquable (comme la couverture de la fiche ouvrage) */
@@ -77,5 +83,20 @@
     background-color: rgba(128, 0, 128, 1);
     color: violet;
 }
+
+/* Lien « Voir la fiche » en bas de la couverture agrandie */
+.zoomed-link {
+    position: fixed;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1001;
+    background: rgba(128, 0, 128, 0.9);
+    color: white;
+    padding: 6px 16px;
+    border-radius: 5px;
+    font-weight: 600;
+}
+.zoomed-link:hover { color: violet; }
 
 </style>

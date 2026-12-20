@@ -204,8 +204,11 @@ final class TranslatorLinkPreview
         }
 
         // 4. Aucune fiche : la fiche à créer prend le nom complet (complété s'il le faut)
+        // Nom seul en capitales (« CLARO ») : fiche avec un nom, sans prénom
         if ($surname === null) {
-            return [self::ILLEGIBLE, $display, [], null];
+            return TranslatorLabel::isNameOnly($display)
+                ? [self::CREATE, $display, [], 'nom seul']
+                : [self::ILLEGIBLE, $display, [], null];
         }
 
         return [self::CREATE, $display, [], $initials !== null ? 'prénom en initiales' : null];

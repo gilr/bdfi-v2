@@ -3,9 +3,9 @@
 
     $sections = [
         [P::AMBIGUOUS, 'Plusieurs fiches possibles', 'Le nom correspond à plusieurs fiches auteurs : il faudra choisir (ou fusionner les fiches en double).', true],
-        [P::ILLEGIBLE, 'Format non reconnu', "Ni fiche trouvée, ni nom de famille en capitales en tête : nom écrit « Prénom Nom », nom seul, ou libellé qui n'est pas un nom. À corriger dans le libellé avant la migration.", true],
+        [P::ILLEGIBLE, 'Format non reconnu', "Ni fiche trouvée, ni nom de famille en capitales en tête : nom écrit « Prénom Nom » ou en minuscules, ou libellé qui n'est pas un nom. À corriger dans le champ « Nom des traducteurs » de l'œuvre avant la migration (un nom sans prénom s'écrit tout en capitales).", true],
         [P::APPROX, 'Rattachement à vérifier', 'Une seule fiche trouvée, mais en ignorant les accents ou les tirets, en inversant prénom et nom, ou à partir des initiales du prénom.', true],
-        [P::CREATE, 'Fiches « non auteur » à créer', "Aucune fiche auteur : une fiche minimale serait créée. Les lignes avec une remarque (nom de famille repris du nom précédent, prénom en initiales, plusieurs écritures) sont en tête.", true],
+        [P::CREATE, 'Fiches « non auteur » à créer', "Aucune fiche auteur : une fiche minimale serait créée. Les lignes avec une remarque (nom de famille repris du nom précédent, prénom en initiales, nom seul, plusieurs écritures) sont en tête.", true],
         [P::FOUND, 'Rattachés à une fiche existante', 'Correspondance exacte (casse et espaces ignorés) avec le nom BDFI ou le « NOM Prénom » d\'une fiche.', false],
     ];
     $notesOf = function (array $group) {

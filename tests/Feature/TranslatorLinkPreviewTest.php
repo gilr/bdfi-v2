@@ -48,7 +48,8 @@ class TranslatorLinkPreviewTest extends TestCase
         $this->title('GARCIA Alexandre');
         $this->title('Michel Pagel');
         $this->title('DURASTANTI P.-P.');
-        $this->title('NC');
+        $this->title('Catherine');
+        $this->title('CLARO');
         $this->title('?');
         $authorsBefore = DB::table('authors')->count();
 
@@ -62,6 +63,7 @@ class TranslatorLinkPreviewTest extends TestCase
         $create = $this->rows($report, P::CREATE);
         $this->assertArrayHasKey('HILLING Simone', $create);
         $this->assertSame(['Michel'], $create['CIMENT Michel']['inherited']);
+        $this->assertSame(['nom seul'], $create['CLARO']['notes']);
 
         $this->assertCount(2, $this->rows($report, P::AMBIGUOUS)['GARCIA Alexandre']['ids']);
 
@@ -71,9 +73,9 @@ class TranslatorLinkPreviewTest extends TestCase
         $this->assertSame([$durastanti->id], $approx['DURASTANTI P.-P.']['ids']);
         $this->assertSame(['prénom en initiales'], $approx['DURASTANTI P.-P.']['notes']);
 
-        $this->assertArrayHasKey('NC', $this->rows($report, P::ILLEGIBLE));
+        $this->assertArrayHasKey('Catherine', $this->rows($report, P::ILLEGIBLE));
 
-        $this->assertSame(7, $report['titles']['labelled']);
+        $this->assertSame(8, $report['titles']['labelled']);
         $this->assertSame(1, $report['titles']['unknown_only']);
         $this->assertSame(1, $report['titles']['with_revision']);
         $this->assertSame($authorsBefore, DB::table('authors')->count());   // rien d'écrit

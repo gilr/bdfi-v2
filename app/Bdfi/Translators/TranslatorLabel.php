@@ -93,6 +93,21 @@ final class TranslatorLabel
         return ($caps !== [] && count($caps) < count($words)) ? implode(' ', $caps) : null;
     }
 
+    /**
+     * Nom sans prénom, entièrement en capitales (« CLARO », « STUDIO MAKMA », « L'ÉPAULE D'ORION ») :
+     * la fiche n'aura qu'un nom.
+     */
+    public static function isNameOnly(string $name): bool
+    {
+        foreach (explode(' ', $name) as $word) {
+            if (! self::isSurnameWord($word)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /** Le nom contient au moins un mot en capitales */
     public static function hasSurnameWord(string $name): bool
     {

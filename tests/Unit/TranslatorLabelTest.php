@@ -74,6 +74,15 @@ class TranslatorLabelTest extends TestCase
         $this->assertNull(TranslatorLabel::surname('Quarante-Deux'));
     }
 
+    public function test_name_only(): void
+    {
+        $this->assertTrue(TranslatorLabel::isNameOnly('KOZAKIEWICZ'));
+        $this->assertTrue(TranslatorLabel::isNameOnly('STUDIO MAKMA'));
+        $this->assertTrue(TranslatorLabel::isNameOnly("L'ÉPAULE D'ORION"));
+        $this->assertFalse(TranslatorLabel::isNameOnly('Catherine'));
+        $this->assertFalse(TranslatorLabel::isNameOnly('HILLING Simone'));
+    }
+
     public function test_initials(): void
     {
         $this->assertSame('PP', TranslatorLabel::initials('P.-P.'));

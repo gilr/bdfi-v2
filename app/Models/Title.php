@@ -96,6 +96,17 @@ class Title extends Model
                     ->withTimestamps();
     }
 
+    /** Traducteurs, dans l'ordre : la traduction (stage 1), puis chaque révision */
+    public function translatorAuthors(): BelongsToMany
+    {
+        return $this->belongsToMany('App\Models\Author', 'title_translator')
+                    ->withPivot(['id', 'stage', 'order'])
+                    ->wherePivotNull('deleted_at')
+                    ->orderByPivot('stage')
+                    ->orderByPivot('order')
+                    ->withTimestamps();
+    }
+
     public function cycles(): BelongsToMany
     {
         return $this->belongsToMany('App\Models\Cycle')

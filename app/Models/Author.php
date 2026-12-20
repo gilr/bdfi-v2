@@ -30,6 +30,7 @@ class Author extends Model
     protected $casts = [
         'gender' => AuthorGender::class,
         'quality' => QualityStatus::class,
+        'is_author' => 'boolean',
     ];
 
     protected $revisionEnabled = true;
@@ -42,7 +43,8 @@ class Author extends Model
 	protected $revisionForceDeleteEnabled = true;
 	protected $revisionCreationsEnabled = true;
 
-    protected $dontKeepRevisionOf = ['deleted_by'];
+    // Les compteurs sont recalculés, pas saisis : pas d'historique
+    protected $dontKeepRevisionOf = ['deleted_by', 'titles_count', 'translations_count'];
 
     /**
      * Return the sluggable configuration array for this model.
@@ -143,6 +145,15 @@ class Author extends Model
         return $this->belongsToMany('App\Models\Title')
                     ->wherePivotNull('deleted_at')
                     ->orderBy('copyright', 'asc')
+                    ->withTimestamps();
+    }
+
+    /** Œuvres traduites ou révisées (stage 1 = traduction, 2+ = révision) */
+    public function translations(): BelongsToMany
+    {
+        return $this->belongsToMany('App\Models\Title', 'title_translator')
+                    ->withPivot(['id', 'stage', 'order'])
+                    ->wherePivotNull('deleted_at')
                     ->withTimestamps();
     }
 

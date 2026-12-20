@@ -104,6 +104,7 @@ class GuestRoleAccessTest extends AccessTestCase
         ['GET',  '/admin/telechargements/User'],
         ['GET',  '/admin/outils/import'],
         ['GET',  '/admin/outils/import-analyse'],
+        ['GET',  '/admin/outils/collection-v2beta'],
     ];
 
     /** Exécutions du contributeur, permises à l'invité (droits cumulatifs) */

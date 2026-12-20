@@ -32,6 +32,17 @@
                             </ul>
                             @endif
                     </div>
+                    <div class="p-2">
+                        @if (auth()->user()?->hasAdminRole())
+                            <ul class="list-disc pl-4">
+                                <li><x-admin.link lien='outils/collection-v2beta'>Basculer une collection en V2 beta</x-admin.link></li>
+                            </ul>
+                        @else
+                            <ul class="list-disc pl-4">
+                                <li><span class="text-gray-500 cursor-not-allowed" title="Réservé aux administrateurs">Basculer une collection en V2 beta</span></li>
+                            </ul>
+                        @endif
+                    </div>
                     <div class="p-2 text-2xl border-b border-yellow-800">
                         Transformation entre formats
                     </div>

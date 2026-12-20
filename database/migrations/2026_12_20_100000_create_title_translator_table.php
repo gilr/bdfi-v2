@@ -14,8 +14,8 @@ use Illuminate\Support\Facades\Schema;
  *  - "authors.is_author" : vrai par défaut, donc vrai pour toutes les fiches existantes ; faux pour une
  *    fiche créée pour un traducteur, jusqu'à ce qu'une œuvre lui soit reliée.
  *
- * Équivalent "à la main" (phpMyAdmin, sans artisan) : database/sql/2026_12_title_translator.sql
- * Les deux doivent rester strictement identiques.
+ * Déjà jouée sur les trois bases par un script SQL équivalent, retiré depuis : les vérifications
+ * d'existence rendent la migration sans effet là où le schéma est déjà en place.
  */
 return new class extends Migration
 {

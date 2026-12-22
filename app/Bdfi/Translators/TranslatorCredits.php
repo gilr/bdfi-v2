@@ -11,7 +11,7 @@ use App\Models\Title;
 final class TranslatorCredits
 {
     /**
-     * @return array<int, array<int, array{name: string, slug: ?string}>>
+     * @return array<int, array<int, array{id: ?int, name: string, slug: ?string}>>
      *         une entrée par étape (0 = traduction, puis chaque révision). slug : null si le nom n'a pas de
      *         fiche consultable (inconnu, pas encore rattaché, fiche masquée).
      */
@@ -32,6 +32,7 @@ final class TranslatorCredits
             foreach ($names as $n => $name) {
                 $author = $linked[($s + 1) . '.' . ($n + 1)] ?? null;
                 $credits[$s][] = [
+                    'id' => $author?->id,
                     'name' => $author->firstNameFirst ?? self::readable($name),
                     'slug' => $author?->is_visible ? $author->slug : null,
                 ];
@@ -39,6 +40,32 @@ final class TranslatorCredits
         }
 
         return $credits;
+    }
+
+    /**
+     * Part d'une personne dans la traduction d'une œuvre, pour sa page.
+     *
+     * @param int[] $ids la fiche de la personne, et celles de ses signatures
+     * @return array{revision: bool, as: string, with: array, original: array}
+     *         as : nom sous lequel elle a signé ; with : ceux qui ont travaillé avec elle à la même étape ;
+     *         original : si elle a révisé, les traducteurs d'origine (« ? » seuls : liste vide)
+     */
+    public static function role(Title $title, array $ids): array
+    {
+        $stages = self::stages($title);
+        foreach ($stages as $s => $names) {
+            $mine = array_filter($names, fn ($name) => in_array($name['id'], $ids, true));
+            if ($mine !== []) {
+                return [
+                    'revision' => $s > 0,
+                    'as' => reset($mine)['name'],
+                    'with' => array_values(array_diff_key($names, $mine)),
+                    'original' => $s > 0 ? array_values(array_filter($stages[0], fn ($name) => $name['name'] !== TranslatorLabel::UNKNOWN)) : [],
+                ];
+            }
+        }
+
+        return ['revision' => false, 'as' => '', 'with' => [], 'original' => []];
     }
 
     /** « NOM Prénom » du libellé, écrit « Prénom Nom » */

@@ -278,12 +278,32 @@
 @endif
 <?php asort($laureats); ?>
 
-@if(count($results->titles) + count($laureats) < 25)
+@php
+    // Traducteur seul : ni bibliographie ni galerie vides
+    $hasTranslations = $traductions->isNotEmpty();
+    $hasBiblio = ! $hasTranslations || $bibliofull->isNotEmpty() || $results->writtenDocuments->isNotEmpty() || $results->aboutDocument;
+    $hasGallery = ! $hasTranslations || $results->publications->isNotEmpty();
+@endphp
+
+@if(count($results->titles) + count($laureats) + count($traductions) < 25)
     <!--- Si moins de 25, affichage à plat !-->
 
+    @if ($hasBiblio)
     <div class='grid grid-cols-1 mx-2 sm:ml-5 sm:mr-2 md:ml-10 md:mr-4 px-2 sm:pl-5 sm:pr-2 md:pl-10 md:pr-4'>
         @include ('front.auteurs._biblio')
     </div>
+    @endif
+
+    @if ($hasTranslations)
+    <div class='grid grid-cols-1 mx-2 sm:ml-5 sm:mr-2 md:ml-10 md:mr-4 px-2 sm:pl-5 sm:pr-2 md:pl-10 md:pr-4'>
+        <div class='text-base pt-4'>
+            <span class='font-semibold'>Traductions :</span>
+            <div class='ml-2'>
+                @include ('front.auteurs._traductions')
+            </div>
+        </div>
+    </div>
+    @endif
 
     <div class='grid grid-cols-1 mx-2 sm:ml-5 sm:mr-2 md:ml-10 md:mr-4 px-2 sm:pl-5 sm:pr-2 md:pl-10 md:pr-4'>
         @if(count($results->publications) !== 0)
@@ -319,6 +339,7 @@
     @if($laureats && (count($laureats) !== 0))
         #tab3:checked ~ .tab.content3 { display: block; }
     @endif
+    #tab4:checked ~ .tab.content4 { display: block; }
 
     input.rad + label {
       border: 1px solid #999;
@@ -344,20 +365,37 @@
     </style>
 
     <div class='block pt-2 mx-2 sm:ml-5 sm:mr-2 md:ml-10 md:mr-4'>
-        <input class='rad' type="radio" name="tabs" checked="checked" id="tab1" />
-        <label for="tab1">Bibliographie</label>
-        <input class='rad' type="radio" name="tabs" id="tab2" />
-        <label for="tab2">Galerie</label>
+        @if ($hasBiblio)
+            <input class='rad' type="radio" name="tabs" checked="checked" id="tab1" />
+            <label for="tab1">Bibliographie</label>
+        @endif
+        @if ($hasTranslations)
+            <input class='rad' type="radio" name="tabs" @checked(! $hasBiblio) id="tab4" />
+            <label for="tab4">Traductions ({{ count($traductions) }})</label>
+        @endif
+        @if ($hasGallery)
+            <input class='rad' type="radio" name="tabs" id="tab2" />
+            <label for="tab2">Galerie</label>
+        @endif
         @if($laureats && (count($laureats) !== 0))
             <input class='rad' type="radio" name="tabs" id="tab3" />
             <label for="tab3">Récompenses</label>
         @endif
-        <div class="tab content1 text-base">
-            @include ('front.auteurs._biblio')
-        </div>
-        <div class="tab content2 text-base">
-            @include ('front.auteurs._gallery')
-       </div>
+        @if ($hasBiblio)
+            <div class="tab content1 text-base">
+                @include ('front.auteurs._biblio')
+            </div>
+        @endif
+        @if ($hasTranslations)
+            <div class="tab content4 text-base">
+                @include ('front.auteurs._traductions')
+            </div>
+        @endif
+        @if ($hasGallery)
+            <div class="tab content2 text-base">
+                @include ('front.auteurs._gallery')
+            </div>
+        @endif
         @if($laureats && (count($laureats) !== 0))
             <div class="tab content3 text-base">
                 @include ('front.auteurs._prix')

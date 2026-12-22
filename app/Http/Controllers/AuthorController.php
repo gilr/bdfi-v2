@@ -258,6 +258,13 @@ class AuthorController extends Controller
                 $bibliofull = $full2;
             }
 
+            // Traductions et révisions, sous les mêmes noms que la bibliographie
+            $traducteurIds = $plucked->map(fn ($i) => (int) $i)->all();
+            $traductions = Title::whereIn('id', DB::table('title_translator')->whereIn('author_id', $traducteurIds)->whereNull('deleted_at')->select('title_id'))
+                            ->with(['authors', 'translatorAuthors'])
+                            ->orderBy('copyright')->orderBy('name')
+                            ->get();
+
             // Détermination des autres pseudonymes de la ou des auteurs "références"
             $autres_pseudos = NULL;
             if ($results->referencesCount > 0)
@@ -287,7 +294,7 @@ class AuthorController extends Controller
             $award_years = AwardWinner::where('author_id', $id)->orWhere('author2_id', $id)->orWhere('author3_id', $id)->get('year')->sort()->unique('year')->toArray();
 
             $info = buildRecordInfo($this->context['filament'], $this->context['area'], $results);
-            return view ('front._generic.fiche', compact('results', 'award_years', 'type', 'autres_pseudos', 'bibliofull', 'info'), $this->context);
+            return view ('front._generic.fiche', compact('results', 'award_years', 'type', 'autres_pseudos', 'bibliofull', 'traductions', 'traducteurIds', 'info'), $this->context);
         }
         else if ((strlen($text) == 1) && ctype_alpha($text))
         {

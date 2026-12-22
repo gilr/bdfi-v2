@@ -76,7 +76,18 @@ class AuthorController extends Controller
         $text = $request->input('s');
         $large = $request->input('m');
 
-        $results = Author::authors()->where(function($query) use($text, $large) {
+        // Cases « œuvres » (o) et « traductions » (t) ; aucune des deux (barre d'index, ancienne adresse) : œuvres
+        $translations = $request->input('t') === 'on';
+        $works = $request->input('o') === 'on' || ! $translations;
+
+        $results = Author::where(function ($query) use ($works, $translations) {
+            if ($works) {
+                $query->orWhere(fn ($q) => $q->authors());
+            }
+            if ($translations) {
+                $query->orWhere(fn ($q) => $q->translators());
+            }
+        })->where(function($query) use($text, $large) {
             // Recherche sur nom et prénom (dans n'importe quel ordre : "Stephen King", "King Stephen"...)
             $this->whereNameMatches($query, $text);
 
@@ -102,7 +113,7 @@ class AuthorController extends Controller
 */
         // Pour l'instant, dans tous les cas on aiguille sur la page de choix
         $this->context['page'] = "recherche \"$text\"";
-        return view ('front._generic.choix', compact('text', 'results','large'), $this->context);
+        return view ('front._generic.choix', compact('text', 'results', 'large', 'works', 'translations'), $this->context);
     }
 
     /**

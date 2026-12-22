@@ -15,6 +15,7 @@
             <input class="px-2 border-2 border-green-500 rounded" type="text" name="s" placeholder='votre recherche...' autofocus value='{{ $text }}' required/>
             <label title="{{ $extended }}" class='border-b border-green-500 pl-1' for='large'>Recherche étendue</label>
             <input title="{{ $extended }}" class="appearance-none checked:bg-emerald-200 px-2.5 py-1.5 border-2 border-green-500 rounded" id='large' name="m" @checked($large == "on") type="checkbox"/>
+            @includeIf('front.' . $area . '._recherche-options')
             <button class="px-2 bg-emerald-200 border-2 border-green-500 rounded" type="submit">Chercher</button>
 
         </form>
@@ -33,6 +34,9 @@
                 <a class='sm:p-0.5 md:px-0.5' title='{!! $result->full_name ?: $result->name !!}' href='/{{ $area }}/{{ $result->slug }}'>{!! $result->full_name ? Str::limit($result->full_name, 50) : Str::limit($result->name, 50) !!}</a>
                 @if (isset($result->alt_names) && $result->alt_names)
                     ({!! $result->alt_names !!})
+                @endif
+                @if ($area == "auteurs" && $result->translations_count > 0)
+                    <span class='text-xs text-blue-900 bg-sky-200 shadow-sm shadow-blue-600 rounded-sm px-1' title='{{ $result->translations_count }} {{ $result->translations_count > 1 ? 'traductions' : 'traduction' }}'>{{ $result->gender === App\Enums\AuthorGender::F ? 'traductrice' : 'traducteur' }}</span>
                 @endif
             </div>
         @endforeach

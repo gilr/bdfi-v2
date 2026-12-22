@@ -110,7 +110,6 @@ final class TitleMerger
                 self::moveRows('table_of_content', 'publication_id', $title->id, $kept->id, $userId, $now);
                 self::moveRows('cycle_title', 'cycle_id', $title->id, $kept->id, $userId, $now);
                 self::moveAuthors($title->id, $kept->id, $userId, $now);
-                self::moveRows('title_translator', 'author_id', $title->id, $kept->id, $userId, $now);
 
                 DB::table('award_winners')->where('title_id', $title->id)
                     ->update(['title_id' => $kept->id, 'updated_by' => $userId, 'updated_at' => $now]);
@@ -141,6 +140,7 @@ final class TitleMerger
             $kept->save();
         });
 
+        // Les traducteurs du texte conservé suivent son libellé, choisi à la fusion (voir Title::booted)
         AuthorCounters::refresh($authorIds);
 
         return $notes;

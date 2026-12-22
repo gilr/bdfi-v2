@@ -25,12 +25,28 @@ final class TranslatorMatcher
     private array $nomBdfi = [];
     /** @var array<string, int[]> clé sans accents => ids des fiches */
     private array $loose = [];
-    /** @var array<string, int[]> « nom sans accents|initiales du prénom » => ids des fiches */
+    /** @var array<string, int[]> « nom sans accents|initiales du prénom » => ids des fiches d'auteur */
     private array $initials = [];
+    /** @var array<string, int[]> même clé => ids des fiches « non auteur » */
+    private array $translatorInitials = [];
 
-    public function __construct()
+    /**
+     * @param string[]|null $names ne charger que les fiches utiles à ces noms (null : toutes les fiches)
+     */
+    public function __construct(?array $names = null)
     {
-        $authors = DB::table('authors')->whereNull('deleted_at')->get(['id', 'nom_bdfi', 'name', 'first_name']);
+        $authors = DB::table('authors')->whereNull('deleted_at')
+            ->when($names !== null, fn ($query) => $query->where(function ($q) use ($names) {
+                // Fiches dont le nom commence comme l'un des mots : couvre « NOM Prénom » et « Prénom Nom »
+                $q->whereRaw('1 = 0');
+                foreach (array_unique(preg_split('/\s+/u', implode(' ', $names), -1, PREG_SPLIT_NO_EMPTY)) as $word) {
+                    $start = preg_split('/[\-.%_]/u', $word)[0];
+                    if (mb_strlen($start) > 1) {
+                        $q->orWhere('nom_bdfi', 'like', "$start%")->orWhere('name', 'like', "$start%");
+                    }
+                }
+            }))
+            ->orderBy('id')->get(['id', 'nom_bdfi', 'name', 'first_name', 'is_author']);
         foreach ($authors as $author) {
             if (filled($author->nom_bdfi)) {
                 $this->add($this->nomBdfi, self::key($author->nom_bdfi), $author->id);
@@ -45,25 +61,37 @@ final class TranslatorMatcher
                 $this->add($this->loose, self::looseKey($form), $author->id);
             }
             if (filled($author->name) && filled($author->first_name)) {
-                $this->add($this->initials, self::looseKey($author->name) . '|' . self::firstNameInitials($author->first_name), $author->id);
+                $key = self::looseKey($author->name) . '|' . self::firstNameInitials($author->first_name);
+                if ($author->is_author) {
+                    $this->add($this->initials, $key, $author->id);
+                } else {
+                    $this->add($this->translatorInitials, $key, $author->id);
+                }
             }
         }
     }
 
     /**
      * Fiches dont le nom est ce nom de famille et dont le prénom a ces initiales
-     * (« DURASTANTI » + « PP » → DURASTANTI Pierre-Paul).
+     * (« DURASTANTI » + « PP » → DURASTANTI Pierre-Paul). Les fiches d'auteur priment : une fiche de
+     * traducteur créée depuis ne remet pas en cause un rattachement déjà fait.
      *
      * @return int[]
      */
     public function findByInitials(string $surname, string $initials): array
     {
-        return $this->initials[self::looseKey($surname) . '|' . mb_strtoupper($initials)] ?? [];
+        $key = self::looseKey($surname) . '|' . mb_strtoupper($initials);
+
+        return $this->initials[$key] ?? $this->translatorInitials[$key] ?? [];
     }
 
-    /** Initiales d'un prénom : première lettre de chaque partie (« Pierre-Paul » → « PP ») */
+    /** Initiales d'un prénom : première lettre de chaque partie (« Pierre-Paul » et « P.P. » → « PP ») */
     public static function firstNameInitials(string $firstName): string
     {
+        if (($initials = TranslatorLabel::initials($firstName)) !== null) {
+            return $initials;
+        }
+
         $parts = preg_split('/[\s\-]+/u', self::looseKey($firstName), -1, PREG_SPLIT_NO_EMPTY);
 
         return mb_strtoupper(implode('', array_map(fn ($part) => mb_substr($part, 0, 1), $parts)));

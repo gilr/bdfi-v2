@@ -140,6 +140,7 @@ class ReportController extends Controller
                 FROM authors 
                 WHERE (country_id=1 OR country_id IS NULL)
                 AND deleted_at IS NULL
+                AND is_author = 1
                 "));
 
         return view('admin/rapports/manque-nationalite', compact('auteurs'));
@@ -192,7 +193,7 @@ class ReportController extends Controller
         }
 
         $auteurs = $this->paginateArray(
-            DB::select ("SELECT id, nom_bdfi, name, first_name, birth_date, date_death, slug FROM authors WHERE quality='$state'"));
+            DB::select ("SELECT id, nom_bdfi, name, first_name, birth_date, date_death, slug FROM authors WHERE quality='$state' AND is_author = 1"));
 
         return view('admin/rapports/etat-biographies', compact('auteurs', 'level'));
     }

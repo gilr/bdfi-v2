@@ -102,11 +102,11 @@ class AuthorCountersTest extends TestCase
         [$kept, $removed] = [$this->title('Gardé'), $this->title('Doublon')];
         $kept->authors()->attach($author);
         $removed->authors()->attach($author);
-        $removed->translatorAuthors()->attach($translator);
+        $removed->update(['translators' => 'COLLON Prénom']);   // rattaché par son libellé
         AuthorCounters::refresh([$author->id, $translator->id]);
         $this->assertSame([2, 0, true], $this->counts($author));
 
-        TitleMerger::merge($kept, collect([$removed]), []);
+        TitleMerger::merge($kept, collect([$removed]), ['translators' => 'COLLON Prénom']);
 
         $this->assertSame([1, 0, true], $this->counts($author));
         $this->assertSame([0, 1, false], $this->counts($translator));

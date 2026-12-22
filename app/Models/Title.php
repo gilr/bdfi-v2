@@ -13,6 +13,7 @@ use Venturecraft\Revisionable\RevisionableTrait;
 use Wildside\Userstamps\Userstamps;
 use Cviebrock\EloquentSluggable\Sluggable;
 use App\Bdfi\AuthorCounters;
+use App\Bdfi\Translators\TranslatorLinker;
 use App\Enums\TitleType;
 use App\Enums\GenreAppartenance;
 use App\Enums\GenreStat;
@@ -48,9 +49,18 @@ class Title extends Model
 
     protected $dontKeepRevisionOf = ['deleted_by'];
 
-    /** Une œuvre supprimée ne compte plus pour ses auteurs et traducteurs ; restaurée, elle recompte */
+    /**
+     * Le champ texte des traducteurs fait foi : modifié, il relance le rattachement de l'œuvre.
+     * Une œuvre supprimée ne compte plus pour ses auteurs et traducteurs ; restaurée, elle recompte.
+     */
     protected static function booted(): void
     {
+        static::created(fn (Title $title) => TranslatorLinker::syncTitle($title));
+        static::updated(function (Title $title) {
+            if ($title->wasChanged('translators')) {
+                TranslatorLinker::syncTitle($title);
+            }
+        });
         static::deleted(fn (Title $title) => AuthorCounters::refreshTitle($title->id));
         static::restored(fn (Title $title) => AuthorCounters::refreshTitle($title->id));
     }

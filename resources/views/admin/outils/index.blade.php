@@ -36,11 +36,13 @@
                         @if (auth()->user()?->hasAdminRole())
                             <ul class="list-disc pl-4">
                                 <li><x-admin.link lien='outils/collection-v2beta'>Basculer une collection en V2 beta</x-admin.link></li>
+                                <li><x-admin.link lien='outils/rattacher-traducteurs'>Rattacher les traducteurs aux fiches auteurs</x-admin.link></li>
                                 <li><x-admin.link lien='outils/recompter-auteurs'>Recompter les œuvres et traductions des auteurs</x-admin.link></li>
                             </ul>
                         @else
                             <ul class="list-disc pl-4">
                                 <li><span class="text-gray-500 cursor-not-allowed" title="Réservé aux administrateurs">Basculer une collection en V2 beta</span></li>
+                                <li><span class="text-gray-500 cursor-not-allowed" title="Réservé aux administrateurs">Rattacher les traducteurs aux fiches auteurs</span></li>
                                 <li><span class="text-gray-500 cursor-not-allowed" title="Réservé aux administrateurs">Recompter les œuvres et traductions des auteurs</span></li>
                             </ul>
                         @endif

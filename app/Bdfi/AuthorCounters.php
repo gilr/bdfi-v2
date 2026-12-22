@@ -34,7 +34,7 @@ final class AuthorCounters
         }
 
         foreach (array_chunk($ids, 500) as $chunk) {
-            self::update('id IN (' . implode(',', $chunk) . ')');
+            self::update($chunk);
         }
     }
 
@@ -79,17 +79,47 @@ final class AuthorCounters
             ->get()->all();
     }
 
-    private static function update(?string $where): int
+    /**
+     * Comptage groupé (deux requêtes), puis écriture des seules fiches dont une valeur change.
+     *
+     * @param int[]|null $ids null : toutes les fiches
+     */
+    private static function update(?array $ids): int
     {
-        $titles = self::TITLES;
-        $translations = self::TRANSLATIONS;
-        $where = $where !== null ? " AND {$where}" : '';
+        $titles = self::count('author_title', $ids);
+        $translations = self::count('title_translator', $ids);
 
-        // Seules les fiches dont une valeur change sont écrites
-        $changed = DB::update("UPDATE authors SET titles_count = {$titles}, translations_count = {$translations}
-            WHERE (titles_count <> {$titles} OR translations_count <> {$translations}){$where}");
-        $changed += DB::update("UPDATE authors SET is_author = 1 WHERE is_author = 0 AND titles_count > 0{$where}");
+        $changes = [];
+        $authors = DB::table('authors')->when($ids !== null, fn ($q) => $q->whereIn('id', $ids))
+            ->get(['id', 'is_author', 'titles_count', 'translations_count']);
+        foreach ($authors as $author) {
+            $new = [$titles[$author->id] ?? 0, $translations[$author->id] ?? 0, $author->is_author || isset($titles[$author->id])];
+            if ($new !== [(int) $author->titles_count, (int) $author->translations_count, (bool) $author->is_author]) {
+                $changes[json_encode($new)][] = $author->id;
+            }
+        }
+
+        $changed = 0;
+        foreach ($changes as $values => $authorIds) {
+            [$titlesCount, $translationsCount, $isAuthor] = json_decode($values);
+            foreach (array_chunk($authorIds, 500) as $chunk) {
+                $changed += DB::table('authors')->whereIn('id', $chunk)->update([
+                    'titles_count' => $titlesCount, 'translations_count' => $translationsCount, 'is_author' => $isAuthor,
+                ]);
+            }
+        }
 
         return $changed;
+    }
+
+    /** @return array<int, int> id de la fiche => nombre d'œuvres non supprimées reliées par cette table */
+    private static function count(string $table, ?array $ids): array
+    {
+        return DB::table("$table AS l")->join('titles AS t', 't.id', '=', 'l.title_id')
+            ->whereNull('l.deleted_at')->whereNull('t.deleted_at')
+            ->when($ids !== null, fn ($q) => $q->whereIn('l.author_id', $ids))
+            ->groupBy('l.author_id')
+            ->selectRaw('l.author_id, COUNT(DISTINCT l.title_id) AS n')
+            ->pluck('n', 'author_id')->map(fn ($n) => (int) $n)->all();
     }
 }

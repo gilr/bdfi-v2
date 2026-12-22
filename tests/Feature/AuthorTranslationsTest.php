@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Author;
 use App\Models\Country;
+use App\Models\Publication;
 use App\Models\Title;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -115,7 +116,13 @@ class AuthorTranslationsTest extends TestCase
 
         // Avec une œuvre : la bibliographie s'ouvre d'abord
         $this->title('Son roman', null, by: $collon);
-        $this->get('/auteurs/' . $collon->slug)->assertSee('checked="checked" id="tab1"', false)->assertSee('Traductions (25)');
+        $collon->publications()->attach(Publication::create([
+            'status' => 'paru', 'name' => 'Son livre', 'type' => 'roman', 'support' => 'papier', 'format' => 'inconnu',
+            'approximate_parution' => '2020-05-00', 'is_genre' => 'oui', 'genre_stat' => 'sf', 'target_audience' => 'inconnu',
+            'isbn' => '?', 'is_verified' => false,
+        ]), ['role' => 'author']);
+        $this->get('/auteurs/' . $collon->slug)->assertSee('checked="checked" id="tab1"', false)
+            ->assertSeeInOrder(['for="tab1">Bibliographie', 'for="tab2">Galerie', 'for="tab4">Traductions (25)'], false);
     }
 
     public function test_number_of_queries_does_not_grow_with_translations(): void

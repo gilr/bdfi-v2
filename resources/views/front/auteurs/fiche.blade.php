@@ -369,13 +369,13 @@
             <input class='rad' type="radio" name="tabs" checked="checked" id="tab1" />
             <label for="tab1">Bibliographie</label>
         @endif
-        @if ($hasTranslations)
-            <input class='rad' type="radio" name="tabs" @checked(! $hasBiblio) id="tab4" />
-            <label for="tab4">Traductions ({{ count($traductions) }})</label>
-        @endif
         @if ($hasGallery)
             <input class='rad' type="radio" name="tabs" id="tab2" />
             <label for="tab2">Galerie</label>
+        @endif
+        @if ($hasTranslations)
+            <input class='rad' type="radio" name="tabs" @checked(! $hasBiblio) id="tab4" />
+            <label for="tab4">Traductions ({{ count($traductions) }})</label>
         @endif
         @if($laureats && (count($laureats) !== 0))
             <input class='rad' type="radio" name="tabs" id="tab3" />

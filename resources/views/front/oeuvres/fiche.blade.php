@@ -54,7 +54,7 @@
 
     @if ((auth()->user() && auth()->user()->hasGuestRole()) || ($results->translators))
         <div class='text-base'>
-            Traduction : <span class='font-semibold'>{{ normalizeTraducteurs($results->translators) }}</span>
+            Traduction : <x-front.traducteurs :title="$results" />
         </div>
     @endif
 

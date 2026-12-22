@@ -511,90 +511,9 @@ function normalizeCopyright($info) {
     return $info;
 }
 
-function normalizeTraducteurs($info) {
-    $info = preg_replace('/ \+ /', ', ', $info);
-    $info = preg_replace('/ & /', ', ', $info);
-    $info = preg_replace('/ et /', ', ', $info);
-//   $info = str_replace(' + ', ', ', $info);
-//   $info = str_replace(' & ', ', ', $info);
-//   $info = str_replace(' et ', ', ', $info);
-
-    $trads = explode(', ', $info);
-    $new_trads = array();
-    foreach ($trads as $trad) {
-        $new_trad = reverseName($trad);
-        array_push($new_trads, $new_trad);
-    }
-    $result = implode(', ', $new_trads);
-
-    // non utile car déjà en amont
-    // return oem2utf($result);
-    return $result;
-}
-
-// Note: The function reverse_name and oem2utf ne
 function oem2utf($chaine) {
     $win = iconv('CP437', 'UTF-8', $chaine);
     return $win;
-}
-
-function reverseName($info)
-{
-    // Trim the string to remove spaces from the beginning and end
-   $info = trim($info);
-   $info = preg_replace('/ +$/', '', $info);
-   $info = preg_replace('/^ +/', '', $info);
-
-   $mots = explode(' ', $info);
-   $count = count($mots);
-   if ($count == 1)
-   {
-      $result = ucfirst(strtolower($info));
-   }
-   else
-   {
-      //TODO
-      // On répète 4 fois (le max de "nom" actuel dans ma base) / ou pour chaque morceau de nom pour simplifier :
-      // Si le premier morceau de nom fait partie du nom, le décaler en fin
-      for ($i=0 ; $i<$count ; $i++) {
-         if (isName($morceau = array_shift($mots)) == 0)
-         {
-            array_unshift($mots, ucfirst(strtolower($morceau)));
-         }
-         else
-         {
-            array_push($mots, ucfirst(strtolower($morceau)));
-         }
-      }
-      $result = implode(' ', $mots);
-   }
-
-   // ... Et mettre en majuscule toute lettre qui suit un "-".
-   return capitalizeAfterDash($result);
-}
-
-function capitalizeAfterDash($string) {
-    // Utilisation de la fonction preg_replace_callback pour trouver les tirets et la lettre suivante
-    return preg_replace_callback('/-(.)/', function($matches) {
-        // strtoupper convertit la lettre en majuscule
-        return '-' . strtoupper($matches[1]);
-    }, $string);
-}
-
-function isName($info)
-{
-    // Si le nom fait deux lettres, toutes deux majuscules
-    // ... ou si le nom fait plus de deux, avec la première et la troisième majuscule
-    if ((strlen($info) == 2) &&
-        ($info[0] >= 'A') && ($info[0] <= 'Z') &&
-        ($info[1] >= 'A') && ($info[1] <= 'Z')) {
-        return 1;
-    } elseif ((strlen($info) > 2) &&
-        ($info[0] >= 'A') && ($info[0] <= 'Z') &&
-        ($info[2] >= 'A') && ($info[2] <= 'Z')) {
-        return 1;
-    }
-    return 0;
 }
 
 /*

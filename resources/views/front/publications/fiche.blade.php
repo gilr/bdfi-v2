@@ -162,7 +162,7 @@
     @if (isset($results->titles[0]))
         @if (($results->titles[0]->translators) && ($results->titles[0]->translators != "?"))
             <div class='text-base'>
-                Traduction : <span class='font-semibold'>{{ normalizeTraducteurs($results->titles[0]->translators) }}</span>
+                Traduction : <x-front.traducteurs :title="$results->titles[0]" />
             </div>
         @endif
     @endif

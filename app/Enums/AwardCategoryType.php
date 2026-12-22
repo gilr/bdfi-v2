@@ -26,7 +26,7 @@ enum AwardCategoryType: string implements HasLabel {
             self::ROMAN      => 'Roman',
             self::NOVELLA    => 'Novella / Court roman',
             self::NOUVELLE   => 'Nouvelle',
-            self::TEXTE      => 'Oeuvre / Texte / ouvrage',
+            self::TEXTE      => 'Oeuvre / Texte / Publication',
             self::ANTHOLOGIE => 'Anthologie',
             self::RECUEIL    => 'Recueil',
             self::SPECIAL    => 'Prix spécial',

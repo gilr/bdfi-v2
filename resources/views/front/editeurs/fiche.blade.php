@@ -68,7 +68,7 @@
     @if((count($results->collections)) || (count($results->publicationsWithoutCollection)))
         <hr class="mx-24 my-2 border-dotted border-purple-800"/>
         <div class='text-base'>
-            <span class='font-semibold '>Accès aux publications par collection ou ensemble d'ouvrages :</span>
+            <span class='font-semibold '>Accès aux publications par collection ou ensemble :</span>
         </div>
     @endif
 
@@ -107,7 +107,7 @@
                 @endif
             @if(count($results->publicationsWithoutCollection))
                 <div class='ml-2 md:ml-8'>
-                    <a class='border-b border-dotted border-purple-700 hover:text-purple-700 focus:text-purple-900' href='/editeurs/{{ $results->slug }}/hc'><i> Ouvrages hors collection et regroupement</i></a>
+                    <a class='border-b border-dotted border-purple-700 hover:text-purple-700 focus:text-purple-900' href='/editeurs/{{ $results->slug }}/hc'><i> Publications hors collection et regroupement</i></a>
                 </div>
             @endif
         </div>
@@ -148,7 +148,7 @@
 
         @if(count($results->publicationsWithoutCollection))
             <div class='ml-2 md:ml-8'>
-                <a class='border-b border-dotted border-purple-700 hover:text-purple-700 focus:text-purple-900' href='/editeurs/{{ $results->slug }}/hc'><i> Ouvrages hors collections et groupes</i></a>
+                <a class='border-b border-dotted border-purple-700 hover:text-purple-700 focus:text-purple-900' href='/editeurs/{{ $results->slug }}/hc'><i> Publications hors collections et groupements</i></a>
             </div>
         @endif
     @endif
@@ -156,7 +156,7 @@
     @if(count($publications))
         <div class='text-base pt-4'>
             @if(count($results->publications) < 25)
-                <span class='font-semibold'>Les ouvrages de l'éditeur :</span>
+                <span class='font-semibold'>Les publications de l'éditeur :</span>
                 <div class="flex flex-wrap">
                     @foreach ($results->publications as $publication)
                         <x-front.couv-galerie :publication="$publication" />

@@ -19,7 +19,7 @@ class CollectionController extends Controller
 {
     public $context = [
         'area'     => 'collections',
-        'title'    => 'Collections',
+        'title'    => 'Collections, ensembles de publications',
         'extended' => 'aux variantes de noms et éditeurs',
         'icon'     => 'collection.png',
         'filament' => 'collections',
@@ -72,9 +72,10 @@ class CollectionController extends Controller
 
         if ($large !== "on")
         {
-            // Recherche simple
+            // Recherche simple -- Uniquement les collections et ensembles de plus haut niveau
             $results = Collection::where(function($query) use($text) {
-                    $query->where('name', 'like', '%' . $text .'%');
+                    $query->where('name', 'like', '%' . $text .'%')
+                    ->whereNull('parent_id');
                 })
                 ->orderBy('name', 'asc')
                 ->with(['publisher', 'publisher2', 'publisher3'])
@@ -123,8 +124,10 @@ class CollectionController extends Controller
 
         if ((strlen($initial) == 1) && ctype_alpha($initial))
         {
+            // Uniquement les collections et ensembles de plus haut niveau
             $this->context['page'] = 'Index ' . strtoupper($initial);
             $results = Collection::where('name', 'like', $initial.'%')
+                ->whereNull('parent_id')
                 ->orderBy('name', 'asc')
                 ->with(['publisher', 'publisher2', 'publisher3'])
                 ->simplePaginate($pagin)
@@ -134,8 +137,10 @@ class CollectionController extends Controller
         }
         else if ((strlen($initial) == 1) && ctype_digit($initial))
         {
+            // Uniquement les collections et ensembles de plus haut niveau
             $this->context['page'] = 'Index ' . strtoupper($initial);
             $results = Collection::whereBetween('name', ['0','9'])
+                ->whereNull('parent_id')
                 ->orderBy('name', 'asc')
                 ->with(['publisher', 'publisher2', 'publisher3'])
                 ->simplePaginate($pagin)

@@ -12,7 +12,7 @@
     </div>
 
     <div class='text-base p-4 m-4 bg-sky-100 self-center border border-blue-400'>
-        Cette page présente la liste des collections et sélections d'ouvrages incluses dans la version courante V2 bêta ({{ $taux_remplissage }}% de la V1)</b>
+        Cette page présente la liste des collections et groupements de publications inclus dans la version courante V2 bêta ({{ $taux_remplissage }}% de la V1)</b>
     </div>
 
     <div class=' columns-1 md:columns-2 xl:columns-3 text-base px-2 mx-2 md:mx-12 lg:mx-24 self-center sm:w-10/12'>

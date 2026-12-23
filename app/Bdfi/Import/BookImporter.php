@@ -3,6 +3,7 @@
 namespace App\Bdfi\Import;
 
 use App\Bdfi\AuthorCounters;
+use App\Bdfi\Translators\TranslatorEditor;
 use App\Enums\AudienceTarget;
 use App\Enums\CycleType;
 use App\Enums\GenreStat;
@@ -41,6 +42,8 @@ final class BookImporter
         'cycles_missing_parent' => [],
         // {type, id, label} : ids du fichier qui ne correspondaient plus (recherche par nom appliquée)
         'id_mismatches' => [],
+        // nom => titres créés : traducteurs restés sans fiche (aucune fiche n'est créée pour eux)
+        'unlinked_translators' => [],
         // {id, title, slug} : publications créées (commitées), dans l'ordre du fichier
         'created' => []];
 
@@ -222,9 +225,25 @@ final class BookImporter
             $title = Title::create($this->titleAttributes($text, $book));
             $title->authors()->attach($authorIds);                  // author_title
             AuthorCounters::refresh($authorIds);
+            $this->noteUnlinkedTranslators($title);
         }
 
         return $title;
+    }
+
+    /** Les traducteurs reconnus sont rattachés à la création du titre (Title::booted) ; les autres restent en texte */
+    private function noteUnlinkedTranslators(Title $title): void
+    {
+        if (blank($title->translators)) {
+            return;
+        }
+
+        foreach (TranslatorEditor::entries($title) as $entry) {
+            if ($entry['author_id'] === null && $entry['text'] !== null) {
+                $this->stats['unlinked_translators'][$entry['text']][] = $title->name;
+                $this->ui->warn("  Traducteur sans fiche : {$entry['text']} (« {$title->name} »)");
+            }
+        }
     }
 
     /**

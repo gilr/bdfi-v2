@@ -106,6 +106,7 @@ class ImportBooks extends Command
 
         $this->renderCyclesMissingParent($stats['cycles_missing_parent']);
         $this->renderIdMismatches($stats['id_mismatches']);
+        $this->renderList('Traducteurs sans fiche, gardés en texte (voir le rapport « Contrôle des traducteurs »)', array_keys($stats['unlinked_translators']));
 
         return $stats['aborted'] ? self::FAILURE : self::SUCCESS;
     }
@@ -215,6 +216,8 @@ class ImportBooks extends Command
         $this->renderList('Titres qui seraient créés', array_map(
             fn ($t) => $t['title'] . ' (' . implode(', ', $t['authors']) . ')', array_values($r->newTitles)));
         $this->renderList('Cycles qui seraient créés', array_values($r->newCycles));
+        $this->renderList('Traducteurs à vérifier (l\'import ne crée pas de fiche)', array_map(
+            fn ($t) => "{$t['name']} : {$t['issue']} — livre(s) #" . implode(', #', $t['books']), array_values($r->translatorIssues)));
         $this->renderCyclesMissingParent($r->cyclesMissingParent);
         $this->renderIdMismatches($r->idMismatches);
         $this->renderList('Publications qui seraient ajoutées', array_map(

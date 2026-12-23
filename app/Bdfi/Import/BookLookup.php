@@ -3,12 +3,14 @@
 namespace App\Bdfi\Import;
 
 use App\Enums\PublicationFormat;
+use App\Bdfi\Translators\TranslatorIdentity;
 use App\Models\Author;
 use App\Models\Collection;
 use App\Models\Cycle;
 use App\Models\Publication;
 use App\Models\Publisher;
 use App\Models\Title;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
 /**
  * Règles de recherche en base, UNIQUE source de vérité pour BookImporter ET BookAnalyzer.
@@ -22,6 +24,14 @@ final class BookLookup
 {
     /** @var array<string, int> clé d'auteur => id en base (auteurs trouvés seulement), pour publicationExistsWithoutIsbn */
     private array $authorIdCache = [];
+
+    private ?TranslatorIdentity $translatorIdentity = null;
+
+    /** Comparaison des traducteurs (fiches chargées une seule fois pour tout le fichier) */
+    public function translatorIdentity(): TranslatorIdentity
+    {
+        return $this->translatorIdentity ??= new TranslatorIdentity();
+    }
 
     public static function norm(?string $value): string
     {
@@ -168,7 +178,7 @@ final class BookLookup
 
         if (($id = self::id($text['title_id'] ?? null)) !== null) {
             $expected = collect($authorIds)->sort()->values()->all();
-            $title = $this->titleQuery($name, $titleVo, $translators, $type)->whereKey($id)->with('authors:id')->first();
+            $title = $this->sameTranslators($this->titleQuery($name, $titleVo, $translators, $type)->whereKey($id)->with('authors:id')->get(), $translators)->first();
 
             if ($title && $title->authors->pluck('id')->sort()->values()->all() === $expected) {
                 return $title;
@@ -465,7 +475,7 @@ final class BookLookup
     }
 
     /**
-     * Titre existant : même libellé, même titre original, mêmes traducteurs, même type (un roman et le
+     * Titre existant : même libellé, même titre original, mêmes traducteurs (personnes et étapes), même type (un roman et le
      * recueil/omnibus qui le reprend sous le même nom et les mêmes auteurs restent deux titres distincts),
      * et associé EXACTEMENT à cet ensemble d'auteurs (comme le faisait le Perl : une autre traduction est
      * un autre titre). Un texte sans auteur (section, chronique...) n'est jamais rapproché d'un titre existant.
@@ -479,19 +489,37 @@ final class BookLookup
 
         $expected = collect($authorIds)->sort()->values()->all();
 
-        return $this->titleQuery($title, $titleVo, $translators, $type)
+        $candidates = $this->titleQuery($title, $titleVo, $translators, $type)
             ->whereHas('authors', fn ($q) => $q->whereIn('authors.id', $expected))
             ->with('authors:id')
-            ->get()
+            ->get();
+
+        return $this->sameTranslators($candidates, $translators)
             ->first(fn (Title $t) => $t->authors->pluck('id')->sort()->values()->all() === $expected);
     }
 
-    /** Critères d'identité d'un titre, hors auteurs : libellé, titre VO, traducteurs (vide = vide), type (vide = ignoré) */
+    /**
+     * Titres dont les traducteurs sont les mêmes (mêmes personnes, mêmes étapes), quelle que soit l'écriture ;
+     * d'abord ceux dont le libellé est exactement le même.
+     *
+     * @param EloquentCollection<int, Title> $titles
+     */
+    private function sameTranslators(EloquentCollection $titles, string $translators): EloquentCollection
+    {
+        return $titles
+            ->filter(fn (Title $t) => self::norm($t->translators) === $translators || $this->translatorIdentity()->same($t->translators, $translators))
+            ->sortBy(fn (Title $t) => self::norm($t->translators) === $translators ? 0 : 1)
+            ->values();
+    }
+
+    /** Critères d'identité d'un titre, hors auteurs : libellé, titre VO, traducteurs (vide = vide ; sinon voir sameTranslators), type (vide = ignoré) */
     private function titleQuery(string $title, string $titleVo, string $translators, string $type = '')
     {
         return Title::where('name', $title)
             ->where(fn ($q) => self::equalsOrEmpty($q, 'title_vo', $titleVo))
-            ->where(fn ($q) => self::equalsOrEmpty($q, 'translators', $translators))
+            ->when($translators === '',
+                fn ($q) => $q->where(fn ($q) => self::equalsOrEmpty($q, 'translators', '')),
+                fn ($q) => $q->where('translators', '<>', ''))
             ->when($type !== '', fn ($q) => $q->where('type', $type));
     }
 

@@ -100,12 +100,16 @@ final class BookAnalyzer
                     sort($keys);
                     // Identité d'un titre : libellé, auteurs, titre original, traducteurs ; un texte sans auteur est toujours nouveau
                     $identity = BookLookup::key($titleName) . '|' . implode(',', $keys)
-                        . '|' . BookLookup::key($titleVo) . '|' . BookLookup::key($translators)
+                        . '|' . BookLookup::key($titleVo) . '|' . $this->lookup->translatorIdentity()->key($translators)
                         . ($keys === [] ? "|#{$n}-{$textIndex}" : '');
                     $r->newTitles[$identity] ??= [
                         'title'   => $titleName,
                         'authors' => $info['labels'],
                     ];
+                    foreach ($this->lookup->translatorIdentity()->issues($translators) as $name => $issue) {
+                        $r->translatorIssues[$name] ??= ['name' => (string) $name, 'issue' => $issue, 'books' => []];
+                        $r->translatorIssues[$name]['books'][$n] = $n;
+                    }
                 }
 
                 foreach (BookLookup::series($text) as $serie) {

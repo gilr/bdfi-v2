@@ -2,6 +2,7 @@
 
 namespace App\Bdfi\Export;
 
+use App\Bdfi\Translators\TranslatorCredits;
 use App\Bdfi\Import\SigleAliases;
 use App\Models\Collection;
 use App\Models\Publication;
@@ -22,7 +23,7 @@ final class BookExporter
 {
     private const RELATIONS = [
         'publisher', 'collections', 'authors', 'reprints', 'first_edition',
-        'titles' => ['authors', 'cycles'],
+        'titles' => ['authors', 'cycles', 'translatorAuthors'],
     ];
 
     /**
@@ -259,7 +260,7 @@ final class BookExporter
                 'num_serie' => self::str($c->pivot->number),
             ])->values()->all(),
             'type_texte'    => self::value($t->type),
-            'traducteurs'   => self::str($t->translators),
+            'traducteurs'   => TranslatorCredits::label($t),
             'est_genre'     => self::value($t->is_genre),
             'novellisation' => self::value($t->is_novelization),
             'genre'         => self::value($t->genre_stat),

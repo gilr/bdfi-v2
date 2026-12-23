@@ -43,6 +43,28 @@ final class TranslatorCredits
     }
 
     /**
+     * Libellé donné par les liaisons : chaque personne reliée sous le nom de sa fiche ; un « ? » ou un nom sans
+     * fiche reste tel quel. Aucune requête si translatorAuthors est chargé.
+     */
+    public static function label(Title $title): string
+    {
+        $stages = TranslatorLabel::parse($title->translators);
+        if ($stages === []) {
+            return (string) $title->translators;
+        }
+
+        $linked = [];
+        foreach ($title->translatorAuthors as $author) {
+            $linked[$author->pivot->stage . '.' . $author->pivot->order] = TranslatorEditor::labelName($author);
+        }
+
+        return implode(' + ', array_map(
+            fn ($names, $s) => implode(' & ', array_map(
+                fn ($name, $n) => $linked[($s + 1) . '.' . ($n + 1)] ?? $name['inherited'] ?? $name['raw'], $names, array_keys($names))),
+            $stages, array_keys($stages)));
+    }
+
+    /**
      * Part d'une personne dans la traduction d'une œuvre, pour sa page.
      *
      * @param int[] $ids la fiche de la personne, et celles de ses signatures

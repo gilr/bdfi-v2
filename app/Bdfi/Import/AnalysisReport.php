@@ -29,6 +29,12 @@ final class AnalysisReport
     public array $newCycles = [];
 
     /**
+     * Traducteurs des titres à créer sans fiche certaine : absents, ambigus ou approchants (l'import ne crée pas de fiche).
+     * @var array<string, array{name: string, issue: string, books: int[]}> nom => ce qui se passera
+     */
+    public array $translatorIssues = [];
+
+    /**
      * Cycles existant en base sans parent, alors que le fichier leur en indique un (information seulement).
      * @var array<string, array{cycle: string, parent: string, id: int, books: int[]}> clé => cycle
      */
@@ -63,6 +69,7 @@ final class AnalysisReport
             'newAuthors'          => $list($this->newAuthors),
             'newTitles'           => $list($this->newTitles),
             'newCycles'           => $list($this->newCycles),
+            'translatorIssues'    => $list($this->translatorIssues),
             'cyclesMissingParent' => array_values($this->cyclesMissingParent),
             'idMismatches'        => $this->idMismatches,
             'newPublications'     => $list($this->newPublications, keepKeys: true),   // clés = n° de livre

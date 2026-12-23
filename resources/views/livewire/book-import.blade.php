@@ -112,6 +112,18 @@
                 </ul>
             @endif
 
+            @if ($s['unlinked_translators'] ?? [])
+                <div class="font-semibold text-yellow-800 mt-2">Traducteurs sans fiche, {{ $result['dryRun'] ? 'qui resteraient' : 'restés' }} en texte ({{ count($s['unlinked_translators']) }})</div>
+                <ul class="list-disc pl-6 text-sm">
+                    @foreach ($s['unlinked_translators'] as $name => $titles)
+                        <li>{{ $name }} : {{ implode(', ', array_slice($titles, 0, 5)) }}{{ count($titles) > 5 ? '…' : '' }}</li>
+                    @endforeach
+                </ul>
+                @if (!$result['dryRun'])
+                    <x-admin.link lien="/admin/rapports/traducteurs-controle">Créer les fiches dans le rapport « Contrôle des traducteurs »</x-admin.link>
+                @endif
+            @endif
+
             @if ($s['cycles_missing_parent'])
                 <div class="font-semibold text-yellow-800 mt-2">Cycles en base sans parent, alors que le fichier en indique un (non modifiés)</div>
                 <ul class="list-disc pl-6 text-sm">

@@ -143,6 +143,22 @@
                 </div>
             @endif
 
+            {{-- Traducteurs sans fiche certaine --}}
+            @if ($r['translatorIssues']['count'] ?? 0)
+                <div>
+                    <div class="font-semibold text-yellow-800 mt-2">Traducteurs à vérifier ({{ $r['translatorIssues']['count'] }})</div>
+                    <div class="text-sm">L'import ne crée pas de fiche : un nom sans fiche reste en texte. Corrigez une faute de frappe dans le fichier avant l'import ; pour un nouveau traducteur, sa fiche se crée ensuite en un clic dans le rapport « Contrôle des traducteurs ».</div>
+                    <ul class="list-disc pl-6 text-sm">
+                        @foreach ($r['translatorIssues']['items'] as $t)
+                            <li>{{ $t['name'] }} : {{ $t['issue'] }} — livre(s) #{{ implode(', #', array_slice($t['books'], 0, 10)) }}{{ count($t['books']) > 10 ? '…' : '' }}</li>
+                        @endforeach
+                        @if ($r['translatorIssues']['count'] > count($r['translatorIssues']['items']))
+                            <li>… et {{ $r['translatorIssues']['count'] - count($r['translatorIssues']['items']) }} autre(s)</li>
+                        @endif
+                    </ul>
+                </div>
+            @endif
+
             {{-- Listes repliables --}}
             @foreach ([
                 'newAuthors'      => 'Auteurs qui seraient créés',

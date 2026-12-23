@@ -3,6 +3,7 @@
 namespace App\Bdfi\Export;
 
 use App\Bdfi\Import\BookLookup;
+use App\Bdfi\Translators\TranslatorIdentity;
 
 /**
  * Compare deux listes de livres au format JSON canonique : celle produite par un converter
@@ -56,6 +57,7 @@ final class BookComparator
         [$pairs, $onlyInFile, $onlyInBase] = $this->match(array_values($fileBooks), array_values($baseBooks));
 
         $differences = [];
+        $translators = new TranslatorIdentity();
 
         foreach ($pairs as [$n, $fileBook, $baseBook]) {
             $a = $this->flatten($fileBook);
@@ -75,6 +77,11 @@ final class BookComparator
                 $vb = $b[$field] ?? '';
 
                 if ($va === $vb) {
+                    continue;
+                }
+
+                // L'export donne les noms des fiches : mêmes personnes, mêmes étapes => pas une différence
+                if (self::genericField($field) === 'sommaire.traducteurs' && $translators->same($va, $vb)) {
                     continue;
                 }
 

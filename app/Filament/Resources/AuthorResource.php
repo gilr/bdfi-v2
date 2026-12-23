@@ -154,7 +154,7 @@ class AuthorResource extends Resource
                             ->helperText('Temporaire - Pour lien avec la page BDFI, si elle existe. Forme "NOM Prénom", exemple "POE Edgar Allan".')
                             ->maxLength(64),
                         Forms\Components\Select::make('quality')
-                            ->label('Etat d\'avancement fiche')
+                            ->label('Avancement')
                             ->enum(QualityStatus::class)
                             ->options(QualityStatus::class)
                             ->default(QualityStatus::VIDE)
@@ -171,7 +171,7 @@ class AuthorResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('quality')
-                    ->label('Etat fiche')
+                    ->label('Avancement')
                     ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('fullName')
                     ->label('Nom complet'),

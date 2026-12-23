@@ -169,7 +169,7 @@ return [
         'is_visible'           => 'visibilité',
         'information'          => 'informations',
         'private'              => 'notes privées',
-        'quality'              => 'état de la fiche',
+        'quality'              => 'avancement',
         'status'               => 'statut',
         'type'                 => 'type',
         'cycle'                => 'cycle',

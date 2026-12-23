@@ -99,7 +99,7 @@ class PublisherResource extends Resource
                             ->maxLength(65535)
                             ->columnSpanFull(),
                         Forms\Components\Select::make('quality')
-                            ->label('Etat d\'avancement fiche')
+                            ->label('Avancement')
                             ->enum(QualityStatus::class)
                             ->options(QualityStatus::class)
                             ->default(QualityStatus::VIDE)
@@ -167,7 +167,7 @@ class PublisherResource extends Resource
                     ->sortable(),
                 Tables\Columns\TextColumn::make('quality')
                     ->toggleable(isToggledHiddenByDefault: true)
-                    ->label('Etat')
+                    ->label('Avancement')
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('created_at')

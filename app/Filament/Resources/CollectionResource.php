@@ -155,7 +155,7 @@ class CollectionResource extends Resource
                         ->maxLength(65535)
                         ->columnSpanFull(),
                     Forms\Components\Select::make('quality')
-                        ->label('Etat d\'avancement fiche')
+                        ->label('Avancement')
                         ->enum(QualityStatus::class)
                         ->options(QualityStatus::class)
                         ->default(QualityStatus::VIDE)

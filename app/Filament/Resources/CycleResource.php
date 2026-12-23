@@ -121,7 +121,7 @@ class CycleResource extends Resource
                             ->maxLength(65535)
                             ->columnSpanFull(),
                         Forms\Components\Select::make('quality')
-                            ->label('Etat d\'avancement fiche')
+                            ->label('Avancement')
                             ->enum(QualityStatus::class)
                             ->options(QualityStatus::class)
                             ->default(QualityStatus::VIDE)
@@ -170,7 +170,7 @@ class CycleResource extends Resource
                         return $record->parent_id <> 0;
                     }),
                 Tables\Columns\TextColumn::make('quality')
-                    ->label('Etat')
+                    ->label('Avancement')
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('created_at')

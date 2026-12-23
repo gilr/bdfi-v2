@@ -47,7 +47,7 @@ function BuildRecordInfo($filament, $area, $results): string
     }
     if (isset($results->quality))
     {
-        $recordInfo .= "<div class='px-2'>Qualité fiche  : <span class='font-semibold'>" . $results->quality->getLabel() . "</span></div>";
+        $recordInfo .= "<div class='px-2'>Avancement fiche : <span class='font-semibold'>" . $results->quality->getLabel() . "</span></div>";
     }
     if (isset($results->private))
     {

@@ -3,7 +3,7 @@
         Bloc "Informations fiche", pour tout utilisateur connecté :
         - simple inscrit : dates, et historique sans noms ni champs privés ;
         - contributeur : avec les noms ;
-        - invité et plus : en plus, le contenu de travail ($content : lien Filament, nom BDFI, qualité, notes privées...).
+        - invité et plus : en plus, le contenu de travail ($content : lien Filament, nom BDFI, avancement, notes privées...).
     --}}
     <div class='text-sm p-2 my-2 rounded-sm lg:mx-40 self-center border border-blue-400 w-11/12 bg-sky-100 text-blue-900 shadow-md shadow-sm shadow-blue-600'>
 

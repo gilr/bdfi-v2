@@ -32,6 +32,7 @@
                             <li><x-admin.link lien='rapports/publications-types-contenus'>Type de publication et contenu incohérents</x-admin.link> (critique : texte de niveau 0 incompatible avec le type ; cas « à examiner » en second tableau)</li>
                             <li><x-admin.link lien='rapports/publications-dates-textes'>Dates de textes incohérentes avec leurs publications</x-admin.link> (critique : 1ère parution française ou copyright postérieurs à une publication qui contient le texte)</li>
                             <li><x-admin.link lien='rapports/traducteurs-controle'>Contrôle des traducteurs</x-admin.link> (traducteurs non rattachés à une fiche, compteurs d'œuvres et de traductions faux, avec leur correction)</li>
+                            <li><x-admin.link lien='rapports/illustrateurs-ecritures'>Écritures des illustrateurs</x-admin.link> (noms inversés, textes abîmés, séparateurs, écritures différentes d'un même nom)</li>
                         </ul>
                     </div>
                     <div class="p-2 text-2xl border-b border-yellow-800">

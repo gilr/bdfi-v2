@@ -52,7 +52,7 @@ final class NameLookalikes
     }
 
     /** Une lettre d'écart, deux pour un nom long */
-    private static function close(string $a, string $b): bool
+    public static function close(string $a, string $b): bool
     {
         $length = min(strlen($a), strlen($b));
         if ($length < self::MIN_LENGTH || $a[0] !== $b[0] || abs(strlen($a) - strlen($b)) > 2) {

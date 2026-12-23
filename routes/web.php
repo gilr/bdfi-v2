@@ -208,6 +208,7 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
         Route::get('/admin/rapports/publications-types-contenus', [ReportController::class, 'getPublicationContentTypeErrors']);
         Route::get('/admin/rapports/collections-annees', [ReportController::class, 'getCollectionYearErrors']);
         Route::get('/admin/rapports/traducteurs-controle', function () { return view('admin/rapports/traducteurs-controle'); });
+        Route::get('/admin/rapports/illustrateurs-ecritures', [ReportController::class, 'getIllustratorSpellings']);
         Route::get('/admin/rapports/evenements-a-completer', [ReportController::class, 'getMissingEventOccurrences']);
         Route::post('/admin/rapports/evenements-a-completer/clore', [ReportController::class, 'closeEvent']);
         Route::get('/admin/rapports/anniversaires-fb-jour', [ReportController::class, 'getFbToday']);

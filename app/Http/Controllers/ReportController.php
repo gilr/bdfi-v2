@@ -9,6 +9,7 @@ use DB;
 use App\Models\Award;
 use App\Models\AwardCategory;
 use App\Models\Collection;
+use App\Models\Publication;
 use App\Models\Title;
 use App\Models\Event;
 use App\Enums\EventPeriodicity;
@@ -16,6 +17,7 @@ use App\Enums\TitleVariantType;
 use App\Bdfi\Reports\AuthorDateErrors;
 use App\Bdfi\Reports\CollectionsBadlyOrdered;
 use App\Bdfi\Reports\CollectionYearErrors;
+use App\Bdfi\Reports\IllustratorSpellings;
 use App\Bdfi\Reports\PublicationContentTypeErrors;
 use App\Bdfi\Reports\PublicationsWithoutContent;
 use App\Bdfi\Reports\PublicationTextDateErrors;
@@ -377,6 +379,18 @@ class ReportController extends Controller
     public function getCollectionYearErrors()
     {
         return view('admin/rapports/collections-annees', ['rows' => CollectionYearErrors::list()]);
+    }
+
+    /**
+     * Respond to request get /admin/rapports/illustrateurs-ecritures
+     * Voir App\Bdfi\Reports\IllustratorSpellings.
+     */
+    public function getIllustratorSpellings()
+    {
+        return view('admin/rapports/illustrateurs-ecritures', [
+            'report' => IllustratorSpellings::report(),
+            'names' => Publication::pluck('name', 'id'),
+        ]);
     }
 
     /**

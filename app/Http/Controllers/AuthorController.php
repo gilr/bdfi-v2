@@ -430,6 +430,7 @@ class AuthorController extends Controller
             'birth_date' => filled($validated['birth_date'] ?? null) ? $validated['birth_date'] : '0000-00-00',
             'date_death' => filled($validated['date_death'] ?? null) ? $validated['date_death'] : '0000-00-00',
             'is_pseudonym' => $request->boolean('is_pseudonym'),
+            'is_author' => ! $request->boolean('translator_only'),
             'quality' => 'vide',
             'is_visible' => true,
         ]);

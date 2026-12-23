@@ -125,8 +125,14 @@
 
                 <div class="flex flex-wrap items-center gap-2 mb-1">
                     <label for="is_pseudonym" class="w-32 font-semibold">Pseudonyme</label>
-                    <input type="checkbox" id="is_pseudonym" name="is_pseudonym" value="1" @checked(old('is_pseudonym'))>
+                    <input type="checkbox" class="rounded-sm" id="is_pseudonym" name="is_pseudonym" value="1" @checked(old('is_pseudonym'))>
                     <span class="text-xs text-gray-500">Les liens avec le ou les noms réels se font ensuite - si connus - dans Filament</span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <label for="translator_only" class="w-32 font-semibold">Traducteur seul</label>
+                    <input type="checkbox" class="rounded-sm" id="translator_only" name="translator_only" value="1" @checked(old('translator_only'))>
+                    <span class="text-xs text-gray-500">À cocher pour un traducteur sans œuvre à son nom : absent de l'index des auteurs. La fiche devient celle d'un auteur dès sa première œuvre</span>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 mb-1">
@@ -143,7 +149,7 @@
                 @if (session('duplicates') || old('homonym'))
                     <div class="flex flex-wrap items-center gap-2 mb-1 p-1 bg-yellow-100 rounded">
                         <label for="homonym" class="w-32 font-semibold">Homonyme</label>
-                        <input type="checkbox" id="homonym" name="homonym" value="1" @checked(old('homonym'))>
+                        <input type="checkbox" class="rounded-sm" id="homonym" name="homonym" value="1" @checked(old('homonym'))>
                         <span class="text-sm">Créer quand même : il s'agit d'un autre auteur portant le même nom</span>
                     </div>
                 @endif

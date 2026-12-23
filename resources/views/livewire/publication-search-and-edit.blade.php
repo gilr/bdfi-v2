@@ -103,7 +103,7 @@
                 <label for="isbn" class="w-32 font-semibold">ISBN</label>
                 <input id="isbn" wire:model="isbn" maxlength="18" class="w-48 border rounded bg-yellow-100 font-mono"
                        placeholder="978-2-..." @disabled($no_isbn)>
-                <label class="ml-2"><input type="checkbox" wire:model.live="no_isbn"> pas d'ISBN</label>
+                <label class="ml-2"><input type="checkbox" class="rounded-sm" wire:model.live="no_isbn"> pas d'ISBN</label>
                 <span class="text-xs text-gray-500">« pas d'ISBN » : ouvrage ancien, fanzine… (affiché n/a) ; laissé vide : ISBN inconnu</span>
             </div>
 
@@ -120,9 +120,9 @@
                         <option value="{{ $f->value }}">{{ $f->getLabel() }}</option>
                     @endforeach
                 </select>
-                <label class="ml-2"><input type="checkbox" wire:model="is_hardcover"> relié</label>
-                <label class="ml-2"><input type="checkbox" wire:model="has_dustjacket"> jaquette</label>
-                <label class="ml-2"><input type="checkbox" wire:model="has_coverflaps"> couverture à rabats</label>
+                <label class="ml-2"><input type="checkbox" class="rounded-sm" wire:model="is_hardcover"> relié</label>
+                <label class="ml-2"><input type="checkbox" class="rounded-sm" wire:model="has_dustjacket"> jaquette</label>
+                <label class="ml-2"><input type="checkbox" class="rounded-sm" wire:model="has_coverflaps"> couverture à rabats</label>
             </div>
             <div class="flex flex-wrap items-center gap-2 mb-2">
                 <label for="cover" class="w-32 font-semibold">Couverture</label>

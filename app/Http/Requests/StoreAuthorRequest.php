@@ -38,6 +38,7 @@ class StoreAuthorRequest extends FormRequest
             'birth_date'    => ['nullable', 'max:10', 'regex:' . self::DATE_REGEX],
             'date_death'    => ['nullable', 'max:10', 'regex:' . self::DATE_REGEX],
             'is_pseudonym'  => ['nullable', 'boolean'],
+            'translator_only' => ['nullable', 'boolean'],
             // Création malgré un auteur de même nom et prénom déjà en base (cf. AuthorController::store)
             'homonym'       => ['nullable', 'boolean'],
         ];

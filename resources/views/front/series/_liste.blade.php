@@ -9,7 +9,7 @@
 
 
 <div class='text-base'>
-    <input class='swap mx-4 my-1 accent-purple-200' type="checkbox" unchecked>Afficher les publications<br />
+    <input class='swap mx-4 my-1 rounded-sm' type="checkbox" unchecked>Afficher les publications<br />
             <span class='font-semibold'>Oeuvres liées à la série {{ ($results->full_name ?: $results->name) }} :</span>
             @foreach ($results->titles as $title)
                 @if (($title->parent_id == 0) && (!$title->is_serial))

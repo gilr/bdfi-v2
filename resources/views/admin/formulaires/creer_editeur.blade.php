@@ -128,7 +128,7 @@
                 @if (session('duplicates') || old('homonym'))
                     <div class="flex flex-wrap items-center gap-2 mb-1 p-1 bg-yellow-100 rounded">
                         <label for="homonym" class="w-32 font-semibold">Homonyme</label>
-                        <input type="checkbox" id="homonym" name="homonym" value="1" @checked(old('homonym'))>
+                        <input type="checkbox" class="rounded-sm" id="homonym" name="homonym" value="1" @checked(old('homonym'))>
                         <span class="text-sm">Créer quand même : il s'agit d'un autre éditeur portant le même nom</span>
                     </div>
                 @endif

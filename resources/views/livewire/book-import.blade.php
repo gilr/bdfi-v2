@@ -36,7 +36,7 @@
     @if ($mode === 'real' && !$this->realImportDone())
         <div class="mb-2 p-2 rounded bg-red-100 border border-red-700">
             <label>
-                <input type="checkbox" wire:model.live="confirmed">
+                <input type="checkbox" class="rounded-sm" wire:model.live="confirmed">
                 Je confirme l'écriture en base <b>{{ $this->environment['database'] }}</b> ({{ $this->environment['env'] }}).
             </label>
         </div>

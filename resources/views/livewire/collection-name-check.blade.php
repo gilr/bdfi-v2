@@ -34,7 +34,7 @@
     @if ($exact)
         <div class="flex flex-wrap items-center gap-2 mb-1 p-1 bg-yellow-100 rounded">
             <label for="homonym" class="w-32 font-semibold">Homonyme</label>
-            <input type="checkbox" id="homonym" name="homonym" value="1" wire:model="homonym">
+            <input type="checkbox" class="rounded-sm" id="homonym" name="homonym" value="1" wire:model="homonym">
             <span class="text-sm">Créer quand même : il s'agit d'une autre collection portant le même nom {{ $publisherId !== null ? 'chez ce même éditeur' : 'sans éditeur' }}</span>
         </div>
     @endif

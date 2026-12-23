@@ -55,10 +55,16 @@
 
             <div class="flex flex-wrap items-center gap-2 mb-2">
                 <label for="edit_is_pseudonym" class="w-32 font-semibold">Pseudonyme</label>
-                <input type="checkbox" id="edit_is_pseudonym" wire:model="is_pseudonym">
+                <input type="checkbox" class="rounded-sm" id="edit_is_pseudonym" wire:model="is_pseudonym">
                 <label for="edit_legal_name" class="font-semibold ml-2">Nom légal</label>
                 <input id="edit_legal_name" type="text" wire:model="legal_name" maxlength="128" class="w-64 border rounded bg-yellow-100 p-2"
                        placeholder="Si pseudonyme ou nom de plume">
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+                <label for="edit_translator_only" class="w-32 font-semibold">Traducteur seul</label>
+                <input type="checkbox" class="rounded-sm" id="edit_translator_only" wire:model="translator_only" @disabled($selectedPerson->titles_count > 0)>
+                <span class="text-xs text-gray-500">{{ $selectedPerson->titles_count > 0 ? 'Sans objet : cette personne a des œuvres à son nom' : "À cocher pour un traducteur sans œuvre à son nom : absent de l'index des auteurs" }}</span>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 mb-2">

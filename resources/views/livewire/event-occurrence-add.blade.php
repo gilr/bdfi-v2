@@ -86,7 +86,7 @@
                         @error('yearEnd') <span class="text-red-700 text-sm">{{ $message }}</span> @enderror
                     </label>
                     <label class="md:col-span-2 flex items-center gap-2">
-                        <input type="checkbox" wire:model="isFullScope" /> Imaginaire ET littérature
+                        <input type="checkbox" class="rounded-sm" wire:model="isFullScope" /> Imaginaire ET littérature
                     </label>
                     <label class="md:col-span-2">Description générale <span class="text-xs text-gray-500">(les informations propres à une édition vont dans l'occurrence)</span>
                         <textarea wire:model="eventInformation" rows="3" class="{{ $input }}"></textarea>
@@ -155,7 +155,7 @@
                     @error('place') <span class="text-red-700 text-sm">{{ $message }}</span> @enderror
                 </label>
                 <label class="md:col-span-2 flex items-center gap-2">
-                    <input type="checkbox" wire:model="isConfirmed" /> Dates confirmées
+                    <input type="checkbox" class="rounded-sm" wire:model="isConfirmed" /> Dates confirmées
                 </label>
                 <label class="md:col-span-2">Informations sur cette occurrence
                     <textarea wire:model="information" rows="3" class="{{ $input }}"></textarea>

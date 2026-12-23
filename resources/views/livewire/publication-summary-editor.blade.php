@@ -318,9 +318,9 @@
                         <select id="n_novel" wire:model="new.is_novelization" class="w-56 border rounded bg-yellow-100">
                             @foreach ($novelizations as $n) <option value="{{ $n->value }}">{{ $n->getLabel() }}</option> @endforeach
                         </select>
-                        <label class="ml-2"><input type="checkbox" wire:model="new.is_visible"> visible</label>
-                        <label class="ml-2"><input type="checkbox" wire:model="new.is_serial"> paru en feuilleton</label>
-                        <label class="ml-2"><input type="checkbox" wire:model="new.is_fullserial"> feuilleton complet</label>
+                        <label class="ml-2"><input type="checkbox" class="rounded-sm" wire:model="new.is_visible"> visible</label>
+                        <label class="ml-2"><input type="checkbox" class="rounded-sm" wire:model="new.is_serial"> paru en feuilleton</label>
+                        <label class="ml-2"><input type="checkbox" class="rounded-sm" wire:model="new.is_fullserial"> feuilleton complet</label>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 mb-1">
                         <label for="n_serial_info" class="w-32 font-semibold">Infos feuilleton</label>

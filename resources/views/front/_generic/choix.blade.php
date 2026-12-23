@@ -14,7 +14,7 @@
             Recherche
             <input class="px-2 border-2 border-green-500 rounded" type="text" name="s" placeholder='votre recherche...' autofocus value='{{ $text }}' required/>
             <label title="{{ $extended }}" class='border-b border-green-500 pl-1' for='large'>Recherche étendue</label>
-            <input title="{{ $extended }}" class="appearance-none checked:bg-emerald-200 px-2.5 py-1.5 border-2 border-green-500 rounded" id='large' name="m" @checked($large == "on") type="checkbox"/>
+            <input title="{{ $extended }}" class="rounded-sm" id='large' name="m" @checked($large == "on") type="checkbox"/>
             @includeIf('front.' . $area . '._recherche-options')
             <button class="px-2 bg-emerald-200 border-2 border-green-500 rounded" type="submit">Chercher</button>
 

@@ -38,7 +38,7 @@ $mancoCollections = $user->collections_en_cours->concat($user->collections_quasi
     {{-- Bascule : chaque changement recharge la page --}}
     <div class="pt-3">
         <label class="inline-flex items-center gap-2" style="cursor: pointer;">
-            <input type="checkbox" class="rounded border-blue-600 text-blue-600" @checked($withDamaged)
+            <input type="checkbox" class="rounded-sm" @checked($withDamaged)
                 onchange="window.location.href = '/user/mancoliste' + (this.checked ? '?abimes=1' : '')">
             Inclure les ouvrages possédés mais abîmés <x-front.display-icon-pub-damaged />
             @if ($withDamaged)

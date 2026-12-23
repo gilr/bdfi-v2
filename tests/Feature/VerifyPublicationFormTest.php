@@ -66,6 +66,6 @@ class VerifyPublicationFormTest extends TestCase
 
         Livewire::test(PublicationSearchAndVerify::class)
             ->call('selectPublication', $publication->id)
-            ->assertSeeHtml('<input type="checkbox" checked disabled> Vérifié');
+            ->assertSeeHtml('<input type="checkbox" class="rounded-sm" checked disabled> Vérifié');
     }
 }

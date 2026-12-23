@@ -44,7 +44,7 @@
                     @if ($allowsExtract)
                         <div class="flex flex-wrap items-center gap-2 mb-1">
                             <span class="w-40">Extrait</span>
-                            <label><input type="checkbox" name="new_title_extract" value="1" wire:model.live="newExtract"> extrait d'un texte plus long</label>
+                            <label><input type="checkbox" class="rounded-sm" name="new_title_extract" value="1" wire:model.live="newExtract"> extrait d'un texte plus long</label>
                             <span class="text-xs text-gray-500">À rattacher ensuite à son texte complet dans le formulaire des variantes.</span>
                         </div>
                     @endif

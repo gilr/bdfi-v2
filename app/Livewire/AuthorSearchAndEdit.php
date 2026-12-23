@@ -24,6 +24,7 @@ class AuthorSearchAndEdit extends Component
     public $country_id = null;
     public $gender = '';
     public $is_pseudonym = false;
+    public $translator_only = false;
     public $birth_date = '';
     public $birthplace = '';
     public $date_death = '';
@@ -58,6 +59,7 @@ class AuthorSearchAndEdit extends Component
             $this->country_id = $this->selectedPerson->country_id;
             $this->gender = $this->selectedPerson->gender?->value ?? $this->selectedPerson->gender;
             $this->is_pseudonym = (bool) $this->selectedPerson->is_pseudonym;
+            $this->translator_only = ! $this->selectedPerson->is_author;
             $this->birth_date = $this->selectedPerson->birth_date;
             $this->birthplace = $this->selectedPerson->birthplace;
             $this->date_death = $this->selectedPerson->date_death;
@@ -79,6 +81,7 @@ class AuthorSearchAndEdit extends Component
             'country_id'    => ['required', 'integer', 'exists:countries,id'],
             'gender'        => [\Illuminate\Validation\Rule::enum(AuthorGender::class)],
             'is_pseudonym'  => ['nullable', 'boolean'],
+            'translator_only' => ['nullable', 'boolean'],
             'birth_date'    => ['nullable', 'max:10', 'regex:' . self::DATE_REGEX],
             'birthplace'    => ['nullable', 'max:64'],
             'date_death'    => ['nullable', 'max:10', 'regex:' . self::DATE_REGEX],
@@ -99,6 +102,8 @@ class AuthorSearchAndEdit extends Component
                 'country_id' => $this->country_id,
                 'gender' => $this->gender,
                 'is_pseudonym' => (bool) $this->is_pseudonym,
+                // Une personne qui a une œuvre est toujours auteur
+                'is_author' => ! $this->translator_only || $this->selectedPerson->titles()->exists(),
                 'birth_date' => filled($this->birth_date) ? $this->birth_date : '0000-00-00',
                 'birthplace' => $this->birthplace,
                 'date_death' => filled($this->date_death) ? $this->date_death : '0000-00-00',
@@ -120,6 +125,7 @@ class AuthorSearchAndEdit extends Component
         $this->country_id = null;
         $this->gender = '';
         $this->is_pseudonym = false;
+        $this->translator_only = false;
         $this->birth_date = '';
         $this->birthplace = '';
         $this->date_death = '';

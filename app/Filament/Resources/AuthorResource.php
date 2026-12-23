@@ -91,6 +91,13 @@ class AuthorResource extends Resource
                             ->onColor('success')
                             ->offColor('warning')
                             ->required(),
+                        Forms\Components\Toggle::make('is_author')
+                            ->label('Auteur d\'oeuvres (si décoché : traducteur seulement, absent de l\'index des auteurs)')
+                            ->helperText('Toujours coché dès que la personne a une oeuvre à son nom.')
+                            ->onColor('success')
+                            ->offColor('warning')
+                            ->default(true)
+                            ->disabled(fn (?Author $record) => $record?->titles()->exists() ?? false),
                         Forms\Components\Select::make('gender')
                             ->label('H/F & co')
                             ->enum(AuthorGender::class)

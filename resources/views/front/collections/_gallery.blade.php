@@ -10,7 +10,7 @@
 input.swap ~ div .reed { display: none; }
 input.swap:checked ~ div .reed { display: block; }
 </style>
-<input class='swap mx-4 my-1 accent-purple-200' type="checkbox" checked>Afficher les nouvelles éditions dans la collection<br />
+<input class='swap mx-4 my-1 rounded-sm' type="checkbox" checked>Afficher les nouvelles éditions dans la collection<br />
 @endif
 
 <div class="flex flex-wrap">

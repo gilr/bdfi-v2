@@ -50,7 +50,7 @@
                     </div>
                     <div class="p-2">
                         <span>
-                            <input type="checkbox" name="icon" class="bg-blue-200" {{ Auth::user()->with_icons ? "checked" : "" }} /> Avec icones (menu, titres de zone) si la case est cochée. Décocher pour les retirer.
+                            <input type="checkbox" name="icon" class="rounded-sm" {{ Auth::user()->with_icons ? "checked" : "" }} /> Avec icones (menu, titres de zone) si la case est cochée. Décocher pour les retirer.
                         </span>
                     </div>
                     <div class="px-2 pt-4 text-lg sm:text-2xl border-b border-blue-800">
@@ -58,7 +58,7 @@
                     </div>
                     <div class="p-2">
                         <span>
-                            <input type="checkbox" name="bib" class="bg-blue-200" {{ Auth::user()->gestion_biblio ? "checked" : "" }} /> Gestion activée  si cochée
+                            <input type="checkbox" name="bib" class="rounded-sm" {{ Auth::user()->gestion_biblio ? "checked" : "" }} /> Gestion activée  si cochée
                         </span>
                     </div>
                     <div class='hidden sm:block'>

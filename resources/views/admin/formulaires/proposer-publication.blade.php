@@ -115,15 +115,15 @@
                     <label for="isbn" class="w-32 font-semibold">ISBN</label>
                     <input id="isbn" name="isbn" value="{{ old('isbn') }}" maxlength="18" class="w-48 border rounded bg-yellow-100 font-mono"
                            placeholder="978-2-...">
-                    <label class="ml-2"><input type="checkbox" name="no_isbn" value="1" @checked(old('no_isbn'))> pas d'ISBN</label>
+                    <label class="ml-2"><input type="checkbox" class="rounded-sm" name="no_isbn" value="1" @checked(old('no_isbn'))> pas d'ISBN</label>
                     <span class="text-xs text-gray-500">« pas d'ISBN » : ouvrage ancien, fanzine… ; laissé vide : ISBN inconnu</span>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 mb-2">
                     <span class="w-32 font-semibold">Physique</span>
-                    <label><input type="checkbox" name="is_hardcover" value="1" @checked(old('is_hardcover'))> relié</label>
-                    <label class="ml-2"><input type="checkbox" name="has_dustjacket" value="1" @checked(old('has_dustjacket'))> jaquette</label>
-                    <label class="ml-2"><input type="checkbox" name="has_coverflaps" value="1" @checked(old('has_coverflaps'))> couverture à rabats</label>
+                    <label><input type="checkbox" class="rounded-sm" name="is_hardcover" value="1" @checked(old('is_hardcover'))> relié</label>
+                    <label class="ml-2"><input type="checkbox" class="rounded-sm" name="has_dustjacket" value="1" @checked(old('has_dustjacket'))> jaquette</label>
+                    <label class="ml-2"><input type="checkbox" class="rounded-sm" name="has_coverflaps" value="1" @checked(old('has_coverflaps'))> couverture à rabats</label>
                 </div>
 
                 <div class="mb-1">

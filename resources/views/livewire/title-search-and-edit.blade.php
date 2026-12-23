@@ -106,9 +106,9 @@
 
             <div class="flex flex-wrap items-center gap-2 mb-1">
                 <span class="w-32 font-semibold">Options</span>
-                <label><input type="checkbox" wire:model="is_visible"> visible</label>
-                <label class="ml-2"><input type="checkbox" wire:model="is_serial"> paru en feuilleton</label>
-                <label class="ml-2"><input type="checkbox" wire:model="is_fullserial"> feuilleton complet</label>
+                <label><input type="checkbox" class="rounded-sm" wire:model="is_visible"> visible</label>
+                <label class="ml-2"><input type="checkbox" class="rounded-sm" wire:model="is_serial"> paru en feuilleton</label>
+                <label class="ml-2"><input type="checkbox" class="rounded-sm" wire:model="is_fullserial"> feuilleton complet</label>
             </div>
             <div class="flex flex-wrap items-center gap-2 mb-2">
                 <label for="serial_info" class="w-32 font-semibold">Infos feuilleton</label>

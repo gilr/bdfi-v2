@@ -72,7 +72,7 @@ class TranslatorZoneTest extends TestCase
             ->assertSee('action="' . route('traducteurs.search') . '"', false)
             ->assertSee('<link rel="canonical" href="' . url("/auteurs/{$this->both->slug}") . '">', false)
             // Traductions avant la bibliographie ; cotraducteur dans la zone, auteur de l'œuvre chez les auteurs
-            ->assertSeeInOrder(['Traductions :', 'Traduit à deux', 'Son roman'])
+            ->assertSeeInOrder(['<span>Traductions</span>', 'Traduit à deux', '<span>Bibliographie</span>', 'Son roman'], false)
             ->assertSee("/traducteurs/{$this->translator->slug}", false)
             ->assertSee("/auteurs/{$this->writer->slug}", false);
     }
@@ -80,7 +80,7 @@ class TranslatorZoneTest extends TestCase
     public function test_authors_zone_is_unchanged(): void
     {
         $this->get("/auteurs/{$this->both->slug}")->assertOk()
-            ->assertSeeInOrder(['Son roman', 'Traductions :', 'Traduit à deux'])
+            ->assertSeeInOrder(['<span>Bibliographie</span>', 'Son roman', '<span>Traductions</span>', 'Traduit à deux'], false)
             ->assertSee("/auteurs/{$this->translator->slug}", false)
             ->assertDontSee('/traducteurs', false)
             ->assertDontSee('rel="canonical"', false);

@@ -57,7 +57,7 @@ class AuthorTranslationsTest extends TestCase
         $this->title("L'Étoile rousse", 'ROSENTHAL Mary', by: $brackett);
 
         $text = $this->text($rosenthal);
-        $this->assertStringContainsString("Traductions : Romans et courts romans : L'Étoile rousse (1974) - Leigh Brackett", $text);
+        $this->assertStringContainsString("Traductions Romans et courts romans : L'Étoile rousse (1974) - Leigh Brackett", $text);
         $this->assertStringNotContainsString('Afficher les publications', $text);
         $this->assertStringNotContainsString('révision', $text);
 

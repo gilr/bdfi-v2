@@ -300,30 +300,39 @@
 
     @includeWhen ($hasTranslations && $inTranslators, 'front.auteurs._traductions-section')
 
-    @if ($hasBiblio)
+    @if ($hasBiblio && ($bibliofull->isNotEmpty() || ! $hasTranslations))
     <div class='grid grid-cols-1 mx-2 sm:ml-5 sm:mr-2 md:ml-10 md:mr-4 px-2 sm:pl-5 sm:pr-2 md:pl-10 md:pr-4'>
-        @include ('front.auteurs._biblio')
+        <x-front.titre-bloc>Bibliographie</x-front.titre-bloc>
+        @include ('front.auteurs._biblio', ['withDocuments' => false])
     </div>
     @endif
 
     @includeWhen ($hasTranslations && ! $inTranslators, 'front.auteurs._traductions-section')
 
+    @if ($results->publications->isNotEmpty())
     <div class='grid grid-cols-1 mx-2 sm:ml-5 sm:mr-2 md:ml-10 md:mr-4 px-2 sm:pl-5 sm:pr-2 md:pl-10 md:pr-4'>
-        @if(count($results->publications) !== 0)
-            <div class='text-base pt-4'>
-                <span class='font-semibold'>Galerie :</span>
-                @include ('front.auteurs._gallery')
-            </div>
-        @endif
+        <x-front.titre-bloc>Galerie</x-front.titre-bloc>
+        @include ('front.auteurs._gallery')
     </div>
+    @endif
+
+    @if ($laureats)
     <div class='grid grid-cols-1 mx-2 sm:ml-5 sm:mr-2 md:ml-10 md:mr-4 px-2 sm:pl-5 sm:pr-2 md:pl-10 md:pr-4'>
-        @if($laureats && (count($laureats) !== 0))
-            <div class='text-base pt-2'>
-                <span class='font-semibold'>Prix décernés :</span>
-                @include ('front.auteurs._prix')
-            </div>
-        @endif
+        <x-front.titre-bloc>Récompenses</x-front.titre-bloc>
+        <div class='text-base'>
+            @include ('front.auteurs._prix')
+        </div>
     </div>
+    @endif
+
+    @if ($results->writtenDocuments->isNotEmpty() || $results->aboutDocument)
+    <div class='grid grid-cols-1 mx-2 sm:ml-5 sm:mr-2 md:ml-10 md:mr-4 px-2 sm:pl-5 sm:pr-2 md:pl-10 md:pr-4'>
+        <x-front.titre-bloc>Documents</x-front.titre-bloc>
+        <div class='text-base'>
+            @include ('front.auteurs._documents')
+        </div>
+    </div>
+    @endif
 @else
     <!--- Sinon, affichage en onglets !-->
     <style>

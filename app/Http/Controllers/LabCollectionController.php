@@ -71,6 +71,12 @@ class LabCollectionController extends Controller
             $form = self::DEFAULT_FORM;
         }
 
+        // Liste détaillée (front.collections._mix) : textes, cycles et traducteurs chargés en une fois,
+        // et non ligne par ligne. La forme actuelle ne s'en sert pas.
+        if ($form !== self::DEFAULT_FORM) {
+            $results->publications->load(['titles.cycles', 'titles.translatorAuthors']);
+        }
+
         // Contexte de la zone collections (habillage du site, menu d'index...)
         $context = (new CollectionController())->context;
         $context['page'] = $results->name;

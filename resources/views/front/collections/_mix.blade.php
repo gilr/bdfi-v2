@@ -5,6 +5,15 @@
     @include('front.partials.zoom-scripts')
 @endpush
 
+{{--
+    Partiel utilisé en zone Labs seulement.
+    Textes et images de toutes les publications sont affichés d'un coup : compter environ une seconde pour 100 publications
+    (mesure en local), donc problématique pour les grandes collections (Anticipation, Présence du futur...).
+    À ne valider qu'après l'étude d'une pagination.
+    Le contrôleur doit charger d'avance titles.cycles et titles.translatorAuthors (voir LabCollectionController::page),
+    sinon chaque publication ajoute plusieurs requêtes.
+--}}
+
 @foreach ($results->publications->chunk(8) as $publications)
     @foreach ($publications as $publication)
         <div class='ml-2 md:ml-8'>
@@ -43,6 +52,9 @@
                     @endif
                 </span>
             @endif
+            {{-- Aperçu du rendu (Labs seulement), à revoir avant tout usage public : titles[0] est le premier texte du sommaire,
+                 qui peut manquer (erreur sur cette ligne) ou être une préface ou un autre paratexte. Il faudra prendre
+                 le contenu principal (niveau 0, en général de même nom que la publication), ici comme pour le cycle et les traducteurs. --}}
             ({{ $publication->titles[0]->title_vo != NULL ? $publication->titles[0]->title_vo ." " : ""}}{{ StrDateformat($publication->titles[0]->copyright) }})
 
             @if (isset($publication->titles[0]))

@@ -23,6 +23,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\StatController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LabCollectionController;
+use App\Http\Controllers\TranslatorController;
 
 /*
 |--------------------------------------------------------------------------
@@ -51,6 +52,12 @@ Route::middleware(['public.maintenance'])->group(function () {
     Route::get('/auteurs/pays/', [AuthorController::class, 'index_pays']);
     Route::get('/auteurs/pays/{name}', [AuthorController::class, 'pays']);          // TBD --> SLUG pays
     Route::get('/auteurs/{slug}', [AuthorController::class, 'page']);
+
+    // Zone Traducteurs : mêmes fiches que les auteurs, dans leur propre zone (index, recherche, fil d'Ariane)
+    Route::get('/traducteurs', [TranslatorController::class, 'welcome'])->name('traducteurs');
+    Route::get('/traducteurs/search/', [TranslatorController::class, 'search'])->name('traducteurs.search');
+    Route::get('/traducteurs/index/{i}', [TranslatorController::class, 'index']);
+    Route::get('/traducteurs/{slug}', [TranslatorController::class, 'page']);
 
     // Zone convenstions, salons et autres évènements...
     // A revoir pour évènement générique, et édition particulière année X --> split table

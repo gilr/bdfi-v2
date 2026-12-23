@@ -26,6 +26,21 @@ class AuthorController extends Controller
         'digit'    => 0
     ];
 
+    /** Fiches de la zone : accueil, index et adresse incomplète (redéfini par la zone traducteurs) */
+    protected function zoneAuthors()
+    {
+        return Author::authors();
+    }
+
+    /** @return array{0: bool, 1: bool} chercher parmi les auteurs d'œuvres, parmi les traducteurs */
+    protected function searchScopes(Request $request): array
+    {
+        // Cases « œuvres » (o) et « traductions » (t) ; aucune des deux (barre d'index, ancienne adresse) : œuvres
+        $translations = $request->input('t') === 'on';
+
+        return [$request->input('o') === 'on' || ! $translations, $translations];
+    }
+
     /**
      * Accueil de la zone
      */
@@ -76,9 +91,7 @@ class AuthorController extends Controller
         $text = $request->input('s');
         $large = $request->input('m');
 
-        // Cases « œuvres » (o) et « traductions » (t) ; aucune des deux (barre d'index, ancienne adresse) : œuvres
-        $translations = $request->input('t') === 'on';
-        $works = $request->input('o') === 'on' || ! $translations;
+        [$works, $translations] = $this->searchScopes($request);
 
         $results = Author::where(function ($query) use ($works, $translations) {
             if ($works) {
@@ -131,7 +144,7 @@ class AuthorController extends Controller
         $this->context['page'] = 'Index ' . strtoupper($initial);
         if ((strlen($initial) == 1) && ctype_alpha($initial))
         {
-            $results = Author::authors()->where('is_visible', 1)
+            $results = $this->zoneAuthors()->where('is_visible', 1)
                 ->where('name', 'like', $initial.'%')
                 ->orderBy('name', 'asc')
                 ->simplePaginate($pagin)
@@ -141,8 +154,8 @@ class AuthorController extends Controller
         }
         else
         {
-            $request->session()->flash('warning', 'Vous semblez vous être perdu dans un lieu dédié aux initiales, mais avec une initiale non constituée d\'une lettre unique ("'.$initial.'" ?!). Vous avez pris des risques. Pour le coup, vous êtes renvoyé directement vers l\'accueil de la zone auteurs...');
-            return redirect('auteurs');
+            $request->session()->flash('warning', 'Vous semblez vous être perdu dans un lieu dédié aux initiales, mais avec une initiale non constituée d\'une lettre unique ("'.$initial.'" ?!). Vous avez pris des risques. Pour le coup, vous êtes renvoyé directement vers l\'accueil de la zone ' . $this->context['area'] . '...');
+            return redirect($this->context['area']);
         }
     }
 
@@ -276,6 +289,12 @@ class AuthorController extends Controller
                             ->orderBy('copyright')->orderBy('name')
                             ->get();
 
+            // Zone traducteurs : une personne sans traduction n'a que sa page auteur
+            if ($this->context['area'] === 'traducteurs' && $traductions->isEmpty())
+            {
+                return redirect('auteurs/' . $results->slug);
+            }
+
             // Détermination des autres pseudonymes de la ou des auteurs "références"
             $autres_pseudos = NULL;
             if ($results->referencesCount > 0)
@@ -311,14 +330,14 @@ class AuthorController extends Controller
         {
             // /auteurs/{i}
             // Une caractère seul est passé  => on renvoit sur l'initiale
-            $request->session()->flash('warning', 'L\'URL utilisée ("/auteurs/'.$text.'")ne correspond pas à l\'URL des index ("/series/auteurs/'.$text.'"), mais comme on est sympa, on a travaillé pour vous rediriger sur l\'index adéquat. Hop.');
-            return redirect("auteurs/index/$text");
+            $request->session()->flash('warning', 'L\'URL utilisée ("/'.$this->context['area'].'/'.$text.'") ne correspond pas à l\'URL des index ("/'.$this->context['area'].'/index/'.$text.'"), mais comme on est sympa, on a travaillé pour vous rediriger sur l\'index adéquat. Hop.');
+            return redirect($this->context['area'] . "/index/$text");
         }
         else
         {
             // /auteurs/{pattern}
             // Recherche de tous les auteurs avec le pattern fourni
-            $results = Author::authors()->where('is_visible', 1)->where(function($query) use($text) {
+            $results = $this->zoneAuthors()->where('is_visible', 1)->where(function($query) use($text) {
                                 $this->whereNameMatches($query, $text);
                             })
                             ->orderBy('name', 'asc')
@@ -326,8 +345,8 @@ class AuthorController extends Controller
 
             if ($results->count() == 0) {
                 // Aucun résultat, redirection vers l'accueil auteurs
-                $request->session()->flash('warning', 'Le nom ou l\'extrait de nom demandé ("' . $text . '") n\'est pas trouvé. Vous avez été redirigé sur l\'accueil de la zone auteurs.');
-                return redirect('auteurs');
+                $request->session()->flash('warning', 'Le nom ou l\'extrait de nom demandé ("' . $text . '") n\'est pas trouvé. Vous avez été redirigé sur l\'accueil de la zone ' . $this->context['area'] . '.');
+                return redirect($this->context['area']);
             }
             else if($results->count() == 1)
             {
@@ -337,7 +356,7 @@ class AuthorController extends Controller
                 if (strtolower($text) != strtolower($author->name)) {
                     $request->session()->flash('warning', 'Le nom demandé ("' . $text . '") n\'existe pas exactement sous cette forme. Mais comme chez BDFI on est cool, on a fouillé un peu et on vous a trouvé un résultat possible. Essayez quand même d\'indiquer un nom exact la prochaine fois, ou passez par le moteur de recherche.');
                 }
-                return redirect('auteurs/' . $author->slug);
+                return redirect($this->context['area'] . '/' . $author->slug);
             }
             else
             {

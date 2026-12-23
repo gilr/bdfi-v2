@@ -24,13 +24,13 @@
 
                 @if ($role['revision'])
                     @if ($role['original'])
-                        <span class='italic'>- révision de la traduction {{ preg_match('/^[aeiouàâäéèêëîïôöùûüœ]/iu', $role['original'][0]['name']) ? "d'" : 'de ' }}</span><x-front.noms-traducteurs :names="$role['original']" />
+                        <span class='italic'>- révision de la traduction {{ preg_match('/^[aeiouàâäéèêëîïôöùûüœ]/iu', $role['original'][0]['name']) ? "d'" : 'de ' }}</span><x-front.noms-traducteurs :names="$role['original']" :zone="$area" />
                     @else
                         <span class='italic'>- révision d'une traduction non créditée</span>
                     @endif
                 @endif
                 @if ($role['with'])
-                    <span class='italic'>- avec</span> <x-front.noms-traducteurs :names="$role['with']" />
+                    <span class='italic'>- avec</span> <x-front.noms-traducteurs :names="$role['with']" :zone="$area" />
                 @endif
                 @if ($role['as'] !== '' && $role['as'] !== $results->firstNameFirst)
                     <span class='italic'>- sous le nom {{ $role['as'] }}</span>

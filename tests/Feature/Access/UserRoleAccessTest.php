@@ -56,7 +56,7 @@ class UserRoleAccessTest extends AccessTestCase
 
     public function test_user_can_access_public_zones(): void
     {
-        foreach (['/', '/auteurs', '/publications', '/oeuvres', '/series', '/collections',
+        foreach (['/', '/auteurs', '/traducteurs', '/publications', '/oeuvres', '/series', '/collections',
                   '/editeurs', '/prix', '/stats', '/site'] as $uri) {
             $this->get($uri)->assertOk();
         }

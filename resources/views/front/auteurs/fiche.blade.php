@@ -1,3 +1,10 @@
+{{-- Fiche commune aux zones auteurs et traducteurs : dans la seconde, les traductions passent en premier --}}
+@php
+    $inTranslators = $area === 'traducteurs';
+    // Zone traducteurs : on y reste pour les noms qui ont des traductions, et pour le nom principal d'une signature,
+    // dont la fiche reprend les traductions
+    $personLink = fn ($person, $isReference = false) => ($inTranslators && ($isReference || $person->translations_count > 0) ? '/traducteurs/' : '/auteurs/') . $person->slug;
+@endphp
 <div class='grid grid-cols-1 lg:grid-cols-2 gap-0 lg:gap-0.5 bg-gradient-to-b from-yellow-400 via-pink-500 to-purple-500 mx-2 sm:ml-5 sm:mr-2 md:ml-10 md:mr-4'>
 
     {{--  --> 1. Pas de renvoi : la signature n'est pas attachée à une ou plusieurs références --}}
@@ -54,14 +61,14 @@
                     @if (!$loop->first)
                         ,
                     @endif
-                    <a class='text-red-800 border-b border-dotted border-purple-700 hover:text-purple-700' href='/auteurs/{{ $reference->slug }}'>{{ $reference->firstNameFirst }}</a>
+                    <a class='text-red-800 border-b border-dotted border-purple-700 hover:text-purple-700' href='{{ $personLink($reference, true) }}'>{{ $reference->firstNameFirst }}</a>
                 @endforeach
             @endif
 
             @if($autres_pseudos && count($autres_pseudos) !== 0)
                 @foreach ($autres_pseudos as $autre)
                         ,
-                    <a class='text-red-800 border-b border-dotted border-purple-700 hover:text-purple-700' href='/auteurs/{{ $autre->slug }}'>{{ $autre->firstNameFirst }}</a>
+                    <a class='text-red-800 border-b border-dotted border-purple-700 hover:text-purple-700' href='{{ $personLink($autre) }}'>{{ $autre->firstNameFirst }}</a>
                 @endforeach
             @endif
 
@@ -70,7 +77,7 @@
                     @if (!$loop->first)
                         ,
                     @endif
-                    <a class='text-red-800 border-b border-dotted border-purple-700 hover:text-purple-700' href='/auteurs/{{ $signature->slug }}'>{{ $signature->firstNameFirst }}</a>
+                    <a class='text-red-800 border-b border-dotted border-purple-700 hover:text-purple-700' href='{{ $personLink($signature) }}'>{{ $signature->firstNameFirst }}</a>
                 @endforeach
             @endif
             </div>
@@ -82,13 +89,13 @@
                     @if (!$loop->first)
                         ,
                     @endif
-                    <a class='text-red-800 border-b border-dotted border-purple-700 hover:text-purple-700' href='/auteurs/{{ $relation->slug }}'>{{ $relation->firstNameFirst }}</a> ({{ $relation->pivot->relationship_type->reverse_relationship }})
+                    <a class='text-red-800 border-b border-dotted border-purple-700 hover:text-purple-700' href='{{ $personLink($relation) }}'>{{ $relation->firstNameFirst }}</a> ({{ $relation->pivot->relationship_type->reverse_relationship }})
                 @endforeach
                 @foreach ($results->inverserelations as $relation)
                     @if (!$loop->first || $results->relationsCount !== 0)
                         ,
                     @endif
-                    <a class='text-red-800 border-b border-dotted border-purple-700 hover:text-purple-700' href='/auteurs/{{ $relation->slug }}'>{{ $relation->firstNameFirst }}</a> ({{ $relation->pivot->relationship_type->relationship }})
+                    <a class='text-red-800 border-b border-dotted border-purple-700 hover:text-purple-700' href='{{ $personLink($relation) }}'>{{ $relation->firstNameFirst }}</a> ({{ $relation->pivot->relationship_type->relationship }})
                 @endforeach
             </div>
         @endif
@@ -212,7 +219,7 @@
         <div class='text-base ml-2 my-2'>
             @foreach ($results->references as $auteur)
             <div>
-                &rarr; <a class='text-red-800 border-b border-dotted border-purple-700 hover:text-purple-700' href='/auteurs/{{ $auteur->slug }}'>{{ $auteur->firstNameFirst }}</a> -
+                &rarr; <a class='text-red-800 border-b border-dotted border-purple-700 hover:text-purple-700' href='{{ $personLink($auteur, true) }}'>{{ $auteur->firstNameFirst }}</a> -
                 <span class='font-semibold'>
                     <a class='border-b border-dotted border-purple-700 hover:text-purple-700' href='/auteurs/pays/{{ $auteur->country->name }}'>{{ $auteur->country->name }}</a>
                 </span>
@@ -227,7 +234,7 @@
                     @if (!$loop->first)
                         ,
                     @endif
-                    <a class='text-red-800 border-b border-dotted border-purple-700 hover:text-purple-700' href='/auteurs/{{ $autre->slug }}'>{{ $autre->firstNameFirst }}</a></span>
+                    <a class='text-red-800 border-b border-dotted border-purple-700 hover:text-purple-700' href='{{ $personLink($autre) }}'>{{ $autre->firstNameFirst }}</a></span>
                 @endforeach
             </div>
         @endif
@@ -291,22 +298,15 @@
 @if(count($results->titles) + count($laureats) + count($traductions) < 25)
     <!--- Si moins de 25, affichage à plat !-->
 
+    @includeWhen ($hasTranslations && $inTranslators, 'front.auteurs._traductions-section')
+
     @if ($hasBiblio)
     <div class='grid grid-cols-1 mx-2 sm:ml-5 sm:mr-2 md:ml-10 md:mr-4 px-2 sm:pl-5 sm:pr-2 md:pl-10 md:pr-4'>
         @include ('front.auteurs._biblio')
     </div>
     @endif
 
-    @if ($hasTranslations)
-    <div class='grid grid-cols-1 mx-2 sm:ml-5 sm:mr-2 md:ml-10 md:mr-4 px-2 sm:pl-5 sm:pr-2 md:pl-10 md:pr-4'>
-        <div class='text-base pt-4'>
-            <span class='font-semibold'>Traductions :</span>
-            <div class='ml-2'>
-                @include ('front.auteurs._traductions')
-            </div>
-        </div>
-    </div>
-    @endif
+    @includeWhen ($hasTranslations && ! $inTranslators, 'front.auteurs._traductions-section')
 
     <div class='grid grid-cols-1 mx-2 sm:ml-5 sm:mr-2 md:ml-10 md:mr-4 px-2 sm:pl-5 sm:pr-2 md:pl-10 md:pr-4'>
         @if(count($results->publications) !== 0)
@@ -369,7 +369,7 @@
 
     <div class='block pt-2 mx-2 sm:ml-5 sm:mr-2 md:ml-10 md:mr-4'>
         @if ($hasBiblio)
-            <input class='rad' type="radio" name="tabs" checked="checked" id="tab1" />
+            <input class='rad' type="radio" name="tabs" {!! $inTranslators ? '' : 'checked="checked"' !!} id="tab1" />
             <label for="tab1">Bibliographie</label>
         @endif
         @if ($hasGallery)
@@ -377,7 +377,7 @@
             <label for="tab2">Galerie</label>
         @endif
         @if ($hasTranslations)
-            <input class='rad' type="radio" name="tabs" @checked(! $hasBiblio) id="tab4" />
+            <input class='rad' type="radio" name="tabs" @checked($inTranslators || ! $hasBiblio) id="tab4" />
             <label for="tab4">Traductions ({{ count($traductions) }})</label>
         @endif
         @if($laureats && (count($laureats) !== 0))

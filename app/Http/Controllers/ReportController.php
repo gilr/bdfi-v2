@@ -19,7 +19,6 @@ use App\Bdfi\Reports\PublicationContentTypeErrors;
 use App\Bdfi\Reports\PublicationsWithoutContent;
 use App\Bdfi\Reports\PublicationTextDateErrors;
 use App\Bdfi\Reports\TitleDateErrors;
-use App\Bdfi\Reports\TranslatorLinkPreview;
 use App\Bdfi\TitleSimilarity;
 use App\Bdfi\Reports\VariantErrors;
 use App\Bdfi\VariantDates;
@@ -277,15 +276,6 @@ class ReportController extends Controller
         $certain = $certain->values();
 
         return view('admin/rapports/doublons-textes', compact('certain', 'probable'));
-    }
-
-    /**
-     * Respond to request get /admin/rapports/traducteurs-rattachement
-     * Rattachement des traducteurs à blanc : rien n'est écrit en base (voir TranslatorLinkPreview).
-     */
-    public function getTranslatorLinkPreview()
-    {
-        return view('admin/rapports/traducteurs-rattachement', TranslatorLinkPreview::build());
     }
 
     /**

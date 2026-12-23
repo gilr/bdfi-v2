@@ -32,7 +32,6 @@
                             <li><x-admin.link lien='rapports/publications-types-contenus'>Type de publication et contenu incohérents</x-admin.link> (critique : texte de niveau 0 incompatible avec le type ; cas « à examiner » en second tableau)</li>
                             <li><x-admin.link lien='rapports/publications-dates-textes'>Publications datées avant un de leurs textes</x-admin.link> (critique : avant la 1ère parution française ou le copyright du texte)</li>
                             <li><x-admin.link lien='rapports/traducteurs-controle'>Contrôle des traducteurs</x-admin.link> (traducteurs non rattachés à une fiche, compteurs d'œuvres et de traductions faux, avec leur correction)</li>
-                            <li><x-admin.link lien='rapports/traducteurs-rattachement'>Rattachement des traducteurs, à blanc</x-admin.link> (chantier traducteurs : ce que donnerait le passage du champ texte à des liens vers les fiches auteurs, sans rien modifier)</li>
                         </ul>
                     </div>
                     <div class="p-2 text-2xl border-b border-yellow-800">

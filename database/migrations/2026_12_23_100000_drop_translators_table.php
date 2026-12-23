@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
  * Traducteurs, étape 13 (première partie) : la table "translators" n'est plus utilisée, les traducteurs sont des
  * fiches de la table auteurs reliées par "title_translator".
  *
- * Script SQL équivalent : database/sql/2026_12_drop_translators.sql ; sans effet là où il a déjà été joué.
+ * Déjà jouée sur les trois bases par un script SQL équivalent, retiré depuis : sans effet là où la table n'existe plus.
  */
 return new class extends Migration
 {

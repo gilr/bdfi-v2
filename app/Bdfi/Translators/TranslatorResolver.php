@@ -3,8 +3,8 @@
 namespace App\Bdfi\Translators;
 
 /**
- * Fiche auteur à laquelle correspond un nom de traducteur découpé par TranslatorLabel : règles communes
- * au rapport à blanc (TranslatorLinkPreview) et au rattachement (TranslatorLinker).
+ * Fiche auteur à laquelle correspond un nom de traducteur découpé par TranslatorLabel : règles du
+ * rattachement (TranslatorLinker).
  */
 final class TranslatorResolver
 {

@@ -204,7 +204,6 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
         Route::get('/admin/rapports/textes-dates', [ReportController::class, 'getTitleDateErrors']);
         Route::get('/admin/rapports/publications-dates-textes', [ReportController::class, 'getPublicationTextDateErrors']);
         Route::get('/admin/rapports/publications-types-contenus', [ReportController::class, 'getPublicationContentTypeErrors']);
-        Route::get('/admin/rapports/traducteurs-rattachement', [ReportController::class, 'getTranslatorLinkPreview']);
         Route::get('/admin/rapports/traducteurs-controle', function () { return view('admin/rapports/traducteurs-controle'); });
         Route::get('/admin/rapports/evenements-a-completer', [ReportController::class, 'getMissingEventOccurrences']);
         Route::post('/admin/rapports/evenements-a-completer/clore', [ReportController::class, 'closeEvent']);

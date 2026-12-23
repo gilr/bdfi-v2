@@ -203,6 +203,9 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
         Route::get('/admin/rapports/publications-sans-contenu', [ReportController::class, 'getPublicationsWithoutContent']);
         Route::get('/admin/rapports/textes-dates', [ReportController::class, 'getTitleDateErrors']);
         Route::get('/admin/rapports/publications-dates-textes', [ReportController::class, 'getPublicationTextDateErrors']);
+        // Corrections : routes ouvertes, actions réservées aux membres (contrôle dans le contrôleur)
+        Route::post('/admin/rapports/publications-dates-textes/corriger-traduits', [ReportController::class, 'fixTranslatedTitleDates']);
+        Route::post('/admin/rapports/publications-dates-textes/dater-texte', [ReportController::class, 'fixUntranslatedTitleDate']);
         Route::get('/admin/rapports/publications-types-contenus', [ReportController::class, 'getPublicationContentTypeErrors']);
         Route::get('/admin/rapports/collections-annees', [ReportController::class, 'getCollectionYearErrors']);
         Route::get('/admin/rapports/traducteurs-controle', function () { return view('admin/rapports/traducteurs-controle'); });

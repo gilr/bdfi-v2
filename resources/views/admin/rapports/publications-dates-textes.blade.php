@@ -1,3 +1,10 @@
+@php
+    $kinds = App\Bdfi\Reports\PublicationTextDateErrors::class;
+    $untranslated = $byKind->get($kinds::UNTRANSLATED, collect());
+    $translated = $byKind->get($kinds::TRANSLATED, collect());
+    $translatedCopyright = $byKind->get($kinds::TRANSLATED_COPYRIGHT, collect());
+    $fixable = count($plan['dates']);
+@endphp
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
@@ -6,6 +13,8 @@
             Publications datées avant leurs textes
         </h2>
     </x-slot>
+
+    <x-admin.discovery-notice :allowed="auth()->user()->hasMemberRole()" />
 
     <div class="pb-6">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
@@ -21,46 +30,52 @@
             </div>
 
             <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg p-4">
+                @if (session('status'))
+                    <div class="p-2 mb-2 border border-green-800 bg-green-100 rounded">{{ session('status') }}</div>
+                @endif
+                @if (session('error'))
+                    <div class="p-2 mb-2 border border-red-800 bg-red-100 rounded">{{ session('error') }}</div>
+                @endif
+
                 @if (count($rows) === 0)
                     <div class="p-2 bg-green-100 border border-green-800 rounded">Aucune incohérence détectée.</div>
-                @else
-                    <table class="table-auto border-collapse border border-blue-800 w-full text-sm">
-                        <thead>
-                            <tr class="bg-blue-50">
-                                <th class="p-1">Publication</th>
-                                <th class="p-1">Texte</th>
-                                <th class="p-1">Incohérence</th>
-                                <th class="p-1">Correction</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($rows as $r)
-                                <tr class="border border-blue-500">
-                                    <td class="py-1 px-2 border border-blue-500">
-                                        <span class="font-semibold">{{ $r->publication }}</span>
-                                        <span class="text-xs text-gray-500">#{{ $r->publication_id }}</span><br />
-                                        <span class="text-xs italic text-red-700">{{ $r->publisher }}</span>
-                                        <span class="font-mono text-xs">{{ $r->pub_date }}</span>
-                                    </td>
-                                    <td class="py-1 px-2 border border-blue-500">
-                                        <span class="font-semibold">{{ $r->title }}</span>
-                                        <span class="text-xs text-gray-500">#{{ $r->title_id }}</span><br />
-                                        <span class="font-mono text-xs">fr {{ $r->copyright_fr ?: '?' }} · VO {{ $r->copyright ?: '?' }}</span>
-                                    </td>
-                                    <td class="py-1 px-2 border border-blue-500">
-                                        @foreach ($r->problems as $problem)
-                                            <div>{{ $problem }}</div>
-                                        @endforeach
-                                    </td>
-                                    <td class="py-1 px-2 border border-blue-500" style="white-space: nowrap">
-                                        <x-admin.link lien='/admin/formulaires/modifier-publication?id={{ $r->publication_id }}'>publication</x-admin.link>
-                                        · <x-admin.link lien='/admin/formulaires/modifier-oeuvre?id={{ $r->title_id }}'>texte</x-admin.link>
-                                        · <x-admin.link lien='/admin/formulaires/modifier-sommaire?id={{ $r->publication_id }}'>sommaire</x-admin.link>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                @endif
+
+                @if ($untranslated->isNotEmpty())
+                    <div class="text-xl font-semibold">Textes non traduits : {{ $untranslated->count() }} cas</div>
+                    <div class="py-2">
+                        À examiner un par un : la date fausse peut être celle de la publication. Si c'est bien celle du texte, le bouton
+                        lui donne la date de la publication (première parution française et copyright).
+                    </div>
+                    @include('admin.rapports._publications-dates-lignes', ['list' => $untranslated])
+                @endif
+
+                @if ($translatedCopyright->isNotEmpty())
+                    <div class="mt-6 text-xl font-semibold">Textes traduits, copyright VO postérieur à la publication : {{ $translatedCopyright->count() }} cas</div>
+                    <div class="py-2">
+                        À examiner un par un : copyright VO faux, publication mal datée, ou mauvais texte au sommaire.
+                    </div>
+                    @include('admin.rapports._publications-dates-lignes', ['list' => $translatedCopyright])
+                @endif
+
+                @if ($translated->isNotEmpty())
+                    <div class="mt-6 text-xl font-semibold">Textes traduits, date française trop récente : {{ $translated->count() }} cas,
+                        {{ $translated->pluck('title_id')->unique()->count() }} texte(s)</div>
+                    <div class="py-2">
+                        La date de première parution française n'existait pas dans les fichiers d'origine : elle a été reprise de la première
+                        publication insérée en base. La correction en bloc lui donne la date de la plus ancienne publication connue du texte.
+                    </div>
+                    @if ($fixable)
+                        <form method="POST" action="/admin/rapports/publications-dates-textes/corriger-traduits" class="pb-2"
+                              onsubmit="return confirm({{ Js::from("Corriger la date de première parution française de {$fixable} texte(s) traduit(s) ?") }})">
+                            @csrf
+                            <button type="submit" @disabled(!auth()->user()->hasMemberRole())
+                                    class="bg-red-100 border border-red-800 rounded px-2 py-1 font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
+                                Corriger les {{ $fixable }} texte(s) traduit(s)
+                            </button>
+                        </form>
+                    @endif
+                    @include('admin.rapports._publications-dates-lignes', ['list' => $translated])
                 @endif
             </div>
         </div>

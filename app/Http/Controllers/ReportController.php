@@ -20,6 +20,7 @@ use App\Bdfi\Reports\PublicationContentTypeErrors;
 use App\Bdfi\Reports\PublicationsWithoutContent;
 use App\Bdfi\Reports\PublicationTextDateErrors;
 use App\Bdfi\Reports\TitleDateErrors;
+use App\Bdfi\TitleFrenchDateFixer;
 use App\Bdfi\TitleSimilarity;
 use App\Bdfi\Reports\VariantErrors;
 use App\Bdfi\VariantDates;
@@ -299,8 +300,40 @@ class ReportController extends Controller
     public function getPublicationTextDateErrors()
     {
         $rows = PublicationTextDateErrors::list();
+        $plan = TitleFrenchDateFixer::plan($rows);
+        $byKind = collect($rows)->groupBy('kind');
 
-        return view('admin/rapports/publications-dates-textes', compact('rows'));
+        return view('admin/rapports/publications-dates-textes', compact('rows', 'byKind', 'plan'));
+    }
+
+    /**
+     * Respond to request post /admin/rapports/publications-dates-textes/corriger-traduits
+     * Textes traduits : date française = celle de leur plus ancienne publication connue, en bloc.
+     */
+    public function fixTranslatedTitleDates()
+    {
+        abort_unless(auth()->user()?->hasMemberRole(), 403);
+
+        $count = TitleFrenchDateFixer::fixTranslated();
+
+        return redirect('/admin/rapports/publications-dates-textes')
+            ->with('status', $count ? "Date de première parution française corrigée pour {$count} texte(s) traduit(s)." : 'Aucun texte à corriger.');
+    }
+
+    /**
+     * Respond to request post /admin/rapports/publications-dates-textes/dater-texte
+     * Texte non traduit : prend la date de la publication indiquée (date française et copyright).
+     */
+    public function fixUntranslatedTitleDate(Request $request)
+    {
+        abort_unless(auth()->user()?->hasMemberRole(), 403);
+
+        $title = TitleFrenchDateFixer::fixUntranslated((int) $request->input('title'), (int) $request->input('publication'));
+        $back = redirect('/admin/rapports/publications-dates-textes');
+
+        return $title
+            ? $back->with('status', "« {$title->name} » #{$title->id} : première parution {$title->copyright_fr}, copyright {$title->copyright}.")
+            : $back->with('error', 'Ce cas ne figure plus dans le rapport : rien n\'a été modifié.');
     }
 
     /**

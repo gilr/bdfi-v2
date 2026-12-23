@@ -102,6 +102,8 @@ class GuestRoleAccessTest extends AccessTestCase
         ['PUT',  '/admin/formulaires/programmes-echus'],
         ['PUT',  '/admin/formulaires/programmes-non-echus'],
         ['POST', '/admin/rapports/evenements-a-completer/clore'],
+        ['POST', '/admin/rapports/publications-dates-textes/corriger-traduits'],
+        ['POST', '/admin/rapports/publications-dates-textes/dater-texte'],
         ['GET',  '/admin/telechargements'],
         ['GET',  '/admin/telechargements/Author'],
         ['GET',  '/admin/telechargements/User'],

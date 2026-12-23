@@ -11,10 +11,18 @@ use Illuminate\Support\Facades\DB;
  * copyright (première publication originale) du texte. Une ligne par couple publication / texte.
  * Seule une antériorité CERTAINE est signalée (VariantDates) ; les dates inconnues ou "circa" ne sont pas comparées,
  * ni les ouvrages "jamais parus". Une réédition postérieure au texte est évidemment normale.
+ * Chaque ligne a un genre (kind), selon la correction possible (voir App\Bdfi\TitleFrenchDateFixer).
  * Utilisé par le rapport /admin/rapports/publications-dates-textes et par le compteur d'erreurs critiques.
  */
 final class PublicationTextDateErrors
 {
+    /** Texte traduit dont la date française est postérieure à la publication : corrigeable en bloc */
+    public const TRANSLATED = 'translated';
+    /** Texte traduit dont seul le copyright VO est postérieur à la publication : à examiner */
+    public const TRANSLATED_COPYRIGHT = 'translated_copyright';
+    /** Texte non traduit (ni traducteur, ni titre VO) : au cas par cas */
+    public const UNTRANSLATED = 'untranslated';
+
     /** Les deux dates de texte comparées à celle de la publication : colonne => libellé de l'erreur */
     private const TEXT_DATES = [
         'copyright_fr' => 'antérieure à la 1ère parution fr du texte',
@@ -23,7 +31,7 @@ final class PublicationTextDateErrors
 
     /**
      * @return array<int, object> couples (publication_id, publication, publisher, pub_date, status, title_id, title,
-     *         title_slug, copyright, copyright_fr, problems[]), triés par date de publication puis titre
+     *         title_slug, copyright, copyright_fr, kind, problems[]), triés par date de publication puis titre
      */
     public static function list(): array
     {
@@ -45,7 +53,8 @@ final class PublicationTextDateErrors
                 }
             })
             ->select('p.id as publication_id', 'p.name as publication', 'pu.name as publisher', 'p.approximate_parution as pub_date',
-                'p.status', 't.id as title_id', 't.name as title', 't.slug as title_slug', 't.copyright', 't.copyright_fr')
+                'p.status', 't.id as title_id', 't.name as title', 't.slug as title_slug', 't.copyright', 't.copyright_fr',
+                't.translators', 't.title_vo')
             ->orderBy('p.approximate_parution')->orderBy('p.name')->orderBy('t.name');
 
         $errors = [];
@@ -57,11 +66,22 @@ final class PublicationTextDateErrors
                 }
             }
             if ($row->problems) {
+                $row->kind = self::kind($row);
                 $errors[] = $row;
             }
         }
 
         return $errors;
+    }
+
+    private static function kind(object $row): string
+    {
+        // Un titre VO sans traducteur indiqué est aussi une traduction
+        if (trim((string) $row->translators) === '' && trim((string) $row->title_vo) === '') {
+            return self::UNTRANSLATED;
+        }
+
+        return VariantDates::isEarlier($row->pub_date, $row->copyright_fr) ? self::TRANSLATED : self::TRANSLATED_COPYRIGHT;
     }
 
     public static function count(): int

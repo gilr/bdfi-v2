@@ -42,6 +42,8 @@ class ContributorRoleAccessTest extends AccessTestCase
         ['GET',  'admin/rapports/publications-sans-contenu'],
         ['GET',  'admin/rapports/textes-dates'],
         ['GET',  'admin/rapports/publications-dates-textes'],
+        ['POST', 'admin/rapports/publications-dates-textes/corriger-traduits'],   // routes ouvertes, actions réservées aux membres
+        ['POST', 'admin/rapports/publications-dates-textes/dater-texte'],
         ['GET',  'admin/rapports/publications-types-contenus'],
         ['GET',  'admin/rapports/collections-annees'],
         ['GET',  'admin/rapports/traducteurs-controle'],

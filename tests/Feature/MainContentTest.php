@@ -188,7 +188,7 @@ class MainContentTest extends TestCase
 
         $this->actingAs($member)->post('/admin/formulaires/ajout-publication', $this->data([
             'author1_id' => $a->id, 'title_choice' => 'new', 'new_title_type' => 'novel',
-            'new_title_copyright' => '2012-01-00', 'new_title_vo' => 'Wool', 'new_title_translators' => 'Dupont Jean',
+            'new_title_copyright' => '2012-01-00', 'new_title_vo' => 'Wool',
         ]))->assertSessionHasNoErrors();
 
         $title = Title::first();

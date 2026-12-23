@@ -9,6 +9,7 @@ use Filament\Forms;
 use Filament\Forms\Get;
 use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Support\Exceptions\Halt;
 use Filament\Tables;
 use Filament\Tables\Table;
 
@@ -26,7 +27,7 @@ class TranslatorsRelationManager extends RelationManager
     /** @return array<int, string> étape => rôle */
     public static function roles(): array
     {
-        return [1 => 'Traduction', 2 => 'Révision', 3 => '2e révision', 4 => '3e révision', 5 => '4e révision'];
+        return TranslatorEditor::ROLES;
     }
 
     public function table(Table $table): Table
@@ -74,8 +75,8 @@ class TranslatorsRelationManager extends RelationManager
                             ->placeholder('? (inconnu)')
                             ->searchable()
                             ->searchPrompt('Tapez un nom et / ou un prénom')
-                            ->getSearchResultsUsing(fn (string $search) => self::search($search))
-                            ->getOptionLabelUsing(fn ($value) => ($author = Author::find($value)) ? self::optionLabel($author) : null)
+                            ->getSearchResultsUsing(fn (string $search) => TranslatorEditor::search($search, 50))
+                            ->getOptionLabelUsing(fn ($value) => ($author = Author::find($value)) ? TranslatorEditor::personLabel($author) : null)
                             ->helperText(fn (Get $get) => blank($get('author_id')) && filled($get('text'))
                                 ? "Écrit « {$get('text')} », sans fiche : à choisir ou à créer, sinon le nom reste en texte." : null)
                             ->live()
@@ -85,7 +86,12 @@ class TranslatorsRelationManager extends RelationManager
                                 Forms\Components\TextInput::make('first_name')->label('Prénom')->maxLength(32),
                             ])
                             ->createOptionUsing(function (array $data) {
-                                [$author, $created] = TranslatorEditor::person($data['name'], $data['first_name'] ?? null);
+                                try {
+                                    [$author, $created] = TranslatorEditor::person($data['name'], $data['first_name'] ?? null);
+                                } catch (\InvalidArgumentException $e) {
+                                    Notification::make()->danger()->title($e->getMessage())->send();
+                                    throw new Halt();
+                                }
                                 Notification::make()->success()
                                     ->title($created ? "Fiche créée : {$author->fullName}" : "Fiche existante reprise : {$author->fullName}")
                                     ->send();
@@ -114,23 +120,5 @@ class TranslatorsRelationManager extends RelationManager
                 $this->dispatch('translators-updated');
                 Notification::make()->success()->title('Traducteurs enregistrés')->send();
             });
-    }
-
-    /** @return array<int, string> id => nom ; chaque mot doit figurer dans le nom ou le prénom */
-    private static function search(string $search): array
-    {
-        $query = Author::query();
-        foreach (preg_split('/\s+/u', trim($search), -1, PREG_SPLIT_NO_EMPTY) as $word) {
-            $query->where(fn ($q) => $q->where('name', 'like', "%$word%")->orWhere('first_name', 'like', "%$word%"));
-        }
-
-        return $query->orderBy('name')->orderBy('first_name')->limit(50)->get()
-            ->mapWithKeys(fn (Author $author) => [$author->id => self::optionLabel($author)])->all();
-    }
-
-    /** Numéro de fiche : distingue les homonymes */
-    private static function optionLabel(Author $author): string
-    {
-        return "{$author->fullName} (n° {$author->id})";
     }
 }

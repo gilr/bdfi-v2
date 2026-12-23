@@ -4,12 +4,15 @@ namespace App\Livewire;
 
 use Illuminate\Validation\Rule;
 use Livewire\Component;
+use App\Bdfi\Translators\TranslatorEditor;
 use App\Enums\AudienceTarget;
 use App\Enums\GenreAppartenance;
 use App\Enums\GenreStat;
 use App\Enums\IsNovelization;
 use App\Enums\TitleType;
+use App\Livewire\Concerns\PicksTranslators;
 use App\Models\Title;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Modification et complément d'un texte (oeuvre, contenu). Ni auteurs ni séries (fiche Filament), ni variantes
@@ -18,6 +21,8 @@ use App\Models\Title;
  */
 class TitleSearchAndEdit extends Component
 {
+    use PicksTranslators;
+
     /** AAAA-MM-JJ (MM/JJ à 00 si inconnus) ou AAAA-Tn-00 (trimestre) ; année négative possible (-0400-00-00) */
     public const DATE_REGEX = '/^[\-012][\-0-9]{3}-(T[1-4]-00|\d{2}-\d{2})$/';
 
@@ -32,7 +37,6 @@ class TitleSearchAndEdit extends Component
     public $copyright_fr = '';
     public $title_vo = '';
     public $pub_vo = '';
-    public $translators = '';
     public $is_genre = GenreAppartenance::OUI->value;
     public $genre_stat = GenreStat::INCONNU->value;
     public $target_audience = AudienceTarget::INCONNU->value;
@@ -45,6 +49,9 @@ class TitleSearchAndEdit extends Component
     public $information = '';
     public $private = '';
 
+    /** Traducteurs au chargement : non modifiés, ils ne sont pas réenregistrés */
+    public array $loadedTranslators = [];
+
     public string $success = '';
 
     // Obligatoire pour interdire les bots pirateurs
@@ -55,7 +62,7 @@ class TitleSearchAndEdit extends Component
 
     /** Mêmes champs que le formulaire, pour le chargement et la remise à zéro */
     private const FIELDS = [
-        'name', 'type', 'is_novelization', 'copyright', 'copyright_fr', 'title_vo', 'pub_vo', 'translators', 'is_genre',
+        'name', 'type', 'is_novelization', 'copyright', 'copyright_fr', 'title_vo', 'pub_vo', 'is_genre',
         'genre_stat', 'target_audience', 'target_age', 'is_visible', 'is_serial', 'is_fullserial', 'serial_info',
         'synopsis', 'information', 'private',
     ];
@@ -113,7 +120,8 @@ class TitleSearchAndEdit extends Component
         $this->copyright_fr = (string) $title->copyright_fr;
         $this->title_vo = (string) $title->title_vo;
         $this->pub_vo = (string) $title->pub_vo;
-        $this->translators = (string) $title->translators;
+        $this->loadTranslators(TranslatorEditor::entries($title));
+        $this->loadedTranslators = $this->translatorEntries;
         $this->is_genre = $title->is_genre->value;
         $this->genre_stat = $title->genre_stat->value;
         $this->target_audience = $title->target_audience->value;
@@ -145,7 +153,6 @@ class TitleSearchAndEdit extends Component
             'copyright_fr'    => ['nullable', 'max:10', 'regex:' . self::DATE_REGEX],
             'title_vo'        => ['nullable', 'max:512'],
             'pub_vo'          => ['nullable', 'max:256'],
-            'translators'     => ['nullable', 'max:512'],
             'is_genre'        => ['required', Rule::enum(GenreAppartenance::class)],
             'genre_stat'      => ['required', Rule::enum(GenreStat::class)],
             'target_audience' => ['required', Rule::enum(AudienceTarget::class)],
@@ -163,41 +170,53 @@ class TitleSearchAndEdit extends Component
         ], [
             'name' => 'titre', 'type' => 'type', 'is_novelization' => 'novellisation', 'copyright' => 'copyright',
             'copyright_fr' => 'première parution fr', 'title_vo' => 'titre original', 'pub_vo' => 'publication d\'origine',
-            'translators' => 'traducteurs', 'is_genre' => 'genres référencés', 'genre_stat' => 'genre',
+            'is_genre' => 'genres référencés', 'genre_stat' => 'genre',
             'target_audience' => 'public', 'target_age' => 'âge cible', 'serial_info' => 'infos feuilleton',
             'synopsis' => 'synopsis', 'information' => 'informations', 'private' => 'infos privées',
         ]);
 
+        if ($problem = $this->translatorProblem()) {
+            $this->addError('translatorEntries', $problem);
+
+            return;
+        }
+
         // Conventions des données existantes : '' pour les textes courts vides ; null pour date fr, résumé,
         // informations et infos feuilleton vides
-        $this->selectedTitle->update([
-            'name'            => trim($this->name),
-            'type'            => $this->type,
-            'is_novelization' => $this->is_novelization,
-            'copyright'       => trim((string) $this->copyright),
-            'copyright_fr'    => filled($this->copyright_fr) ? trim($this->copyright_fr) : null,
-            'title_vo'        => trim((string) $this->title_vo),
-            'pub_vo'          => trim((string) $this->pub_vo),
-            'translators'     => trim((string) $this->translators),
-            'is_genre'        => $this->is_genre,
-            'genre_stat'      => $this->genre_stat,
-            'target_audience' => $this->target_audience,
-            'target_age'      => trim((string) $this->target_age),
-            'is_visible'      => (bool) $this->is_visible,
-            'is_serial'       => (bool) $this->is_serial,
-            'is_fullserial'   => (bool) $this->is_fullserial,
-            'serial_info'     => filled($this->serial_info) ? trim($this->serial_info) : null,
-            'synopsis'        => filled($this->synopsis) ? $this->synopsis : null,
-            'information'     => filled($this->information) ? $this->information : null,
-            'private'         => (string) $this->private,
-        ]);
+        DB::transaction(function () {
+            $this->selectedTitle->update([
+                'name'            => trim($this->name),
+                'type'            => $this->type,
+                'is_novelization' => $this->is_novelization,
+                'copyright'       => trim((string) $this->copyright),
+                'copyright_fr'    => filled($this->copyright_fr) ? trim($this->copyright_fr) : null,
+                'title_vo'        => trim((string) $this->title_vo),
+                'pub_vo'          => trim((string) $this->pub_vo),
+                'is_genre'        => $this->is_genre,
+                'genre_stat'      => $this->genre_stat,
+                'target_audience' => $this->target_audience,
+                'target_age'      => trim((string) $this->target_age),
+                'is_visible'      => (bool) $this->is_visible,
+                'is_serial'       => (bool) $this->is_serial,
+                'is_fullserial'   => (bool) $this->is_fullserial,
+                'serial_info'     => filled($this->serial_info) ? trim($this->serial_info) : null,
+                'synopsis'        => filled($this->synopsis) ? $this->synopsis : null,
+                'information'     => filled($this->information) ? $this->information : null,
+                'private'         => (string) $this->private,
+            ]);
+            if ($this->translatorEntries != $this->loadedTranslators) {
+                TranslatorEditor::save($this->selectedTitle, $this->translatorEntries);
+            }
+        });
+        $this->loadedTranslators = $this->translatorEntries;
 
         $this->success = 'Modifications enregistrées avec succès.';
     }
 
     public function resetSelection()
     {
-        $this->reset(['search', 'titles', 'selectedTitle', 'success', ...self::FIELDS]);
+        $this->reset(['search', 'titles', 'selectedTitle', 'success', 'loadedTranslators', ...self::FIELDS]);
+        $this->resetTranslators();
         $this->resetErrorBag();
     }
 

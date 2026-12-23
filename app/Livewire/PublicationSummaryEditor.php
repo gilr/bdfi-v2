@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Bdfi\AuthorCounters;
 use App\Bdfi\Import\BookLookup;
 use App\Bdfi\MainContentFinder;
+use App\Bdfi\Translators\TranslatorEditor;
 use App\Enums\AudienceTarget;
 use App\Enums\GenreAppartenance;
 use App\Enums\GenreStat;
@@ -12,6 +13,7 @@ use App\Enums\IsNovelization;
 use App\Enums\QualityStatus;
 use App\Enums\TitleType;
 use App\Enums\TitleVariantType;
+use App\Livewire\Concerns\PicksTranslators;
 use App\Livewire\Concerns\SearchesPublications;
 use App\Models\Author;
 use App\Models\Country;
@@ -33,6 +35,7 @@ use Livewire\Component;
  */
 class PublicationSummaryEditor extends Component
 {
+    use PicksTranslators;
     use SearchesPublications;
 
     /** Niveaux admis (table_of_content.level decimal(2,1)) : 0 = contenu principal, 0.5 / 1.5 = sections, 1 = texte, 2 = sous-niveau */
@@ -400,6 +403,7 @@ class PublicationSummaryEditor extends Component
     {
         $this->reset(['showNew', 'confirmDuplicate', 'new', 'newAuthors', 'authorSearch', 'authorResults', 'newAuthorLast',
             'newAuthorFirst', 'duplicates']);
+        $this->resetTranslators();
     }
 
     /** Ouvre le formulaire de création, prérempli d'après la publication (et ses auteurs pour le contenu principal) */
@@ -423,7 +427,6 @@ class PublicationSummaryEditor extends Component
             'copyright_fr'    => preg_match('/^\d{4}-(\d{2}-\d{2}|T[1-4]-00)$/', $parution) ? $parution : '',
             'title_vo'        => '',
             'pub_vo'          => '',
-            'translators'     => '',
             'is_genre'        => $publication->is_genre->value,
             'genre_stat'      => $publication->genre_stat->value,
             'target_audience' => $publication->target_audience->value,
@@ -550,7 +553,6 @@ class PublicationSummaryEditor extends Component
             'new.copyright_fr'    => ['nullable', 'max:10', 'regex:' . TitleSearchAndEdit::DATE_REGEX],
             'new.title_vo'        => ['nullable', 'max:512'],
             'new.pub_vo'          => ['nullable', 'max:256'],
-            'new.translators'     => ['nullable', 'max:512'],
             'new.is_genre'        => ['required', Rule::enum(GenreAppartenance::class)],
             'new.genre_stat'      => ['required', Rule::enum(GenreStat::class)],
             'new.target_audience' => ['required', Rule::enum(AudienceTarget::class)],
@@ -568,9 +570,15 @@ class PublicationSummaryEditor extends Component
             'new.copyright_fr.regex' => 'Première parution fr : formats acceptés AAAA-MM-JJ (00 si inconnu) ou AAAA-Tn-00 (trimestre).',
         ], [
             'new.name' => 'titre', 'new.type' => 'type', 'new.copyright' => 'copyright', 'new.copyright_fr' => 'première parution fr',
-            'new.title_vo' => 'titre original', 'new.pub_vo' => "publication d'origine", 'new.translators' => 'traducteurs',
+            'new.title_vo' => 'titre original', 'new.pub_vo' => "publication d'origine",
             'new.level' => 'niveau', 'new.start_page' => 'page de début', 'new.end_page' => 'page de fin',
         ]);
+
+        if ($problem = $this->translatorProblem()) {
+            $this->addError('translatorEntries', $problem);
+
+            return;
+        }
 
         // Contenu principal : titre et auteurs de la publication, niveau 0 ; les autres textes ne peuvent pas être au niveau 0
         $name = $isMain ? $publication->name : BookLookup::norm($this->new['name']);
@@ -605,7 +613,7 @@ class PublicationSummaryEditor extends Component
                 'copyright_fr'    => filled($n['copyright_fr']) ? trim($n['copyright_fr']) : null,
                 'title_vo'        => trim((string) $n['title_vo']),
                 'pub_vo'          => trim((string) $n['pub_vo']),
-                'translators'     => trim((string) $n['translators']),
+                'translators'     => TranslatorEditor::label($this->translatorEntries),
                 'is_genre'        => $n['is_genre'],
                 'genre_stat'      => $n['genre_stat'],
                 'target_audience' => $n['target_audience'],
@@ -618,6 +626,7 @@ class PublicationSummaryEditor extends Component
                 'information'     => filled($n['information']) ? $n['information'] : null,
                 'private'         => (string) $n['private'],
             ]);
+            TranslatorEditor::save($title, $this->translatorEntries);
             if ($authorIds) {
                 $title->authors()->attach($authorIds);
                 AuthorCounters::refresh($authorIds);

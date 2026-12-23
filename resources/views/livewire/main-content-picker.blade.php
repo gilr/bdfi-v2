@@ -77,11 +77,7 @@
                         <input id="new_title_vo" name="new_title_vo" wire:model="newTitleVo" maxlength="512" class="w-full max-w-xl border rounded bg-yellow-100"
                                placeholder="Si traduit">
                     </div>
-                    <div class="flex flex-wrap items-center gap-2 mb-1">
-                        <label for="new_title_translators" class="w-40">Traducteur(s)</label>
-                        <input id="new_title_translators" name="new_title_translators" wire:model="newTranslators" maxlength="512" class="w-full max-w-xl border rounded bg-yellow-100"
-                               placeholder="Nom Prénom, Nom Prénom">
-                    </div>
+                    @include('livewire.partials.traducteurs', ['labelWidth' => 'w-40', 'inputName' => 'new_title_translators'])
                     <div class="text-xs text-gray-500">La date de 1ère parution française du texte est celle de la publication. Genre et public sont ceux de la publication ; auteurs : ceux de la publication.</div>
                 </div>
             @endif

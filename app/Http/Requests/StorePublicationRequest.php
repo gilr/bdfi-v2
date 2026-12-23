@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Bdfi\Translators\TranslatorEditor;
 use App\Enums\PublicationStatus;
 use App\Enums\PublicationContent;
 use App\Enums\PublicationSupport;
@@ -80,7 +81,14 @@ class StorePublicationRequest extends FormRequest
             'new_title_extract'     => ['nullable', 'boolean'],
             'new_title_novelization' => ['nullable', Rule::enum(IsNovelization::class)],
             'new_title_vo'          => ['nullable', 'string', 'max:512'],
-            'new_title_translators' => ['nullable', 'string', 'max:512'],
+            // Traducteurs du nouveau texte (bloc commun livewire.partials.traducteurs) ; "_pending" : noms tapés mais non choisis
+            'new_title_translators' => ['nullable', 'array', 'max:50'],
+            'new_title_translators.*' => ['array'],
+            'new_title_translators.*.author_id' => ['nullable', 'integer', Rule::exists('authors', 'id')->whereNull('deleted_at')],
+            'new_title_translators.*.text' => ['nullable', 'string', 'max:512'],
+            'new_title_translators.*.stage' => ['required', 'integer', 'between:1,9'],
+            'new_title_translators_pending' => ['nullable', 'array'],
+            'new_title_translators_pending.*' => ['nullable', 'string'],
         ];
     }
 
@@ -91,6 +99,22 @@ class StorePublicationRequest extends FormRequest
             'title_choice.required' => 'Contenu principal : cherchez puis choisissez un texte existant identique, ou créez un nouveau texte.',
             'new_title_copyright.regex' => 'Date de copyright : formats acceptés AAAA-MM-JJ (00 si inconnu) ou AAAA-Tn-00 (trimestre).',
         ];
+    }
+
+    /** Traducteurs du nouveau texte : rien de tapé et non choisi, et un libellé possible */
+    private function validateTranslators($validator): void
+    {
+        if ($this->input('title_choice') !== 'new' || $validator->errors()->has('new_title_translators*')) {
+            return;
+        }
+
+        $pending = trim(implode(' ', array_filter((array) $this->input('new_title_translators_pending'), 'is_string')));
+        $problem = $pending !== ''
+            ? TranslatorEditor::pendingMessage($pending)
+            : TranslatorEditor::problem((array) $this->input('new_title_translators'));
+        if ($problem) {
+            $validator->errors()->add('new_title_translators', $problem);
+        }
     }
 
     /**
@@ -107,6 +131,7 @@ class StorePublicationRequest extends FormRequest
             }
 
             $this->validateMainContent($validator);
+            $this->validateTranslators($validator);
 
             if ($this->input('publication_status') !== PublicationStatus::ANNONCE->value
                 || $validator->errors()->has('approximate_parution')) {

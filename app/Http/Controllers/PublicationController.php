@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Bdfi\Translators\TranslatorEditor;
 use App\Bdfi\AuthorCounters;
 use App\Http\Requests\UpdatePublicationRequest;
 use App\Http\Requests\StorePublicationRequest;
@@ -459,6 +460,7 @@ class PublicationController extends Controller
     private function createMainContent(Publication $publication, array $validated, array $authorIds): Title
     {
         $parution = (string) $publication->approximate_parution;
+        $translators = $validated['new_title_translators'] ?? [];
 
         $title = Title::create(array_filter([
             'name'            => $publication->name,
@@ -469,11 +471,12 @@ class PublicationController extends Controller
             'copyright'       => filled($validated['new_title_copyright'] ?? null) ? trim($validated['new_title_copyright']) : null,
             'copyright_fr'    => preg_match('/^\d{4}-(\d{2}-\d{2}|T[1-4]-00)$/', $parution) ? $parution : null,
             'title_vo'        => filled($validated['new_title_vo'] ?? null) ? trim($validated['new_title_vo']) : null,
-            'translators'     => filled($validated['new_title_translators'] ?? null) ? trim($validated['new_title_translators']) : null,
+            'translators'     => TranslatorEditor::label($translators) ?: null,
             'is_genre'        => $validated['is_genre'],
             'genre_stat'      => $validated['genre_stat'],
             'target_audience' => $validated['target_audience'],
         ], fn ($v) => $v !== null));
+        TranslatorEditor::save($title, $translators);
 
         if ($authorIds) {
             $title->authors()->attach($authorIds);

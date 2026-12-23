@@ -296,10 +296,7 @@
                         <label for="n_pub_vo" class="w-32 font-semibold">Publi. d'origine</label>
                         <input id="n_pub_vo" wire:model="new.pub_vo" maxlength="256" class="w-full border rounded bg-yellow-100 max-w-xl" placeholder="Support/revue de première publication en VO">
                     </div>
-                    <div class="flex flex-wrap items-center gap-2 mb-1">
-                        <label for="n_translators" class="w-32 font-semibold">Traducteur(s)</label>
-                        <input id="n_translators" wire:model="new.translators" maxlength="512" class="w-full border rounded bg-yellow-100 max-w-xl" placeholder="Nom Prénom, Nom Prénom">
-                    </div>
+                    @include('livewire.partials.traducteurs')
                     <div class="flex flex-wrap items-center gap-2 mb-1">
                         <label for="n_is_genre" class="w-32 font-semibold">Genres réf. *</label>
                         <select id="n_is_genre" wire:model="new.is_genre" class="w-40 border rounded bg-yellow-100">

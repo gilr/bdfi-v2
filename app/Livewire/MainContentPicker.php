@@ -6,6 +6,7 @@ use App\Bdfi\MainContentFinder;
 use App\Enums\IsNovelization;
 use App\Enums\PublicationContent;
 use App\Enums\TitleType;
+use App\Livewire\Concerns\PicksTranslators;
 use Livewire\Component;
 
 /**
@@ -18,6 +19,8 @@ use Livewire\Component;
  */
 class MainContentPicker extends Component
 {
+    use PicksTranslators;
+
     public string $choice = '';
     public bool $searched = false;
 
@@ -30,13 +33,12 @@ class MainContentPicker extends Component
     public string $newNovelization = 'non';
     public string $newCopyright = '';
     public string $newTitleVo = '';
-    public string $newTranslators = '';
 
     /** @var array<int, array<string, mixed>> */
     public array $candidates = [];
 
     public function mount(?string $oldChoice = null, ?string $oldName = null, mixed $oldAuthor1 = null, mixed $oldAuthor2 = null,
-        ?string $oldType = null, ?string $oldCopyright = null, ?string $oldTitleVo = null, ?string $oldTranslators = null,
+        ?string $oldType = null, ?string $oldCopyright = null, ?string $oldTitleVo = null, mixed $oldTranslators = null,
         ?string $oldPublicationType = null, mixed $oldExtract = null, ?string $oldNovelization = null): void
     {
         // (pas de paramètre nommé comme la propriété : Livewire lui assignerait null)
@@ -46,7 +48,7 @@ class MainContentPicker extends Component
         $this->newNovelization = $oldNovelization ?: IsNovelization::NON->value;
         $this->newCopyright = (string) $oldCopyright;
         $this->newTitleVo = (string) $oldTitleVo;
-        $this->newTranslators = (string) $oldTranslators;
+        $this->loadTranslators($oldTranslators);
 
         // Après une erreur de validation : le choix précédent et la liste sont restaurés
         if (filled($oldChoice)) {

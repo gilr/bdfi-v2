@@ -18,6 +18,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class TranslatorEditor
 {
+    /** Étape => rôle */
+    public const ROLES = [1 => 'Traduction', 2 => 'Révision', 3 => '2e révision', 4 => '3e révision', 5 => '4e révision'];
+
     /** Taille de titles.translators */
     private const LABEL_MAX = 512;
 
@@ -61,10 +64,10 @@ final class TranslatorEditor
      */
     public static function save(Title $title, array $entries): void
     {
-        [$label, $links] = self::compose($entries);
-        if (mb_strlen($label) > self::LABEL_MAX) {
-            throw new \InvalidArgumentException('Trop de traducteurs : le libellé dépasserait ' . self::LABEL_MAX . ' caractères.');
+        if ($problem = self::problem($entries)) {
+            throw new \InvalidArgumentException($problem);
         }
+        [$label, $links] = self::compose($entries);
 
         DB::transaction(function () use ($title, $label, $links) {
             // Les liaisons d'abord : le libellé, enregistré ensuite, les retrouve en place
@@ -74,6 +77,49 @@ final class TranslatorEditor
             }
         });
         $title->unsetRelation('translatorAuthors');
+    }
+
+    /** Ce qui empêche d'enregistrer ces traducteurs (message destiné à l'utilisateur), ou null */
+    public static function problem(array $entries): ?string
+    {
+        try {
+            [$label] = self::compose($entries);
+        } catch (\InvalidArgumentException $e) {
+            return $e->getMessage();
+        }
+
+        return mb_strlen($label) > self::LABEL_MAX
+            ? 'Trop de traducteurs : le libellé dépasserait ' . self::LABEL_MAX . ' caractères.' : null;
+    }
+
+    /** Un nom tapé dans la recherche, mais ni choisi ni créé, serait perdu à l'enregistrement */
+    public static function pendingMessage(string $name): string
+    {
+        return "Traducteurs : « $name » est tapé mais pas ajouté. Choisissez la personne dans la liste, créez-la, ou effacez ce nom.";
+    }
+
+    /** Libellé donné par ces traducteurs */
+    public static function label(array $entries): string
+    {
+        return self::compose($entries)[0];
+    }
+
+    /** @return array<int, string> numéro de fiche => nom ; chaque mot doit figurer dans le nom ou le prénom */
+    public static function search(string $search, int $limit): array
+    {
+        $query = Author::query();
+        foreach (preg_split('/\s+/u', trim($search), -1, PREG_SPLIT_NO_EMPTY) as $word) {
+            $query->where(fn ($q) => $q->where('name', 'like', "%$word%")->orWhere('first_name', 'like', "%$word%"));
+        }
+
+        return $query->orderBy('name')->orderBy('first_name')->limit($limit)->get()
+            ->mapWithKeys(fn (Author $author) => [$author->id => self::personLabel($author)])->all();
+    }
+
+    /** Nom affiché dans une liste de choix ; le numéro de fiche distingue les homonymes */
+    public static function personLabel(Author $author): string
+    {
+        return "{$author->fullName} (n° {$author->id})";
     }
 
     /** Nom d'une fiche dans un libellé : son nom BDFI, sinon « NOM Prénom » */
@@ -102,12 +148,16 @@ final class TranslatorEditor
      * Fiche « non auteur » pour un nouveau traducteur ; si une fiche porte déjà exactement ce nom, c'est elle.
      *
      * @return array{0: Author, 1: bool} la fiche, et si elle vient d'être créée
+     * @throws \InvalidArgumentException message destiné à l'utilisateur, si le nom n'est pas celui d'une seule personne
      */
     public static function person(string $name, ?string $firstName): array
     {
         $name = TranslatorLabel::clean($name);
         $firstName = TranslatorLabel::clean((string) $firstName);
         $label = trim(mb_strtoupper($name) . ' ' . $firstName);
+        if (! self::isWritable($label)) {
+            throw new \InvalidArgumentException("« $label » n'est pas le nom d'une seule personne : créez une fiche par personne.");
+        }
 
         $match = (new TranslatorMatcher([$label]))->find($label);
         if (count($match['ids']) === 1) {

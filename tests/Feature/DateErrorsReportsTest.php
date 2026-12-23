@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Bdfi\Reports\CriticalReports;
 use App\Bdfi\Reports\PublicationTextDateErrors;
-use App\Bdfi\Reports\TitleDateErrors;
 use App\Enums\UserRole;
 use App\Models\Publication;
 use App\Models\TableOfContent;
@@ -13,7 +12,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** Rapports critiques de dates : texte fr avant l'original, publication avant un de ses textes */
+/** Rapport critique de dates : publication avant un de ses textes */
 class DateErrorsReportsTest extends TestCase
 {
     use RefreshDatabase;
@@ -46,24 +45,24 @@ class DateErrorsReportsTest extends TestCase
         TableOfContent::create(['publication_id' => $p->id, 'title_id' => $t->id, 'level' => 0, 'order' => 1]);
     }
 
-    public function test_title_with_french_date_before_original_is_found_only_when_certain(): void
+    public function test_only_certain_precedence_is_reported(): void
     {
-        $this->title('Erreur', '1980-05-00', '1975-00-00');
-        $this->title('Correct', '1975-00-00', '1980-05-00');
-        $this->title('Meme annee', '1980-00-00', '1980-03-00');      // incertain : même année
-        $this->title('Meme mois', '1980-05-00', '1980-05-00');
-        $this->title('Trimestre', '1980-T3-00', '1980-05-12');       // fr en mai, original T3 (juillet-septembre) : certain
-        $this->title('Trimestre ok', '1980-T2-00', '1980-05-12');    // même trimestre : incertain
-        $this->title('Inconnue', '0000-00-00', '1975-00-00');
-        $this->title('Circa', '1980-circa', '1970-00-00');           // non comparé
-        $this->title('Avant notre ere', '-400-circa', '1970-00-00'); // non comparé
-        $this->title('Sans date fr', '1980-00-00', null);
-        $this->title('Supprime', '1980-00-00', '1970-00-00')->delete();
+        // [copyright, date fr, date de la publication, attendu en erreur]
+        $cases = [
+            'Trimestre'       => ['1950', '1980-T3-00', '1980-05-12', true],    // mai, avant le T3
+            'Trimestre ok'    => ['1950', '1980-T2-00', '1980-05-12', false],   // dans le T2
+            'Meme mois'       => ['1950', '1980-05-00', '1980-05-00', false],
+            'Texte inconnu'   => ['0000-00-00', null, '1975-00-00', false],
+            'Texte circa'     => ['1980-circa', null, '1970-00-00', false],
+            'Avant notre ere' => ['-400-circa', null, '1970-00-00', false],
+            'Copyright seul'  => ['1980', '1975-00-00', '1975-00-00', true],    // parution fr avant le copyright
+        ];
+        foreach ($cases as $name => [$copyright, $fr, $date]) {
+            $this->link($this->publication($name, $date), $this->title($name, $copyright, $fr));
+        }
 
-        $names = collect(TitleDateErrors::list())->pluck('name')->sort()->values()->all();
-
-        $this->assertSame(['Erreur', 'Trimestre'], $names);
-        $this->assertSame(2, TitleDateErrors::count());
+        $expected = array_keys(array_filter($cases, fn ($c) => $c[3]));
+        $this->assertEqualsCanonicalizing($expected, collect(PublicationTextDateErrors::list())->pluck('publication')->all());
     }
 
     public function test_publication_dated_before_a_text_it_contains_is_found(): void
@@ -106,25 +105,21 @@ class DateErrorsReportsTest extends TestCase
         $this->link($p, $text);
         $this->actingAs(User::factory()->role(UserRole::MEMBER)->create());
 
-        $this->get('/admin/rapports/textes-dates')
-            ->assertOk()->assertSee('Texte fautif')
-            ->assertSee("/admin/formulaires/modifier-oeuvre?id={$text->id}", false);
         $this->get('/admin/rapports/publications-dates-textes')
             ->assertOk()->assertSee('Publication ancienne')->assertSee('Texte fautif')
-            ->assertSee("/admin/formulaires/modifier-publication?id={$p->id}", false);
+            ->assertSee("/admin/formulaires/modifier-publication?id={$p->id}", false)
+            ->assertSee("/admin/formulaires/modifier-oeuvre?id={$text->id}", false);
 
         $counters = collect(CriticalReports::counters())->keyBy('url');
-        $this->assertSame(1, $counters['/admin/rapports/textes-dates']['count']);
         $this->assertSame(1, $counters['/admin/rapports/publications-dates-textes']['count']);
 
-        $this->get('/admin')->assertOk()->assertSee('/admin/rapports/textes-dates', false)->assertSee('/admin/rapports/publications-dates-textes', false);
+        $this->get('/admin')->assertOk()->assertDontSee('/admin/rapports/textes-dates', false)->assertSee('/admin/rapports/publications-dates-textes', false);
     }
 
     public function test_reports_say_when_nothing_is_wrong(): void
     {
         $this->actingAs(User::factory()->role(UserRole::MEMBER)->create());
 
-        $this->get('/admin/rapports/textes-dates')->assertOk()->assertSee('Aucune incohérence détectée');
         $this->get('/admin/rapports/publications-dates-textes')->assertOk()->assertSee('Aucune incohérence détectée');
     }
 }

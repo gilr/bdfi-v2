@@ -84,7 +84,6 @@ class GuestRoleAccessTest extends AccessTestCase
         '/admin/rapports/publications-sans-contenu',
         '/admin/rapports/collections-mal-ordonnees',
         '/admin/rapports/collections-annees',
-        '/admin/rapports/textes-dates',
         '/admin/rapports/publications-dates-textes',
         '/admin/rapports/publications-types-contenus',
         '/admin/rapports/traducteurs-controle',

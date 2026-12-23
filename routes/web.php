@@ -201,7 +201,6 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
         Route::get('/admin/rapports/variantes-manquantes', [ReportController::class, 'getMissingVariants']);
         Route::get('/admin/rapports/doublons-textes', [ReportController::class, 'getTitleDuplicates']);
         Route::get('/admin/rapports/publications-sans-contenu', [ReportController::class, 'getPublicationsWithoutContent']);
-        Route::get('/admin/rapports/textes-dates', [ReportController::class, 'getTitleDateErrors']);
         Route::get('/admin/rapports/publications-dates-textes', [ReportController::class, 'getPublicationTextDateErrors']);
         // Corrections : routes ouvertes, actions réservées aux membres (contrôle dans le contrôleur)
         Route::post('/admin/rapports/publications-dates-textes/corriger-traduits', [ReportController::class, 'fixTranslatedTitleDates']);

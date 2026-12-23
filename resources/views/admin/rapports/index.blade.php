@@ -29,9 +29,8 @@
                             <li><x-admin.link lien='rapports/erreurs-variantes'>Erreurs sur les variantes de textes</x-admin.link> (rattachements incohérents)</li>
                             <li><x-admin.link lien='rapports/doublons-textes'>Doublons de textes</x-admin.link> (non critique : textes saisis plusieurs fois, certains ou probables, à fusionner)</li>
                             <li><x-admin.link lien='rapports/variantes-manquantes'>Variantes de textes potentiellement manquantes</x-admin.link> (non critique : même œuvre, d'un même auteur ou de ses signatures, mais titre, signature ou traduction différents)</li>
-                            <li><x-admin.link lien='rapports/textes-dates'>Textes : 1ère parution française avant le copyright</x-admin.link> (critique : une traduction ne précède pas l'original)</li>
                             <li><x-admin.link lien='rapports/publications-types-contenus'>Type de publication et contenu incohérents</x-admin.link> (critique : texte de niveau 0 incompatible avec le type ; cas « à examiner » en second tableau)</li>
-                            <li><x-admin.link lien='rapports/publications-dates-textes'>Publications datées avant un de leurs textes</x-admin.link> (critique : avant la 1ère parution française ou le copyright du texte)</li>
+                            <li><x-admin.link lien='rapports/publications-dates-textes'>Dates de textes incohérentes avec leurs publications</x-admin.link> (critique : 1ère parution française ou copyright postérieurs à une publication qui contient le texte)</li>
                             <li><x-admin.link lien='rapports/traducteurs-controle'>Contrôle des traducteurs</x-admin.link> (traducteurs non rattachés à une fiche, compteurs d'œuvres et de traductions faux, avec leur correction)</li>
                         </ul>
                     </div>

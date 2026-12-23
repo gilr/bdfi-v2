@@ -10,7 +10,7 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
             <a href="/admin">Administration BDFI</a> &rarr;
             <a href="/admin/rapports">Rapports</a> &rarr;
-            Publications datées avant leurs textes
+            Dates de textes incohérentes avec leurs publications
         </h2>
     </x-slot>
 

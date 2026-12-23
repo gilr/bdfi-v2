@@ -19,7 +19,6 @@ use App\Bdfi\Reports\CollectionYearErrors;
 use App\Bdfi\Reports\PublicationContentTypeErrors;
 use App\Bdfi\Reports\PublicationsWithoutContent;
 use App\Bdfi\Reports\PublicationTextDateErrors;
-use App\Bdfi\Reports\TitleDateErrors;
 use App\Bdfi\TitleFrenchDateFixer;
 use App\Bdfi\TitleSimilarity;
 use App\Bdfi\Reports\VariantErrors;
@@ -278,19 +277,6 @@ class ReportController extends Controller
         $certain = $certain->values();
 
         return view('admin/rapports/doublons-textes', compact('certain', 'probable'));
-    }
-
-    /**
-     * Respond to request get /admin/rapports/textes-dates
-     * Textes dont la 1ère parution française est antérieure au copyright (voir TitleDateErrors).
-     */
-    public function getTitleDateErrors()
-    {
-        $rows = TitleDateErrors::list();
-        $byId = Title::with('authors')->whereIn('id', array_column($rows, 'id'))->get()->keyBy('id');
-        $titles = collect($rows)->map(fn ($r) => $byId[$r->id])->values();   // même ordre que la liste
-
-        return view('admin/rapports/textes-dates', compact('titles'));
     }
 
     /**

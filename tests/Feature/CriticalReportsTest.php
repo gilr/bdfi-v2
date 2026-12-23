@@ -102,15 +102,14 @@ class CriticalReportsTest extends TestCase
             ->assertOk()
             ->assertSee('Publis sans contenu')
             ->assertSee('Erreurs sur variantes')
-            ->assertSee('Dates texte fr avant vo')
-            ->assertSee('Dates publi avant contenu')
+            ->assertSee('Dates textes erronées')
             ->assertSee('Pbs type publi / contenu')
             ->assertSee('Dates auteurs erronées')
             ->assertSee('/admin/rapports/publications-sans-contenu', false)
             ->assertSee('/admin/rapports/erreurs-variantes', false)
             ->assertSee('/admin/rapports/dates-bizarres', false);
 
-        $this->assertSame([1, 1, 1, 0, 0, 0], array_column(CriticalReports::counters(), 'count'));
+        $this->assertSame([1, 1, 1, 0, 0], array_column(CriticalReports::counters(), 'count'));
     }
 
     public function test_author_date_errors_are_detected(): void

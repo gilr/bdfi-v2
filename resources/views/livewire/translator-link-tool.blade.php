@@ -44,7 +44,7 @@
 
         @if ($plan['unresolved'])
             <div class="mt-6 font-semibold">Noms sans rattachement possible</div>
-            <div class="text-sm">Plusieurs fiches possibles, nom qui n'est pas au format « NOM Prénom », ou nom trop long. À corriger dans le champ « Nom des traducteurs » de l'œuvre.</div>
+            <div class="text-sm">Plusieurs fiches possibles, nom qui n'est pas au format « NOM Prénom », ou nom trop long. À corriger dans les traducteurs de l'œuvre.</div>
             <table class="table-auto border-collapse border border-blue-800 text-sm mt-2">
                 @foreach ($plan['unresolved'] as $name => $ids)
                     <tr>
@@ -65,8 +65,8 @@
         @if ($lookalikes)
             <div class="mt-6 font-semibold">Noms presque identiques : {{ count($lookalikes) }}</div>
             <div class="text-sm">
-                Faute de frappe probable, ou deux personnes différentes. Si c'est une faute, corriger le champ
-                « Nom des traducteurs » des œuvres <b>avant</b> de rattacher : sinon une fiche de trop sera créée.
+                Faute de frappe probable, ou deux personnes différentes. Si c'est une faute, corriger les
+                traducteurs des œuvres <b>avant</b> de rattacher : sinon une fiche de trop sera créée.
             </div>
             <table class="table-auto border-collapse border border-blue-800 text-sm mt-2">
                 <tr class="bg-blue-50"><th class="p-1">Fiche à créer</th><th class="p-1">Œuvres</th><th class="p-1">Ressemble à</th><th class="p-1">Œuvres</th></tr>

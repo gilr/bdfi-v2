@@ -26,7 +26,6 @@
                                 <li><x-admin.link lien='/admin/telechargements/Website'>sites web</x-admin.link></li>
                                 <li><x-admin.link lien='/admin/telechargements/Relationship'>relations entre auteurs</x-admin.link></li>
                                 <li><x-admin.link lien='/admin/telechargements/Country'>pays</x-admin.link></li>
-                                <li><x-admin.link lien='/admin/telechargements/Translator'>traducteurs</x-admin.link></li>
                                 <li><x-admin.link lien='/admin/telechargements/Illustrator'>illustrateurs</x-admin.link></li>
                             </ul>
                         </div>

@@ -254,7 +254,6 @@ class DatabaseSeeder extends Seeder
             DocumentSeeder::class,
 
             IllustratorSeeder::class,
-            TranslatorSeeder::class,
 
         ]);
     }

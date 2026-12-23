@@ -14,11 +14,13 @@ use Illuminate\Support\Str;
  * Rattachement des traducteurs : remplit title_translator à partir du champ texte titles.translators.
  *
  * Les personnes choisies dans l'administration font foi, et le libellé en est déduit (TranslatorEditor). Ici, à
- * l'inverse, le libellé saisi dans les autres formulaires met à jour les liaisons : une liaison absente du libellé est mise à la corbeille, une liaison manquante
- * est ajoutée, une liaison juste n'est pas touchée. L'opération peut donc être relancée sans risque.
+ * l'inverse, un libellé écrit en texte (import, création d'une œuvre dans Filament, fusion) met à jour les liaisons :
+ * une liaison absente du libellé est mise à la corbeille, une liaison manquante est ajoutée, une liaison juste n'est
+ * pas touchée. L'opération peut donc être relancée sans risque.
  *
  *  - run() : toutes les œuvres, en créant une fiche « non auteur » pour chaque nom sans fiche
  *    (outil d'administration « Rattacher les traducteurs ») ;
+ *  - linkExisting() et createPerson() : corrections du rapport de contrôle, sans création ou nom par nom ;
  *  - syncTitle() : une œuvre, après modification de son libellé ; ne crée aucune fiche, pour qu'une
  *    faute de frappe n'en produise pas. Le nom reste en texte jusqu'au prochain passage de l'outil.
  */
@@ -71,6 +73,48 @@ final class TranslatorLinker
                 'created' => count($ids), 'added' => count($plan['add']),
                 'removed' => count($plan['remove']), 'unresolved' => count($plan['unresolved']),
             ];
+        });
+    }
+
+    /**
+     * Rattache les noms qui ont déjà une fiche et retire les liaisons périmées, sans créer de fiche.
+     *
+     * @return array{added: int, removed: int}
+     */
+    public static function linkExisting(): array
+    {
+        return DB::transaction(function () {
+            $plan = self::plan();
+            $add = array_values(array_filter($plan['add'], fn ($link) => is_int($link['author'])));
+            self::write($add, $plan['remove']);
+
+            return ['added' => count($add), 'removed' => count($plan['remove'])];
+        });
+    }
+
+    /**
+     * Crée la fiche d'un seul nom (clé de plan()['create']) et la rattache à ses œuvres.
+     *
+     * @return array{nom_bdfi: string, added: int}|null null si ce nom n'est plus à créer
+     */
+    public static function createPerson(string $key): ?array
+    {
+        return DB::transaction(function () use ($key) {
+            $plan = self::plan();
+            if (! isset($plan['create'][$key])) {
+                return null;
+            }
+
+            $id = self::createAuthors([$key => $plan['create'][$key]])[$key];
+            $add = [];
+            foreach ($plan['add'] as $link) {
+                if ($link['author'] === $key) {
+                    $add[] = ['author' => $id] + $link;
+                }
+            }
+            self::write($add, []);
+
+            return ['nom_bdfi' => $plan['create'][$key]['nom_bdfi'], 'added' => count(array_unique(array_column($add, 'title_id')))];
         });
     }
 

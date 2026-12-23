@@ -136,7 +136,6 @@ return [
                                                              'magazines' => 'nombre de revues', 'essays' => "nombre d'essais"]],
         App\Models\TableOfContent::class    => ['type' => 'sommaire', 'le' => 'le sommaire', 'du' => 'du sommaire'],
         App\Models\Title::class             => ['type' => 'oeuvre', 'le' => "l'oeuvre", 'du' => "de l'oeuvre", 'url' => '/oeuvres/{slug}'],
-        App\Models\Translator::class        => ['type' => 'traducteur', 'le' => 'le traducteur', 'du' => 'du traducteur'],
         App\Models\User::class              => ['type' => 'utilisateur', 'le' => "l'utilisateur", 'du' => "de l'utilisateur"],
         App\Models\Website::class           => ['type' => 'site web', 'le' => 'le site web', 'du' => 'du site web', 'nom' => '{url}'],
         App\Models\WebsiteType::class       => ['type' => 'type de site web', 'le' => 'le type de site web', 'du' => 'du type de site web'],

@@ -15,7 +15,7 @@ class TranslatorController extends AuthorController
         'area'     => 'traducteurs',
         'title'    => 'Traducteurs',
         'extended' => 'au nom légal et variantes de nom',
-        'icon'     => 'auteur.png',
+        'icon'     => 'auteur2.png',
         'filament' => 'authors',
         'page'     => '',
         'digit'    => 0

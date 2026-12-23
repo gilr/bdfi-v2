@@ -44,6 +44,8 @@ class UserController extends Controller
             $user->with_icons = 0;
         }
 
+        $user->with_translators = $request->filled('tra');
+
         if ($request->filled('cor')) {
             $user->fonction_aide = 1;
         }

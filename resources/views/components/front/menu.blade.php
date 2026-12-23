@@ -6,6 +6,12 @@
             'icon' => 'auteur.png',
             'title' => "Auteurs et pseudonymes"
         ],
+        'traducteurs' => [
+            'name' => 'Traducteurs',
+            'zone' => 'traducteurs',
+            'icon' => 'auteur2.png',
+            'title' => "Traducteurs et traductrices"
+        ],
         'publications' => [
             'name' => 'Publications',
             'zone' => 'publications',
@@ -73,6 +79,10 @@
             'title' => "Statistiques BDFI & imaginaire"
         ],
     ];
+    // Zone Traducteurs : au menu seulement si l'utilisateur l'a demandée dans ses préférences
+    if (! auth()->user()?->wantsTranslatorsZone()) {
+        unset($menulist['traducteurs']);
+    }
 ?>
 
 <div id="menu" class="hidden sm:block">

@@ -68,6 +68,7 @@ class User extends Authenticatable  implements FilamentUser
         'email_verified_at' => 'datetime',
         'role' => UserRole::class,
         'format_date' => DateFormat::class,
+        'with_translators' => 'boolean',
     ];
 
     /**
@@ -78,6 +79,15 @@ class User extends Authenticatable  implements FilamentUser
     protected $appends = [
         'profile_photo_url',
     ];
+
+    /**
+     * Préférence : zone Traducteurs au menu. Lue sur toutes les pages : non si la colonne n'est pas (encore) là,
+     * plutôt qu'une erreur en mode strict.
+     */
+    public function wantsTranslatorsZone(): bool
+    {
+        return (bool) ($this->getAttributes()['with_translators'] ?? false);
+    }
 
     protected $revisionEnabled = true;
 

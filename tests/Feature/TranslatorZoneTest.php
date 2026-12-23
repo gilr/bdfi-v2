@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Author;
 use App\Models\Country;
 use App\Models\Title;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -83,7 +84,28 @@ class TranslatorZoneTest extends TestCase
             ->assertSee("/auteurs/{$this->translator->slug}", false)
             ->assertDontSee('/traducteurs', false)
             ->assertDontSee('rel="canonical"', false);
-        $this->get('/auteurs')->assertOk()->assertDontSee('/traducteurs', false);
+        // Accueil des auteurs : un lien vers la zone, pour ceux qui ne l'ont pas au menu
+        $this->get('/auteurs')->assertOk()->assertSee("href='/traducteurs'>la zone traducteurs</a>", false);
+    }
+
+    public function test_menu_entry_follows_the_preference(): void
+    {
+        $entry = '<a href="/traducteurs" class="h-12';
+        $this->get('/auteurs')->assertOk()->assertDontSee($entry, false);
+
+        $user = User::factory()->create(['with_icons' => true]);
+        $this->actingAs($user);
+        $this->assertFalse($user->fresh()->with_translators);
+        $this->get('/auteurs')->assertDontSee($entry, false);
+
+        $this->post('/user/preferences', ['icon' => 'on', 'tra' => 'on'])->assertOk()->assertSee('name="tra" class="rounded-sm" checked', false);
+        $this->assertTrue($user->fresh()->with_translators);
+        $this->get('/auteurs')->assertSeeInOrder(['/img/auteur.png', $entry, '/img/auteur2.png', 'Publications'], false);
+
+        $this->post('/user/preferences', ['icon' => 'on'])->assertOk()->assertDontSee('name="tra" class="rounded-sm" checked', false);
+        $this->assertFalse($user->fresh()->with_translators);
+        $this->get('/auteurs')->assertDontSee($entry, false);
+        $this->get('/traducteurs')->assertOk();
     }
 
     public function test_translations_tab_is_open_in_the_zone(): void

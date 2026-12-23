@@ -54,6 +54,14 @@
                         </span>
                     </div>
                     <div class="px-2 pt-4 text-lg sm:text-2xl border-b border-blue-800">
+                        Zone Traducteurs
+                    </div>
+                    <div class="p-2">
+                        <span>
+                            <input type="checkbox" name="tra" class="rounded-sm" @checked(Auth::user()->wantsTranslatorsZone()) /> Présence d'une zone dédiée à la traduction dans le menu si la case est cochée.
+                        </span>
+                    </div>
+                    <div class="px-2 pt-4 text-lg sm:text-2xl border-b border-blue-800">
                         Gestion de bibliothèque
                     </div>
                     <div class="p-2">

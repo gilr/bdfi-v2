@@ -1,3 +1,10 @@
+@push('styles')
+    @include('front.partials.zoom-styles')
+@endpush
+@push('scripts')
+    @include('front.partials.zoom-scripts')
+@endpush
+
 <div class='grid grid-cols-1 lg:grid-cols-2 gap-0.5 bg-gradient-to-b from-yellow-400 via-pink-500 to-purple-500 mx-2 sm:ml-5 sm:mr-2 md:ml-10 md:mr-4'>
 
     <div class='bg-gray-100 px-2 sm:pl-5 sm:pr-2 md:pl-10 md:pr-4'>
@@ -58,9 +65,16 @@
     <div class='bg-gray-100 px-2 sm:pl-5 sm:pr-2 md:pl-10 md:pr-4'>
         {{-- zone couverture --}}
         @php
-            $image = array('url' => "https://www.bdfi.info/couvs/" . InitialeCouv($results->publication->cover_front) . "/" . $results->publication->cover_front . ".jpg", 'name' => $results->publication->name);
+            $cover = $results->publication->cover_front;
         @endphp
-        <livewire:cover-zoom :image="$image" />
+        @if ($cover)
+            @php
+                $coverUrl = "https://www.bdfi.info/couvs/" . InitialeCouv($cover) . "/{$cover}.jpg";
+            @endphp
+            <img style="max-width: min(250px, 100%); max-height:450px" class='p-1 mx-auto hover-shadow cursor-zoom border border-purple-800' src="{{ $coverUrl }}" alt="couverture"
+                 title="Couverture {{ $results->publication->name }} - Agrandir la couverture"
+                 onclick="openZoomedImage(@js($coverUrl))">
+        @endif
     </div>
 </div>
 

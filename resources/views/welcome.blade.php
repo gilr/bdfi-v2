@@ -1,5 +1,12 @@
 @extends('front.layout')
 
+@push('styles')
+    @include('front.partials.zoom-styles')
+@endpush
+@push('scripts')
+    @include('front.partials.zoom-scripts')
+@endpush
+
 @section('content')
 
     <div class="flex text-4xl pt-2 self-center">

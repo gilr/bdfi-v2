@@ -40,6 +40,7 @@
     box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 12px 0 rgba(0, 0, 0, 0.19);
     cursor: pointer;
 }
+.hover-shadow.cursor-zoom:hover { cursor: zoom-in; }
 
 /* Couverture agrandie : même comportement que l'agrandissement de la fiche ouvrage (cover-slide) :
    l'image tient toujours dans l'écran, la croix reste visible, et un clic n'importe où referme. */
@@ -80,6 +81,28 @@
 
 .close-btn:hover,
 .zoomed-img:hover {
+    background-color: rgba(128, 0, 128, 1);
+    color: violet;
+}
+
+/* Flèches de navigation (facultatives) : même aspect que sur la fiche ouvrage (cover-slide) */
+.zoomed-nav {
+    position: fixed;
+    top: 50%;
+    margin-top: -50px;
+    z-index: 1001;
+    color: white;
+    padding: 5px 16px;
+    font-size: 35px;
+    font-weight: bold;
+    transition: 0.6s ease;
+    border-radius: 4px;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.zoomed-prev { left: max(0px, calc(50% - 500px)); }
+.zoomed-next { right: max(0px, calc(50% - 500px)); }
+.zoomed-nav:hover {
     background-color: rgba(128, 0, 128, 1);
     color: violet;
 }

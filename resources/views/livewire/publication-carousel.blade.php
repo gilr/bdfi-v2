@@ -1,11 +1,16 @@
+{{--
+    Tourniquet de couvertures (page d'accueil) : clic sur la couverture -> agrandissement, comme dans les galeries ;
+    le titre mène à la page publication. Les flèches du zoom font avancer le tourniquet en même temps.
+    Styles et script : front.partials.zoom-styles et zoom-scripts, à pousser par la page.
+--}}
 <div class="carousel-container">
     @if (count($images) > 0)
         <div id="carousel-image" class="carousel-image">
-            <a target="_blank" href="/publications/{{ $images[$currentIndex]['book'] }}" title="Ouvre l'ouvrage dans un autre onglet">
-                <img class='px-1 mx-auto border shadow-[0_35px_60px_-15px_rgba(0,0,0,0.3)]' src="{{ $images[$currentIndex]['url'] }}" alt="{{ $images[$currentIndex]['caption'] }}">
-            </a>
+            <img class='px-1 mx-auto border shadow-[0_35px_60px_-15px_rgba(0,0,0,0.3)] cursor-zoom' src="{{ $images[$currentIndex]['url'] }}" alt="{{ $images[$currentIndex]['caption'] }}"
+                 title="Couverture {{ $images[$currentIndex]['caption'] }} - Agrandir la couverture"
+                 x-data x-on:click="openCarouselZoom($wire)">
             <div class="carousel-caption">
-                <h5 title="{{ $images[$currentIndex]['caption'] }}">{{ Str::limit($images[$currentIndex]['caption'], 30) }}</h5>
+                <h5 title="{{ $images[$currentIndex]['caption'] }}"><x-front.lien-ouvrage link="/publications/{{ $images[$currentIndex]['book'] }}">{{ Str::limit($images[$currentIndex]['caption'], 30) }}</x-front.lien-ouvrage></h5>
             </div>
         </div>
 
@@ -77,8 +82,24 @@
 
 @script
 <script>
+    // Couverture courante du tourniquet, lue à chaque fois : le zoom et le tourniquet restent sur le même livre
+    window.openCarouselZoom = (wire) => {
+        const cover = () => {
+            const image = wire.images[wire.currentIndex];
+            return { src: image.url, url: '/publications/' + image.book };
+        };
+        const nav = wire.images.length < 2 ? null : {
+            prev: () => wire.prevImage().then(cover),
+            next: () => wire.nextImage().then(cover),
+        };
+        openZoomedImage(cover().src, cover().url, nav);
+    };
+
     setInterval(() => {
-       $wire.nextImage();
+       // En pause pendant l'agrandissement d'une couverture : on retrouve le même livre en refermant
+       if (!document.querySelector('.zoomed-wrapper')) {
+           $wire.nextImage();
+       }
     }, 5000);
 </script>
 @endscript

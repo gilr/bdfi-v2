@@ -164,6 +164,30 @@ class TranslatorImportExportTest extends TestCase
         $this->assertSame(1, Title::count());
     }
 
+    public function test_existing_title_copyright_fr_is_brought_back_to_an_earlier_import_date(): void
+    {
+        $title = $this->title('HILLING Simone & GOIMARD Jacques');
+        $title->copyright_fr = '1990-00-00';
+        $title->save();
+
+        $stats = $this->import($this->book('GOIMARD Jacques, HILLING Simone'));
+
+        $this->assertSame(["« Cujo » #{$title->id} : 1990-00-00 → 1982-05-00"], $stats['copyright_fr_updated']);
+        $this->assertSame('1982-05-00', $title->fresh()->copyright_fr);
+    }
+
+    public function test_existing_title_copyright_fr_is_not_changed_when_not_later_than_the_import(): void
+    {
+        $title = $this->title('HILLING Simone & GOIMARD Jacques');
+        $title->copyright_fr = '1980-00-00';
+        $title->save();
+
+        $stats = $this->import($this->book('GOIMARD Jacques, HILLING Simone'));
+
+        $this->assertSame([], $stats['copyright_fr_updated']);
+        $this->assertSame('1980-00-00', $title->fresh()->copyright_fr);
+    }
+
     public function test_analysis_and_import_screens_show_the_names(): void
     {
         $this->actingAs(\App\Models\User::factory()->role(\App\Enums\UserRole::SYSADMIN)->create());

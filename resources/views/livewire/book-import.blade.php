@@ -124,6 +124,15 @@
                 @endif
             @endif
 
+            @if ($s['copyright_fr_updated'] ?? [])
+                <div class="font-semibold text-yellow-800 mt-2">1ère parution fr {{ $result['dryRun'] ? 'qui serait ramenée' : 'ramenée' }} à la date de la publication ({{ count($s['copyright_fr_updated']) }})</div>
+                <ul class="list-disc pl-6 text-sm">
+                    @foreach ($s['copyright_fr_updated'] as $line)
+                        <li>{{ $line }}</li>
+                    @endforeach
+                </ul>
+            @endif
+
             @if ($s['cycles_missing_parent'])
                 <div class="font-semibold text-yellow-800 mt-2">Cycles en base sans parent, alors que le fichier en indique un (non modifiés)</div>
                 <ul class="list-disc pl-6 text-sm">

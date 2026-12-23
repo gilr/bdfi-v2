@@ -4,6 +4,7 @@ namespace App\Bdfi\Import;
 
 use App\Bdfi\AuthorCounters;
 use App\Bdfi\Translators\TranslatorEditor;
+use App\Bdfi\VariantDates;
 use App\Enums\AudienceTarget;
 use App\Enums\CycleType;
 use App\Enums\GenreStat;
@@ -44,6 +45,8 @@ final class BookImporter
         'id_mismatches' => [],
         // nom => titres créés : traducteurs restés sans fiche (aucune fiche n'est créée pour eux)
         'unlinked_translators' => [],
+        // « titre » #id : ancienne date fr => nouvelle : 1ère parution fr ramenée à la date de cette publication
+        'copyright_fr_updated' => [],
         // {id, title, slug} : publications créées (commitées), dans l'ordre du fichier
         'created' => []];
 
@@ -226,9 +229,25 @@ final class BookImporter
             $title->authors()->attach($authorIds);                  // author_title
             AuthorCounters::refresh($authorIds);
             $this->noteUnlinkedTranslators($title);
+        } else {
+            $this->updateCopyrightFrIfEarlier($title, $book);
         }
 
         return $title;
+    }
+
+    /** Texte déjà référencé : si sa 1ère parution fr est postérieure à cette publication, elle est ramenée à sa date */
+    private function updateCopyrightFrIfEarlier(Title $title, array $book): void
+    {
+        $pubDate = $book['approximate_parution'] ?? null;
+
+        if (!VariantDates::isEarlier($pubDate, $title->copyright_fr)) {
+            return;
+        }
+
+        $this->stats['copyright_fr_updated'][] = "« {$title->name} » #{$title->id} : {$title->copyright_fr} → {$pubDate}";
+        $title->copyright_fr = $pubDate;
+        $title->save();
     }
 
     /** Les traducteurs reconnus sont rattachés à la création du titre (Title::booted) ; les autres restent en texte */

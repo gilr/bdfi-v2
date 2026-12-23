@@ -25,6 +25,7 @@
                             @if (auth()->user()->hasGuestRole())
                                 <li><x-admin.link lien='rapports/collections-mal-ordonnees'>Collections mal ordonnées</x-admin.link> (ordres à 0 ou en double entre publications d'une même collection)</li>
                             @endif
+                            <li><x-admin.link lien='rapports/collections-annees'>Collections aux années incohérentes</x-admin.link> (création après la première publication rattachée, ou fin avant la dernière)</li>
                             <li><x-admin.link lien='rapports/erreurs-variantes'>Erreurs sur les variantes de textes</x-admin.link> (rattachements incohérents)</li>
                             <li><x-admin.link lien='rapports/doublons-textes'>Doublons de textes</x-admin.link> (non critique : textes saisis plusieurs fois, certains ou probables, à fusionner)</li>
                             <li><x-admin.link lien='rapports/variantes-manquantes'>Variantes de textes potentiellement manquantes</x-admin.link> (non critique : même œuvre, d'un même auteur ou de ses signatures, mais titre, signature ou traduction différents)</li>

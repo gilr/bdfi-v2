@@ -15,6 +15,7 @@ use App\Enums\EventPeriodicity;
 use App\Enums\TitleVariantType;
 use App\Bdfi\Reports\AuthorDateErrors;
 use App\Bdfi\Reports\CollectionsBadlyOrdered;
+use App\Bdfi\Reports\CollectionYearErrors;
 use App\Bdfi\Reports\PublicationContentTypeErrors;
 use App\Bdfi\Reports\PublicationsWithoutContent;
 use App\Bdfi\Reports\PublicationTextDateErrors;
@@ -348,6 +349,15 @@ class ReportController extends Controller
             ->keyBy('id');
 
         return view('admin/rapports/collections-mal-ordonnees', compact('rows', 'collections'));
+    }
+
+    /**
+     * Respond to request get /admin/rapports/collections-annees
+     * Voir App\Bdfi\Reports\CollectionYearErrors.
+     */
+    public function getCollectionYearErrors()
+    {
+        return view('admin/rapports/collections-annees', ['rows' => CollectionYearErrors::list()]);
     }
 
     /**

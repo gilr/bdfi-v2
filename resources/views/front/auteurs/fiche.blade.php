@@ -158,13 +158,16 @@
         @endif
 
         @if ($type == 'redirect')
-            @if ($results->information)
+            @if ((auth()->user() && auth()->user()->hasGuestRole()) || ($results->information))
                 <div class='text-base my-4 p-2 border border-yellow-500 bg-yellow-50'>
-                    {!! $results->information !!}
+                    @if ($results->information)
+                        {!! $results->information !!}
+                    @else
+                        <span class='italic'>... pas d'informations biographiques</span>
+                    @endif
                 </div>
             @endif
-        @endif
-        @if ((auth()->user() && auth()->user()->hasGuestRole()) || ($auteur->information))
+        @elseif ((auth()->user() && auth()->user()->hasGuestRole()) || ($auteur->information))
             <div class='text-base my-4 p-2 border border-yellow-500 bg-yellow-50'>
                 @if ($auteur->information)
                     {!! $auteur->information !!}

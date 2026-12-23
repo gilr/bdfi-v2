@@ -58,7 +58,7 @@ class TitleResource extends Resource
                 Section::make()
                     ->schema([
                         Forms\Components\TextInput::make('name')
-                            ->label('Titre de l(\oeuvre')
+                            ->label('Titre de l\'oeuvre')
                             ->helperText('Titre tel qu\'il apparait en page de titre intérieure (et non sommaire. Si différent, l\'indiquer dans la zone information.')
                             ->live(onBlur: true)
                             ->afterStateUpdated(fn (Set $set, ?string $state) => $set('slug', SlugService::createSlug(Title::class, 'slug', $state)))

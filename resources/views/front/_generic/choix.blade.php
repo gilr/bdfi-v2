@@ -13,9 +13,9 @@
         <form action="{{ route($area . '.search') }}" method="GET">
             Recherche
             <input class="px-2 border-2 border-green-500 rounded" type="text" name="s" placeholder='votre recherche...' autofocus value='{{ $text }}' required/>
-            <label title="{{ $extended }}" class='border-b border-green-500 pl-1' for='large'>Recherche étendue</label>
-            <input title="{{ $extended }}" class="rounded-sm" id='large' name="m" @checked($large == "on") type="checkbox"/>
             @includeIf('front.' . $area . '._recherche-options')
+            <label title="{{ $extended }}" class='border-b border-green-500 pl-1 text-sm' for='large'>Recherche étendue</label>
+            <input title="{{ $extended }}" class="rounded-sm" id='large' name="m" @checked($large == "on") type="checkbox"/>
             <button class="px-2 bg-emerald-200 border-2 border-green-500 rounded" type="submit">Chercher</button>
 
         </form>

@@ -14,10 +14,11 @@
 <div class='grid grid-cols-1 pb-12 mx-2 sm:ml-5 sm:mr-2 md:ml-10 md:mr-4 px-2 sm:pl-5 sm:pr-2 md:pl-10 md:pr-4'>
 
     <div class='text-lg font-bold text-purple-900'>
-        Correctifs et améliorations de la version V2 bêta 10 - 24/12/2026
+        Correctifs et améliorations de la version V2 bêta 10 - 31/12/2026
     </div>
     <div class='grid grid-cols-1 text-base px-2 mx-2 md:mx-12 self-center'>
         <ul class="list-disc pl-4 ml-4">
+            <li>Ajout de la gestion complète des traductions</li>
             <li>Site web : cohérence de nommage ("publication", "oeuvre"), historique 'site' en phrases lisibles, page "404" revue, corrections et cohérence sur la recherche auteur et tous les zooms de couverture.</li>
             <li>Admin : nouveaux formulaires, rapports d'erreurs avec affichage des erreurs "critiques", et outils (réordonnancement collection, ajustement variantes).</li>
             <li>Admin filament : révisions, tests et compléments sur la plupart des fiches des tables filament.</li>

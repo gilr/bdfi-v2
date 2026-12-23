@@ -34,7 +34,6 @@ class LivewireTraceMiddleware
         'PublicationSearch',
         'TitleSearch',
         'CoverSlide',
-        'CoverZoom',
         'CollapsibleBlock',
         'StatsOverview',
         'StatsV1Chart',

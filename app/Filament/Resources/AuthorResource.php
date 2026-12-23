@@ -222,6 +222,15 @@ class AuthorResource extends Resource
                     ->label('Pays 2')
                     ->toggleable(isToggledHiddenByDefault: true),
 
+                Tables\Columns\TextColumn::make('titles_count')
+                    ->label('Oeuvres')
+                    ->toggleable(isToggledHiddenByDefault: true)
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('translations_count')
+                    ->label('Traductions')
+                    ->toggleable(isToggledHiddenByDefault: true)
+                    ->sortable(),
+
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('Créé le')
                     ->dateTime('j M Y')
@@ -258,6 +267,19 @@ class AuthorResource extends Resource
                 SelectFilter::make('gender')
                     ->label('Gender')
                     ->options(AuthorGender::class),
+                SelectFilter::make('activity')
+                    ->label('Auteurs / traducteurs')
+                    ->options([
+                        'authors' => 'Auteurs',
+                        'translators' => 'Traducteurs',
+                        'translators_only' => 'Traducteurs seulement',
+                    ])
+                    ->query(fn (Builder $query, array $data): Builder => match ($data['value'] ?? null) {
+                        'authors' => $query->authors(),
+                        'translators' => $query->translators(),
+                        'translators_only' => $query->translators()->where('authors.is_author', false),
+                        default => $query,
+                    }),
                 Filter::make('is_hidden')
                     ->label('Cachés')
                     ->query(fn (Builder $query): Builder => $query->where('is_visible', false))
@@ -294,6 +316,9 @@ class AuthorResource extends Resource
                 ]),
                 RelationGroup::make('Oeuvres', [
                     RelationManagers\TitlesRelationManager::class,
+                ]),
+                RelationGroup::make('Traductions', [
+                    RelationManagers\TranslationsRelationManager::class,
                 ]),
             ];
     }

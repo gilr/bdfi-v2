@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Venturecraft\Revisionable\RevisionableTrait;
 use Wildside\Userstamps\Userstamps;
 use Cviebrock\EloquentSluggable\Sluggable;
+use App\Bdfi\Translators\TranslatorEditor;
 use App\Enums\AuthorGender;
 use App\Enums\QualityStatus;
 use App\Enums\TitleType;
@@ -45,6 +46,17 @@ class Author extends Model
 
     // Les compteurs sont recalculés, pas saisis : pas d'historique
     protected $dontKeepRevisionOf = ['deleted_by', 'titles_count', 'translations_count'];
+
+    /** Une fiche renommée : son nom suit dans les libellés des œuvres qu'elle a traduites */
+    protected static function booted(): void
+    {
+        static::updated(function (Author $author) {
+            $before = (object) array_merge(['nom_bdfi' => null, 'name' => null, 'first_name' => null], $author->getRawOriginal());
+            if (TranslatorEditor::labelName($before) !== TranslatorEditor::labelName($author)) {
+                TranslatorEditor::relabel($author);
+            }
+        });
+    }
 
     /**
      * Return the sluggable configuration array for this model.

@@ -13,7 +13,8 @@ use Illuminate\Support\Str;
 /**
  * Rattachement des traducteurs : remplit title_translator à partir du champ texte titles.translators.
  *
- * Le champ texte fait foi : une liaison absente du libellé est mise à la corbeille, une liaison manquante
+ * Les personnes choisies dans l'administration font foi, et le libellé en est déduit (TranslatorEditor). Ici, à
+ * l'inverse, le libellé saisi dans les autres formulaires met à jour les liaisons : une liaison absente du libellé est mise à la corbeille, une liaison manquante
  * est ajoutée, une liaison juste n'est pas touchée. L'opération peut donc être relancée sans risque.
  *
  *  - run() : toutes les œuvres, en créant une fiche « non auteur » pour chaque nom sans fiche
@@ -42,9 +43,7 @@ final class TranslatorLinker
         $titles = DB::table('titles')->whereNull('deleted_at')
             ->whereNotNull('translators')->where('translators', '<>', '')
             ->orderBy('id')->pluck('translators', 'id')->all();
-        $links = DB::table('title_translator AS l')->join('titles AS t', 't.id', '=', 'l.title_id')
-            ->whereNull('l.deleted_at')->whereNull('t.deleted_at')
-            ->get(['l.id', 'l.title_id', 'l.author_id', 'l.stage', 'l.order'])->all();
+        $links = self::links()->join('titles AS t', 't.id', '=', 'l.title_id')->whereNull('t.deleted_at')->get()->all();
 
         return self::compare(new TranslatorResolver(new TranslatorMatcher()), $titles, $links);
     }
@@ -128,11 +127,45 @@ final class TranslatorLinker
         return array_map(fn ($slug) => $idOf[$slug], $slugs);
     }
 
+    /** Liaisons en place, avec les noms de la fiche (vides si elle est supprimée) */
+    private static function links(): \Illuminate\Database\Query\Builder
+    {
+        return DB::table('title_translator AS l')
+            ->leftJoin('authors AS a', fn ($join) => $join->on('a.id', '=', 'l.author_id')->whereNull('a.deleted_at'))
+            ->whereNull('l.deleted_at')
+            ->select(['l.id', 'l.title_id', 'l.author_id', 'l.stage', 'l.order', 'a.nom_bdfi', 'a.name', 'a.first_name']);
+    }
+
+    /**
+     * Impose les liaisons d'une œuvre (personnes choisies dans l'administration).
+     *
+     * @param array<int, array{author: int, stage: int, order: int}> $wanted
+     */
+    public static function setLinks(int $titleId, array $wanted): void
+    {
+        $key = fn ($author, $stage, $order) => "$author|$stage|$order";
+        $add = [];
+        foreach ($wanted as $link) {
+            $add[$key($link['author'], $link['stage'], $link['order'])] = ['title_id' => $titleId] + $link;
+        }
+
+        $remove = [];
+        foreach (self::links()->where('l.title_id', $titleId)->get() as $link) {
+            $k = $key($link->author_id, $link->stage, $link->order);
+            if (isset($add[$k])) {
+                unset($add[$k]);
+            } else {
+                $remove[] = $link;
+            }
+        }
+
+        self::write(array_values($add), $remove);
+    }
+
     /** Aligne les liaisons d'une œuvre sur son libellé, sans créer de fiche */
     public static function syncTitle(Title $title): void
     {
-        $links = DB::table('title_translator')->where('title_id', $title->id)->whereNull('deleted_at')
-            ->get(['id', 'title_id', 'author_id', 'stage', 'order'])->all();
+        $links = self::links()->where('l.title_id', $title->id)->get()->all();
         $stages = TranslatorLabel::parse($title->translators);
         if ($stages === [] && $links === []) {
             return;
@@ -159,6 +192,14 @@ final class TranslatorLinker
         $titlesOf = [];     // clé de fiche à créer => œuvres
         $unresolved = [];
 
+        // Personne déjà rattachée sous ce nom : gardée, même si une autre fiche porte le même (homonymes)
+        $linked = [];
+        foreach ($links as $link) {
+            if ($link->name !== null) {
+                $linked["$link->title_id|" . TranslatorMatcher::key(TranslatorEditor::labelName($link))] ??= (int) $link->author_id;
+            }
+        }
+
         foreach ($titles as $titleId => $label) {
             foreach (TranslatorLabel::parse($label) as $index => $names) {
                 $order = 0;
@@ -167,7 +208,11 @@ final class TranslatorLinker
                     if ($name['unknown']) {
                         continue;
                     }
-                    [$status, $display, $ids] = $resolver->resolve($name);
+                    $known = $linked["$titleId|" . TranslatorMatcher::key($name['raw'])]
+                        ?? $linked["$titleId|" . TranslatorMatcher::key((string) $name['inherited'])] ?? null;
+                    [$status, $display, $ids] = $known !== null
+                        ? [TranslatorResolver::FOUND, $name['raw'], [$known]]
+                        : $resolver->resolve($name);
                     if ($status === TranslatorResolver::CREATE && self::attributes([$display => 1]) !== null) {
                         $author = 'new:' . TranslatorResolver::spellingKey($display);
                         $spellings[$author][$display] = ($spellings[$author][$display] ?? 0) + 1;

@@ -50,7 +50,7 @@ class Title extends Model
     protected $dontKeepRevisionOf = ['deleted_by'];
 
     /**
-     * Le champ texte des traducteurs fait foi : modifié, il relance le rattachement de l'œuvre.
+     * Libellé des traducteurs modifié (formulaires qui le saisissent encore) : les liaisons suivent.
      * Une œuvre supprimée ne compte plus pour ses auteurs et traducteurs ; restaurée, elle recompte.
      */
     protected static function booted(): void

@@ -146,6 +146,12 @@ class TitleResource extends Resource
                             ->required(),
                         Forms\Components\TextInput::make('translators')
                             ->label('Nom des traducteurs')
+                            // Après création, le libellé est déduit des personnes choisies dans l'onglet
+                            ->disabledOn(['edit', 'view'])
+                            ->dehydrated(fn (string $operation) => $operation === 'create')
+                            ->helperText(fn (string $operation) => $operation === 'create'
+                                ? 'Forme "NOM Prénom & NOM Prénom + NOM Prénom" ("+" pour une révision). Ou laisser vide, et choisir les personnes dans l\'onglet "Traducteurs" une fois l\'oeuvre créée.'
+                                : 'Se modifie dans l\'onglet "Traducteurs"')
                             ->maxLength(512),
                         Forms\Components\Textarea::make('synopsis')
                             ->label('Synopsis')
@@ -276,6 +282,9 @@ class TitleResource extends Resource
             return [
                 RelationGroup::make('Auteurs', [
                     RelationManagers\AuthorsRelationManager::class,
+                ]),
+                RelationGroup::make('Traducteurs', [
+                    RelationManagers\TranslatorsRelationManager::class,
                 ]),
                 RelationGroup::make('Cycles', [
                     RelationManagers\CyclesRelationManager::class,

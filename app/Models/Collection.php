@@ -166,6 +166,22 @@ class Collection extends Model
         );
     }
 
+    /**
+     * Nom à afficher parmi d'autres collections (celles d'une publication) : si une autre porte le même nom,
+     * l'éditeur est ajouté, ou "tous éditeurs" s'il y en a plusieurs. "Hélios (tous éditeurs)" et "Hélios (Mnémos)".
+     */
+    public function nameAmong(iterable $collections): string
+    {
+        $homonym = collect($collections)->contains(fn($other) => $other->id !== $this->id
+            && Str::slug($other->name) === Str::slug($this->name));
+        $names = array_values(array_filter([$this->publisher?->name, $this->publisher2?->name, $this->publisher3?->name]));
+        if (! $homonym || $names === []) {
+            return $this->name;
+        }
+
+        return $this->name . ' (' . (count($names) > 1 ? 'tous éditeurs' : $names[0]) . ')';
+    }
+
     /** Éditeur(s) de la collection : "A", "A et B" ou "A, B et C" ; "sans éditeur" si aucun n'est renseigné */
     private function publishersLabel(): string
     {

@@ -10,7 +10,7 @@
                     @else
                         <x-front.display-icon-pub-missing /> Ouvrage non possédé -
                     @endif
-                    Collection "{{ $collection->name }}" suivie, {{ App\Enums\BiblioCollectionStatus::tryFrom(auth()->user()->statusCollection($collection->id))?->getLabel() }} (<x-admin.link lien='/user/gestion-biblio'>&rarr; Gestion</x-admin.link>)
+                    Collection "{{ $collection->nameAmong($results->collections) }}" suivie, {{ App\Enums\BiblioCollectionStatus::tryFrom(auth()->user()->statusCollection($collection->id))?->getLabel() }} (<x-admin.link lien='/user/gestion-biblio'>&rarr; Gestion</x-admin.link>)
                 </div>
             @endif
         @endforeach
@@ -78,13 +78,15 @@
         </div>
     @endif
     @if (count($results->collections))
-        @php
-            // Libellé écrit une seule fois ; repris invisible sur les lignes suivantes pour garder l'alignement des noms
-            $collectionLabel = count($results->collections) > 1 ? 'Collections :' : 'Collection :';
-        @endphp
+        {{-- Plusieurs collections : une par ligne, en retrait sous le libellé --}}
+        @php $severalCollections = count($results->collections) > 1; @endphp
+        @if ($severalCollections)
+            <div class='text-base'>Collections :</div>
+        @endif
         @foreach ($results->collections as $collection)
-            <div class='text-base'><span @style(['visibility: hidden' => !$loop->first])>{{ $collectionLabel }}</span>
-                <span class='font-semibold'><a class='border-b border-dotted border-purple-700 hover:text-purple-700 focus:text-purple-900' title='{{ $collection->fullName }}' href='/collections/{{ $collection->slug }}'>{{ $collection->name }} </a></span>
+            <div class='{{ $severalCollections ? 'text-sm leading-6 ml-2' : 'text-base' }}'>
+                @unless ($severalCollections) Collection : @endunless
+                <span class='font-semibold'><a class='border-b border-dotted border-purple-700 hover:text-purple-700 focus:text-purple-900' title='{{ $collection->fullName }}' href='/collections/{{ $collection->slug }}'>{{ $collection->nameAmong($results->collections) }} </a></span>
                 @if ($collection->pivot->number)
                     n° {{ $collection->pivot->number }} &nbsp; &nbsp;
                 @endif

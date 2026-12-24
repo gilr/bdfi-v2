@@ -37,4 +37,28 @@ class CollectionFullNameTest extends TestCase
         $this->assertSame('Thriller (Fleuve et Denoël)', $this->collection(['Fleuve', 'Denoël'])->fullName);
         $this->assertSame('Thr. (Fleuve, Denoël et Albin)', $this->collection(['Fleuve', 'Denoël', 'Albin'])->fullShortName);
     }
+
+    public function test_publisher_is_added_only_to_collections_with_the_same_name(): void
+    {
+        $all = $this->collection(['Fleuve', 'Denoël']);
+        $one = $this->collection(['Albin']);
+        $none = $this->collection();
+        $other = $this->collection(['Pocket']);
+        $other->update(['name' => 'Polar']);
+        $list = collect([$all, $one, $none, $other]);
+
+        $this->assertSame(['Thriller (tous éditeurs)', 'Thriller (Albin)', 'Thriller', 'Polar'],
+            $list->map(fn ($c) => $c->nameAmong($list))->all());
+        $this->assertSame('Thriller', $one->nameAmong([$one, $other]));
+
+        // Page publication : une ligne par collection, noms distincts
+        $publication = \App\Models\Publication::create([
+            'status' => 'paru', 'name' => 'Deux ensembles', 'type' => 'roman', 'support' => 'papier', 'format' => 'inconnu',
+            'approximate_parution' => '2024-01-01', 'is_genre' => 'oui', 'genre_stat' => 'sf', 'target_audience' => 'inconnu',
+            'isbn' => '?', 'is_verified' => false,
+        ]);
+        $publication->collections()->attach([$all->id => ['order' => 1], $one->id => ['order' => 1]]);
+        $this->get('/publications/deux-ensembles')->assertOk()
+            ->assertSeeInOrder(['>Collections :</div>', 'Thriller (tous éditeurs) </a>', 'Thriller (Albin) </a>'], false);
+    }
 }

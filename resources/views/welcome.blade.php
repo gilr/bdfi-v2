@@ -35,7 +35,8 @@
         Visitez également nos forums et n'hésitez pas à participer !
     </div>
 
-    <div class='grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-1 text-sm m-4 self-center'>
+    {{-- Annonces et programmes : pas de bloc s'il n'y a rien à y mettre, les autres blocs occupent la ligne --}}
+    <div class='grid grid-cols-1 lg:grid-cols-2 {{ $events->isEmpty() ? 'xl:grid-cols-3' : 'xl:grid-cols-4' }} gap-1 text-sm m-4 self-center w-11/12'>
         <div class='border border-orange-400 px-2 sm:pl-5 sm:pr-2 md:pl-4 md:pr-4'>
             <div class='text-center font-bold mb-2'>Anniversaires de naissance</div>
             @foreach($births as $auteur)
@@ -65,6 +66,7 @@
             @endphp
             <livewire:publication-carousel :images="$images" />
         </div>
+        @if ($events->isNotEmpty())
         <div class='border border-orange-400 px-2 sm:pl-5 sm:pr-2 md:pl-4 md:pr-4'>
             <div class='text-center font-bold mb-2'>Annonces</div>
             @foreach($events as $result)
@@ -73,9 +75,10 @@
                 </div>
             @endforeach
         </div>
+        @endif
     </div>
 
-    <div class='grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-1 text-sm m-4 self-center'>
+    <div class='grid grid-cols-1 lg:grid-cols-2 {{ $programme->isEmpty() ? 'xl:grid-cols-3' : 'xl:grid-cols-4' }} gap-1 text-sm m-4 self-center w-11/12'>
         <div class='border border-orange-400 px-2 sm:pl-5 sm:pr-2 md:pl-4 md:pr-4'>
             <div class='text-center font-bold mb-2'>Auteurs décédés ce jour</div>
             @foreach($deaths as $auteur)
@@ -84,6 +87,7 @@
                 </div>
             @endforeach
         </div>
+        @if ($programme->isNotEmpty())
         <div class='border border-orange-400 px-2 sm:pl-5 sm:pr-2 md:pl-4 md:pr-4'>
             <div class='text-center font-bold mb-2'>Programmes de parution</div>
             @foreach($programme as $result)
@@ -92,6 +96,7 @@
                 </div>
             @endforeach
         </div>
+        @endif
         <div class='border border-orange-400 px-2 sm:pl-5 sm:pr-2 md:pl-4 md:pr-4'>
             <div class='text-center font-bold mb-2'>Dernières publications mises à jour</div>
             @foreach($updated as $result)

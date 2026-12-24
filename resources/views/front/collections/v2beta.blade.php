@@ -8,7 +8,7 @@
         @if ((!auth()->user()) || (auth()->user() && auth()->user()->with_icons))
             <img sb-icon src="/img/{{ $icon }}" class="w-4 md:w-8 inline" title="{{ $title }}"/>
         @endif
-        <b>Liste des collections de la version V2 Bêta</b>
+        <b>Liste des référencements de la version V2 Bêta</b>
     </div>
 
     <div class='text-base p-4 m-4 bg-sky-100 self-center border border-blue-400'>

@@ -100,11 +100,12 @@ class TranslatorZoneTest extends TestCase
 
         $this->post('/user/preferences', ['icon' => 'on', 'tra' => 'on'])->assertOk()->assertSee('name="tra" class="rounded-sm" checked', false);
         $this->assertTrue($user->fresh()->with_translators);
-        $this->get('/auteurs')->assertSeeInOrder(['/img/auteur.png', $entry, '/img/auteur2.png', 'Publications'], false);
+        $this->get('/auteurs')->assertSeeInOrder(['/img/auteur.png', $entry, '/img/auteur2.png', 'Publications'], false)
+            ->assertDontSee('la zone traducteurs</a>', false);
 
         $this->post('/user/preferences', ['icon' => 'on'])->assertOk()->assertDontSee('name="tra" class="rounded-sm" checked', false);
         $this->assertFalse($user->fresh()->with_translators);
-        $this->get('/auteurs')->assertDontSee($entry, false);
+        $this->get('/auteurs')->assertDontSee($entry, false)->assertSee('la zone traducteurs</a>', false);
         $this->get('/traducteurs')->assertOk();
     }
 

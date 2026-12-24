@@ -14,9 +14,9 @@ class HomeController extends Controller
     public function index()
     {
         $notice = [
-            'titlev2' => env('APP_TEST') === "true" ? "<span class='font-bold text-slate-600'><img src='/img/warning.png' class='inline w-5 mb-1' /> Attention, ce site n'est pas un site officiel, mais une version de test du site BDFI V2</span>." : "<span class='font-bold text-slate-600'><img src='/img/warning.png' class='inline w-5 mb-1' /> Attention, ce site n'est pas un site officiel, mais une version bêta du futur site BDFI V2</span>.",
-            'introv2' => "La quantité de données (collections) est réduite, et des erreurs ou plantages sont possibles.",
-            "contentv2" =>"Pour connaître les collections référencées dans cette v2, consulter la page des <a class='underline text-red-700 sm:p-0.5 md:px-0.5' href='/collections/v2beta'>collections incluses</a>. En fiche éditeur ou en zone de recherche de collection, ces collections incluses sont également repérables grâce à l'icone <img src='/img/cible_bleue.png' class='inline w-5 mb-1' title='Collection présente en V2 bêta'>. On trouvera notamment :
+            'titlev2' => env('APP_TEST') === "true" ? "<span class='font-bold text-slate-600'><img src='/img/warning.png' class='inline w-5 mb-1' /> Attention, ce site est une version de test du site BDFI V2</span>." : "<span class='font-bold text-slate-600'><img src='/img/warning.png' class='inline w-5 mb-1' /> Version bêta du site BDFI V2</span>.",
+            'introv2' => "La quantité de données (nombre de publications) est réduite, et quelques erreurs sont encore possibles.",
+            "contentv2" =>"Pour connaître les référencements de cette v2, consulter <a class='underline text-red-700 sm:p-0.5 md:px-0.5' href='/collections/v2beta'>cette page</a>. En fiche éditeur ou en zone de recherche de collection, cette présence est également repérable grâce à l'icone <img src='/img/cible_bleue.png' class='inline w-5 mb-1' title='Collection présente en V2 bêta'>. On trouvera notamment :
         <ul class='list-disc pl-4 ml-4'>
             <li>Quelques collections vérifiées, comme
                 <a class='border-b border-dotted border-purple-700 hover:text-purple-700' href='/collections/lunes-d-encre'>Lunes d'encre (Denoël)</a>,
@@ -32,8 +32,7 @@ class HomeController extends Controller
             <li>Des exemples de <a class='text-green-900 border-b border-dotted border-purple-700 hover:text-purple-700' href='/oeuvres/la-chaise-infernale'>feuilleton (parus en épisodes)</a>, d'<a class='text-blue-900 border-b border-dotted border-purple-700 hover:text-purple-700' href='/publications/la-route-étoilée'>ouvrages réimprimés (retirages)</a>, de texte repris dans plusieurs publications, et de gestion de
                 <a class='text-green-900 border-b border-dotted border-purple-700 hover:text-purple-700' href='/oeuvres/la-foret-des-mythimages'>
                 variantes de texte</a> (signature, titre et/ou traduction modifiés).
-        </ul>
-        <span class='font-semibold text-red-800'>Attention</span>, les ouvrages 'programmés' sont des données 'fake' générées uniquement pour test.<br />"
+        </ul>"
         ];
         if (env('APP_TEST') == "true")
         {

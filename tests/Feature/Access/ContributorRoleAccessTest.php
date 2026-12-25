@@ -53,6 +53,7 @@ class ContributorRoleAccessTest extends AccessTestCase
         ['GET',  'admin/rapports/anniversaires-fb-semaine'],
         ['GET',  'admin/rapports/anniversaires-fb-mois'],
         ['GET',  'admin/historique-base'],
+        ['GET',  'admin/suivi-enrichissement-base-v2'],
     ];
 
     private User $contributor;

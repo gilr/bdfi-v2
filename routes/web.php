@@ -225,6 +225,9 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
         // Historique de la base : contributeur et plus (champs privés et auteurs des modifications : membre et plus)
         Route::get('/admin/historique-base', [AdminHistoryController::class, 'index']);
 
+        // Suivi des données V2 : contributeur et plus
+        Route::get('/admin/suivi-enrichissement-base-v2', function () { return view('admin/suivi-enrichissement-base-v2'); });
+
         // Reste de la zone admin : invité et plus (refusé au contributeur)
         Route::middleware(['auth.bdfiadmin:guest'])->group(function () {
             // Rapport avec outil de ré-ordonnancement : invité et plus

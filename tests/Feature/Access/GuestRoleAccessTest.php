@@ -78,6 +78,7 @@ class GuestRoleAccessTest extends AccessTestCase
         '/admin/rapports/anniversaires-fb-semaine',
         '/admin/rapports/anniversaires-fb-mois',
         '/admin/historique-base',
+        '/admin/suivi-enrichissement-base-v2',
         '/admin/rapports/erreurs-variantes',
         '/admin/rapports/variantes-manquantes',
         '/admin/rapports/doublons-textes',

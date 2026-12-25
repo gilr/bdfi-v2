@@ -17,6 +17,7 @@ use Filament\Forms\Components\Section;
 use App\Enums\UserRole;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Hash;
 
 class UserResource extends Resource
 {
@@ -56,6 +57,15 @@ class UserResource extends Resource
                             ->enum(UserRole::class)
                             ->options(UserRole::class)
                             ->default(UserRole::USER->value)
+                            // Le rôle d'administrateur système n'est donné que par un administrateur système
+                            // (et n'est retiré que par lui : voir UserPolicy)
+                            ->disableOptionWhen(fn ($value) => $value === UserRole::SYSADMIN->value && ! auth()->user()->hasSysAdminRole())
+                            ->rule(fn () => function (string $attribute, $value, \Closure $fail) {
+                                $value = $value instanceof UserRole ? $value->value : $value;
+                                if ($value === UserRole::SYSADMIN->value && ! auth()->user()->hasSysAdminRole()) {
+                                    $fail('Seul un administrateur système peut donner ce rôle.');
+                                }
+                            })
                             ->required(),
                         Forms\Components\TextInput::make('email')
                             ->email()
@@ -63,13 +73,23 @@ class UserResource extends Resource
                             ->maxLength(64),
                         Forms\Components\DateTimePicker::make('email_verified_at'),
                         Forms\Components\TextInput::make('password')
+                            ->label('Mot de passe')
                             ->password()
-                            ->required()
+                            // Le navigateur ne doit pas y mettre de lui-même le mot de passe de l'administrateur
+                            ->autocomplete('new-password')
+                            // Obligatoire à la création seulement : laissé vide en modification, il n'est pas changé
+                            ->required(fn (string $operation) => $operation === 'create')
+                            ->helperText(fn (string $operation) => $operation === 'edit' ? 'Laisser vide pour ne pas le changer.' : null)
+                            ->dehydrated(fn (?string $state) => filled($state))
+                            ->dehydrateStateUsing(fn (string $state) => Hash::make($state))
                             ->maxLength(64),
+                        // Champs masqués par le modèle, donc toujours vides ici : ne pas les effacer en enregistrant la fiche
                         Forms\Components\Textarea::make('two_factor_secret')
+                            ->dehydrated(fn (?string $state) => filled($state))
                             ->maxLength(65535)
                             ->columnSpanFull(),
                         Forms\Components\Textarea::make('two_factor_recovery_codes')
+                            ->dehydrated(fn (?string $state) => filled($state))
                             ->maxLength(65535)
                             ->columnSpanFull(),
                         Forms\Components\DateTimePicker::make('two_factor_confirmed_at'),

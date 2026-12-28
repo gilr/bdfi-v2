@@ -26,7 +26,7 @@ class BookImportAnalysis extends Component
     protected static $middlewares = ['auth.bdfiadmin', 'admin.maintenance'];
 
     /** Nombre maximal de livres d'un fichier analysé depuis le web */
-    public const MAX_BOOKS = 100;
+    public const MAX_BOOKS = 300;
 
     /** Taille maximale d'un fichier (Ko) : écarte les gros fichiers avant leur conversion, qui serait longue */
     public const MAX_FILE_KB = 1024;

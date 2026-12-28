@@ -25,7 +25,7 @@ class PopulateTrackingTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->user = User::factory()->role(UserRole::PROPONENT)->create(['name' => 'Alice']);
+        $this->user = User::factory()->role(UserRole::PROPONENT)->create(['id' => 10, 'name' => 'Alice']);   // 1 à 9 : comptes réservés
         $this->actingAs($this->user);
     }
 
@@ -110,6 +110,10 @@ class PopulateTrackingTest extends TestCase
         $this->assertSame(['Neuve'], $this->listed(['active' => 'vide']));
         $this->assertSame(['Retard', 'Ajour', 'Arretee'], $this->listed(['assigned' => 'personne']));
         $this->assertSame(['Neuve'], $this->listed(['assigned' => '999']));
+
+        // Quelqu'un en action, quel qu'il soit
+        $this->item('E', 'Suivie', ['global_status' => 'ok', 'assigned_user_id' => $this->user->id]);
+        $this->assertSame(['Neuve', 'Suivie'], $this->listed(['assigned' => 'tous']));
     }
 
     public function test_line_has_its_own_address_and_shows_its_states_and_comments(): void
@@ -258,6 +262,20 @@ class PopulateTrackingTest extends TestCase
         $other = $this->item('Albin', 'Wiz')->comments()->create(['content' => 'Ailleurs']);
         $this->expectException(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
         $page()->call('toggleSettled', $other->id);
+    }
+
+    public function test_reserved_accounts_cannot_be_put_in_action(): void
+    {
+        User::factory()->role(UserRole::ADMIN)->create(['id' => 9, 'name' => 'robot']);
+        $item = $this->item('Pocket', 'Terreur');
+        $this->as(UserRole::ADMIN);
+        $page = fn () => Livewire::test(PopulateTracking::class)->call('show', $item->id);
+
+        $this->assertTrue($page()->viewData('assignable')->has(10));
+        $this->assertFalse($page()->viewData('assignable')->has(9));
+        $page()->call('setField', 'assigned_user_id', '9')->assertHasErrors('assigned_user_id');
+        $page()->set('newComment', 'Test')->set('newAssigned', '9')->call('addComment')->assertHasErrors('newAssigned');
+        $this->assertNull($item->fresh()->assigned_user_id);
     }
 
     public function test_members_add_lines_and_administrators_remove_them(): void

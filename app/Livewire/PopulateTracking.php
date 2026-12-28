@@ -33,6 +33,9 @@ class PopulateTracking extends Component
 
     /** Valeurs du filtre Statut en plus des états : liste par défaut, tout, non renseigné, à mettre à jour */
     public const CURRENT = 'courant';
+
+    /** Utilisateurs d'ID 1 à 9 : réservés aux comptes "non humains" (bdfi, robot...), jamais en action */
+    private const LAST_RESERVED_USER_ID = 9;
     public const ALL = 'tous';
     public const EMPTY = 'vide';
     public const TO_UPDATE = 'a_mettre_a_jour';
@@ -47,7 +50,7 @@ class PopulateTracking extends Component
     #[Url(as: 'statut', except: self::CURRENT)]
     public string $status = self::CURRENT;
 
-    /** '', 'personne' ou un id d'utilisateur */
+    /** '', 'tous' (quelqu'un en action), 'personne' ou un id d'utilisateur */
     #[Url(as: 'action', except: '')]
     public string $assigned = '';
 
@@ -263,10 +266,10 @@ class PopulateTracking extends Component
         $this->message = 'Ligne retirée du suivi.';
     }
 
-    /** @return Collection<int, string> Personnes ayant accès au suivi : id => nom */
+    /** @return Collection<int, string> Personnes ayant accès au suivi, hors comptes réservés : id => nom */
     private function assignable(): Collection
     {
-        return User::where('role', '!=', UserRole::USER)->orderBy('name')->pluck('name', 'id');
+        return User::where('role', '!=', UserRole::USER)->where('id', '>', self::LAST_RESERVED_USER_ID)->orderBy('name')->pluck('name', 'id');
     }
 
     /** Collections de la V2 bêta sans ligne de suivi, ni couvertes par la ligne d'un ensemble ou d'un éditeur */
@@ -322,6 +325,8 @@ class PopulateTracking extends Component
 
         if ($this->assigned === 'personne') {
             $query->whereNull('assigned_user_id');
+        } elseif ($this->assigned === 'tous') {
+            $query->whereNotNull('assigned_user_id');
         } elseif (ctype_digit($this->assigned)) {
             $query->where('assigned_user_id', (int) $this->assigned);
         }

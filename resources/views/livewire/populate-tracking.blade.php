@@ -56,10 +56,11 @@
                     <option value="vide">Non renseigné</option>
                 </select>
                 <select wire:model.live="assigned" aria-label="Personne en action" class="border border-gray-400 rounded py-1 pr-8 text-sm w-full">
-                    <option value="">En action : toutes</option>
-                    <option value="personne">Sans personne en action</option>
+                    <option value="">Action : --</option>
+                    <option value="tous">Action : tous</option>
+                    <option value="personne">Action : personne</option>
                     @foreach ($people as $id => $name)
-                        <option value="{{ $id }}">{{ $name }}{{ $id === auth()->id() ? ' (moi)' : '' }}</option>
+                        <option value="{{ $id }}">Action : {{ $name }}{{ $id === auth()->id() ? ' (moi)' : '' }}</option>
                     @endforeach
                 </select>
             </div>
@@ -208,9 +209,9 @@
                 </div>
 
                 <div class="grid grid-cols-2 xl:grid-cols-4 populate-fields pt-2 text-sm">
-                    <x-admin.populate-field :class="$box" :item="$item" name="excel_files" label="Fichiers Excel" type="text" :edit="$canEdit" />
-                    <x-admin.populate-field :class="$box" :item="$item" name="v1_files" label="Fichiers V1" type="text" :edit="$canEdit" />
-                    <x-admin.populate-field :class="$box" :item="$item" name="v1_status" label="Statut V1" :options="$states" :colors="$colors" :edit="$canEdit" />
+                    <x-admin.populate-field :class="$box" :item="$item" name="excel_files" label="Fichiers Excel transmis" type="text" :edit="$canEdit" />
+                    <x-admin.populate-field :class="$box" :item="$item" name="v1_files" label="Fichiers COL V1" type="text" :edit="$canEdit" />
+                    <x-admin.populate-field :class="$box" :item="$item" name="v1_status" label="Statut site V1" :options="$states" :colors="$colors" :edit="$canEdit" />
                     <x-admin.populate-field :class="$box" :item="$item" name="v1_year" label="Statut V1, jusqu'à" type="year" :edit="$canEdit" />
                 </div>
 

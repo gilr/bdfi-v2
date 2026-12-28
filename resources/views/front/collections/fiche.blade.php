@@ -139,7 +139,7 @@
             Collection parente : <span class='font-semibold'><a class='border-b border-dotted border-purple-700 hover:text-purple-700 focus:text-purple-900' href='/collections/{{ $results->parent->slug }}'>{{ $results->parent->fullShortName }} </a></span>
         </div>
         <div class='text-base'>
-            Sous-collection, sous-ensemble :
+            {{ $results->parent->subcollectionsLabel() }} :
         </div>
 
         <div class='text-base px-2 mx-2 md:mx-10 self-center'>
@@ -156,7 +156,7 @@
 
     @if (count($results->subcollections) != 0)
         <div class='text-base'>
-            <span class='font-semibold'>Sous-collection, sous-ensemble :</span>
+            <span class='font-semibold'>{{ $results->subcollectionsLabel() }} :</span>
             @foreach ($results->subcollections as $subcollection)
                 <div class='ml-2 md:ml-8'>
                     <a class='border-b border-dotted border-purple-700 hover:text-purple-700 focus:text-purple-900' href='/collections/{{ $subcollection->slug }}'>{{ $subcollection->fullShortName }} </a>

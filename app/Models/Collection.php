@@ -192,6 +192,19 @@ class Collection extends Model
             || collect($collections)->every(fn($other) => $other->parent_id !== null);
     }
 
+    /** Libellé de la liste des sous-collections, selon leur nombre et leurs types */
+    public function subcollectionsLabel(): string
+    {
+        $plural = $this->subcollections->count() > 1 ? 's' : '';
+        $types = $this->subcollections->pluck('type')->unique();
+
+        return match ($types->count() === 1 ? $types->first() : null) {
+            CollectionType::COLLECTION => "Sous-collection$plural",
+            CollectionType::ENSEMBLE => "Sous-ensemble$plural",
+            default => 'Sous-collections, ensembles',
+        };
+    }
+
     /** Éditeur(s) de la collection : "A", "A et B" ou "A, B et C" ; "sans éditeur" si aucun n'est renseigné */
     private function publishersLabel(): string
     {

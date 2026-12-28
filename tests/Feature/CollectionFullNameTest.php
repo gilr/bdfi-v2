@@ -79,14 +79,59 @@ class CollectionFullNameTest extends TestCase
         $publications[1]->collections()->attach([$sub->id => ['order' => 2, 'number' => '7'], $top->id => ['order' => 2, 'number' => null]]);
         $publications[2]->collections()->attach([$sub->id => ['order' => 1]]);
 
-        // Les deux : l'ensemble est nommé et numéroté, sans boutons ; ceux de la collection pointent bien vers la sienne
-        $html = $this->get('/publications/deux')->assertOk()->assertSee('Cauchemar </a>', false)->assertSee('n° 7')->getContent();
-        $this->assertSame(1, substr_count($html, '<a data-nav="prev"'));
-        $this->assertMatchesRegularExpression('~<a data-nav="prev"[^>]*href=\'/publications/un\'~', $html);
-        $this->assertStringNotContainsString('/publications/trois', $html);
+        $navigatesInTopOnly = function (string $html) {
+            $this->assertSame(1, substr_count($html, '<a data-nav="prev"'));
+            $this->assertMatchesRegularExpression('~<a data-nav="prev"[^>]*href=\'/publications/un\'~', $html);
+            $this->assertStringNotContainsString('/publications/trois', $html);
+        };
 
-        // Seulement dans l'ensemble : la navigation reste
+        // Ensemble : pas affiché, la collection est présentée comme si elle était seule
+        $html = $this->get('/publications/deux')->assertOk()->assertDontSee('Cauchemar')
+            ->assertDontSee('>Collections :</div>', false)->assertSee('Thriller </a>', false)->getContent();
+        $navigatesInTopOnly($html);
+        $this->get('/publications/trois')->assertOk()->assertDontSee('Cauchemar')->assertDontSee('<a data-nav=', false);
+
+        // Sous-collection : nommée et numérotée, sans boutons ; ceux de la collection pointent bien vers la sienne
+        $sub->update(['type' => 'collection']);
+        $html = $this->get('/publications/deux')->assertOk()->assertSee('>Collections :</div>', false)
+            ->assertSee('Cauchemar </a>', false)->assertSee('n° 7')->getContent();
+        $navigatesInTopOnly($html);
+
+        // Seulement dans la sous-collection : la navigation reste
         $this->assertStringContainsString('<a data-nav="next"', $this->get('/publications/trois')->assertOk()->getContent());
+
+        // Les autres types (revue...) sont affichés
+        $sub->update(['type' => 'revue']);
+        $this->get('/publications/deux')->assertOk()->assertSee('Cauchemar </a>', false);
+    }
+
+    public function test_subcollections_label_depends_on_their_number_and_types(): void
+    {
+        $parent = $this->collection(['Fleuve']);
+        $add = function (string $type) use ($parent) {
+            $sub = $this->collection();
+            $sub->update(['type' => $type, 'parent_id' => $parent->id]);
+
+            return $sub;
+        };
+        // Même libellé sur la page de la collection et sur celles de ses sous-collections
+        $expect = function (string $label, Collection $sub) use ($parent) {
+            $this->get("/collections/{$parent->slug}")->assertOk()->assertSee("<span class='font-semibold'>$label :</span>", false);
+            $this->assertMatchesRegularExpression("~>\s*$label :\s*</div>~", $this->get("/collections/{$sub->slug}")->assertOk()->getContent());
+        };
+
+        $first = $add('collection');
+        $expect('Sous-collection', $first);
+        $second = $add('collection');
+        $expect('Sous-collections', $first);
+        $first->update(['type' => 'ensemble']);
+        $expect('Sous-collections, ensembles', $first);
+        $second->update(['type' => 'ensemble']);
+        $expect('Sous-ensembles', $first);
+        $second->delete();
+        $expect('Sous-ensemble', $first);
+        $first->update(['type' => 'revue']);
+        $expect('Sous-collections, ensembles', $first);
     }
 
     public function test_series_without_number_on_publication_and_collection_pages(): void

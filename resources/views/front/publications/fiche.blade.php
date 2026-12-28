@@ -77,38 +77,39 @@
             Editeur : <span class='font-semibold'><a class='border-b border-dotted border-purple-700 hover:text-purple-700 focus:text-purple-900' href='/editeurs/{{ $results->publisher->slug }}'>{{ $results->publisher_name != "" ? $results->publisher_name : $results->publisher->name }}</a></span>
         </div>
     @endif
-    @if (count($results->collections))
+    @php $shownCollections = $results->collections->where('type', '!==', App\Enums\CollectionType::ENSEMBLE); @endphp
+    @if (count($shownCollections))
         {{-- Plusieurs collections : une par ligne, en retrait sous le libellé --}}
-        @php $severalCollections = count($results->collections) > 1; @endphp
+        @php $severalCollections = count($shownCollections) > 1; @endphp
         @if ($severalCollections)
             <div class='text-base'>Collections :</div>
         @endif
-        @foreach ($results->collections as $collection)
+        @foreach ($shownCollections as $index => $collection)
             <div class='{{ $severalCollections ? 'text-sm leading-6 ml-2' : 'text-base' }}'>
                 @unless ($severalCollections) Collection : @endunless
-                <span class='font-semibold'><a class='border-b border-dotted border-purple-700 hover:text-purple-700 focus:text-purple-900' title='{{ $collection->fullName }}' href='/collections/{{ $collection->slug }}'>{{ $collection->nameAmong($results->collections) }} </a></span>
+                <span class='font-semibold'><a class='border-b border-dotted border-purple-700 hover:text-purple-700 focus:text-purple-900' title='{{ $collection->fullName }}' href='/collections/{{ $collection->slug }}'>{{ $collection->nameAmong($shownCollections) }} </a></span>
                 @if ($collection->pivot->number)
                     n° {{ $collection->pivot->number }} &nbsp; &nbsp;
                 @endif
-                @if ($collection->isNavigableAmong($results->collections))
-                    @if ($first[$loop->index])
-                        <a data-nav="first" class='text-sm border bg-purple-100 px-1.5 border-purple-700 rounded shadow-md shadow-indigo-500/40 hover:text-purple-700 focus:text-purple-900' href='/publications/{{ $first[$loop->index] }}'>&#10094;&#10094;</a>
+                @if ($collection->isNavigableAmong($shownCollections))
+                    @if ($first[$index])
+                        <a data-nav="first" class='text-sm border bg-purple-100 px-1.5 border-purple-700 rounded shadow-md shadow-indigo-500/40 hover:text-purple-700 focus:text-purple-900' href='/publications/{{ $first[$index] }}'>&#10094;&#10094;</a>
                     @else
                         <span class='text-sm text-slate-400 border bg-slate-100 px-2 border-slate-300 rounded shadow-md'>&#10094;&#10094;</span>
                     @endif
-                    @if ($prev[$loop->index])
-                        <a data-nav="prev" class='text-sm border bg-purple-100 px-1.5 border-purple-700 rounded shadow-md shadow-indigo-500/40 hover:text-purple-700 focus:text-purple-900' href='/publications/{{ $prev[$loop->index] }}'>&#10094;</a>
+                    @if ($prev[$index])
+                        <a data-nav="prev" class='text-sm border bg-purple-100 px-1.5 border-purple-700 rounded shadow-md shadow-indigo-500/40 hover:text-purple-700 focus:text-purple-900' href='/publications/{{ $prev[$index] }}'>&#10094;</a>
                     @else
                         <span class='text-sm text-slate-400 border bg-slate-100 px-2 border-slate-300 rounded shadow-md'>&#10094;</span>
                     @endif
                     <span class='text-gray-200 text-xs italic'>{{ $collection->pivot->order }}</span>
-                    @if ($next[$loop->index])
-                          <a data-nav="next" class='text-sm border bg-purple-100 px-1.5 border-purple-700 rounded shadow-md shadow-indigo-500/40 hover:text-purple-700 focus:text-purple-900' href='/publications/{{ $next[$loop->index] }}'>&#10095;</a>
+                    @if ($next[$index])
+                          <a data-nav="next" class='text-sm border bg-purple-100 px-1.5 border-purple-700 rounded shadow-md shadow-indigo-500/40 hover:text-purple-700 focus:text-purple-900' href='/publications/{{ $next[$index] }}'>&#10095;</a>
                     @else
                         <span class='text-sm text-slate-400 border bg-slate-100 px-1.5 border-slate-300 rounded shadow-md'>&#10095;</span>
                     @endif
-                    @if ($last[$loop->index])
-                        <a data-nav="last" class='text-sm border bg-purple-100 px-1.5 border-purple-700 rounded shadow-md shadow-indigo-500/40 hover:text-purple-700 focus:text-purple-900' href='/publications/{{ $last[$loop->index] }}'>&#10095;&#10095;</a>
+                    @if ($last[$index])
+                        <a data-nav="last" class='text-sm border bg-purple-100 px-1.5 border-purple-700 rounded shadow-md shadow-indigo-500/40 hover:text-purple-700 focus:text-purple-900' href='/publications/{{ $last[$index] }}'>&#10095;&#10095;</a>
                     @else
                         <span class='text-sm text-slate-400 border bg-slate-100 px-2 border-slate-300 rounded shadow-md'>&#10095;&#10095;</span>
                     @endif

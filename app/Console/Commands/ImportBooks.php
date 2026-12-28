@@ -108,6 +108,7 @@ class ImportBooks extends Command
         $this->renderIdMismatches($stats['id_mismatches']);
         $this->renderList('Traducteurs sans fiche, gardés en texte (voir le rapport « Contrôle des traducteurs »)', array_keys($stats['unlinked_translators']));
         $this->renderList('1ère parution fr ramenée à la date de la publication', $stats['copyright_fr_updated']);
+        $this->renderList('Publications rattachées aussi à une collection ancêtre', $stats['attached_to_ancestor_collections']);
 
         return $stats['aborted'] ? self::FAILURE : self::SUCCESS;
     }

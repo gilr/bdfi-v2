@@ -47,6 +47,8 @@ final class BookImporter
         'unlinked_translators' => [],
         // « titre » #id : ancienne date fr => nouvelle : 1ère parution fr ramenée à la date de cette publication
         'copyright_fr_updated' => [],
+        // #id (titre) → collection ancêtre : rattachement implicite à une collection parente de la sous-collection importée
+        'attached_to_ancestor_collections' => [],
         // {id, title, slug} : publications créées (commitées), dans l'ordre du fichier
         'created' => []];
 
@@ -404,6 +406,7 @@ final class BookImporter
                 'order'  => (int) self::numeric($number),
                 'number' => $number !== '' ? $number : null,
             ]);
+            $this->attachAncestorCollections($publication, $collection);
         }
 
         // author_publication : role NOT NULL
@@ -437,6 +440,35 @@ final class BookImporter
         }
 
         return $publication;
+    }
+
+    /**
+     * Rattache aussi la publication à chaque collection ancêtre (Collection::parent_id) : une sous-collection
+     * (ex. « Editions Collector ») n'en exclut pas sa collection parente (ex. « Wiz »). Sans numéro propre à
+     * l'ancêtre : order=0 (voir l'outil « Réordonner collection » pour un tri a posteriori).
+     */
+    private function attachAncestorCollections(Publication $publication, Collection $collection): void
+    {
+        foreach (self::ancestors($collection) as $ancestor) {
+            $publication->collections()->attach($ancestor->id, ['order' => 0, 'number' => null]);
+            $this->stats['attached_to_ancestor_collections'][]
+                = "#{$publication->id} ({$publication->name}) → {$ancestor->name} (sous-collection : {$collection->name})";
+        }
+    }
+
+    /** Chaîne des collections parentes, de la plus proche à la plus lointaine ; s'arrête sur un cycle éventuel */
+    private static function ancestors(Collection $collection): array
+    {
+        $ancestors = [];
+        $visited = [$collection->id => true];
+        $current = $collection;
+
+        while ($current->parent_id && ($current = $current->parent) && !isset($visited[$current->id])) {
+            $visited[$current->id] = true;
+            $ancestors[] = $current;
+        }
+
+        return $ancestors;
     }
 
     /**

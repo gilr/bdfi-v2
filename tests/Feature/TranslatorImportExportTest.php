@@ -10,7 +10,9 @@ use App\Bdfi\Import\BookLookup;
 use App\Bdfi\Import\ImportOptions;
 use App\Bdfi\Import\WebInteractor;
 use App\Models\Author;
+use App\Models\Collection;
 use App\Models\Country;
+use App\Models\Publication;
 use App\Models\Publisher;
 use App\Models\Title;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -186,6 +188,27 @@ class TranslatorImportExportTest extends TestCase
 
         $this->assertSame([], $stats['copyright_fr_updated']);
         $this->assertSame('1980-00-00', $title->fresh()->copyright_fr);
+    }
+
+    public function test_import_attaches_the_publication_to_the_ancestor_collections_too(): void
+    {
+        $collection = fn (string $name, ?int $parentId = null) => Collection::create(['name' => $name, 'shortname' => $name,
+            'year_start' => 1990, 'type' => 'collection', 'periodicity' => 'n-a', 'support' => 'papier', 'quality' => 'vide',
+            'is_in_v2beta' => false, 'parent_id' => $parentId, 'publisher_id' => $this->publisher->id]);
+        $wiz = $collection('Wiz');
+        $sub = $collection('Editions Collector', $wiz->id);
+
+        $book = $this->book('HILLING Simone & GOIMARD Jacques');
+        $book['collection'] = 'Editions Collector';
+
+        $stats = $this->import($book);
+
+        $publication = Publication::sole();
+        $this->assertSame([$sub->id, $wiz->id], $publication->collections()->pluck('collections.id')->all());
+        $this->assertSame(
+            ["#{$publication->id} (Cujo) → Wiz (sous-collection : Editions Collector)"],
+            $stats['attached_to_ancestor_collections']
+        );
     }
 
     public function test_analysis_and_import_screens_show_the_names(): void

@@ -88,6 +88,7 @@ function InitialeCouv($file): string
  */
 function StrConvCycleNum($num): string
 {
+    $num = (string) $num;
     $numParts = explode('/', $num);
 
     if (count($numParts) === 1)

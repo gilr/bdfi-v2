@@ -44,7 +44,7 @@
                     @if (isset($publication->titles[0]))
                         @if (count ($publication->titles[0]->cycles) > 0)
                             @if ($publication->cycle == $publication->titles[0]->cycles[0]->name)
-                                (<a class='border-b border-dotted border-purple-700 hover:text-purple-700 focus:text-purple-900' href='/series/{{ $publication->titles[0]->cycles[0]->slug }}'>{{ $publication->cycle }}</a> - {{ StrConvCycleNum($publication->cyclenum) }})
+                                (<a class='border-b border-dotted border-purple-700 hover:text-purple-700 focus:text-purple-900' href='/series/{{ $publication->titles[0]->cycles[0]->slug }}'>{{ $publication->cycle }}</a>{{ filled($publication->cyclenum) ? ' - ' . StrConvCycleNum($publication->cyclenum) : '' }})
                             @else
                                 (<a class='border-b border-dotted border-purple-700 hover:text-purple-700 focus:text-purple-900' href='/series/{{ $publication->titles[0]->cycles[0]->slug }}'>{{ $publication->titles[0]->cycles[0]->name }} </a> {{ $publication->cycle }}  {{ $publication->cyclenum }} )
                             @endif

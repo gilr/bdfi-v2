@@ -182,6 +182,16 @@ class Collection extends Model
         return $this->name . ' (' . (count($names) > 1 ? 'tous éditeurs' : $names[0]) . ')';
     }
 
+    /**
+     * Navigation (première, précédente, suivante, dernière) à proposer pour cette collection, parmi celles d'une
+     * publication : seulement pour les collections de plus haut niveau (sans parent). Si aucune ne l'est, toutes l'ont.
+     */
+    public function isNavigableAmong(iterable $collections): bool
+    {
+        return $this->parent_id === null
+            || collect($collections)->every(fn($other) => $other->parent_id !== null);
+    }
+
     /** Éditeur(s) de la collection : "A", "A et B" ou "A, B et C" ; "sans éditeur" si aucun n'est renseigné */
     private function publishersLabel(): string
     {

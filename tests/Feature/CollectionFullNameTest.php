@@ -61,4 +61,54 @@ class CollectionFullNameTest extends TestCase
         $this->get('/publications/deux-ensembles')->assertOk()
             ->assertSeeInOrder(['>Collections :</div>', 'Thriller (tous éditeurs) </a>', 'Thriller (Albin) </a>'], false);
     }
+
+    public function test_navigation_only_for_top_level_collections(): void
+    {
+        $top = $this->collection(['Fleuve']);
+        $sub = $this->collection(['Albin']);
+        $sub->update(['name' => 'Cauchemar', 'type' => 'ensemble', 'parent_id' => $top->id]);
+        foreach (['Un', 'Deux', 'Trois'] as $i => $name) {
+            $publications[$i] = \App\Models\Publication::create([
+                'status' => 'paru', 'name' => $name, 'type' => 'roman', 'support' => 'papier', 'format' => 'inconnu',
+                'approximate_parution' => '2024-01-01', 'is_genre' => 'oui', 'genre_stat' => 'sf', 'target_audience' => 'inconnu',
+                'isbn' => '?', 'is_verified' => false,
+            ]);
+        }
+        // Collection : Un, Deux ; ensemble : Trois, Deux (numéro 7)
+        $publications[0]->collections()->attach([$top->id => ['order' => 1]]);
+        $publications[1]->collections()->attach([$sub->id => ['order' => 2, 'number' => '7'], $top->id => ['order' => 2, 'number' => null]]);
+        $publications[2]->collections()->attach([$sub->id => ['order' => 1]]);
+
+        // Les deux : l'ensemble est nommé et numéroté, sans boutons ; ceux de la collection pointent bien vers la sienne
+        $html = $this->get('/publications/deux')->assertOk()->assertSee('Cauchemar </a>', false)->assertSee('n° 7')->getContent();
+        $this->assertSame(1, substr_count($html, '<a data-nav="prev"'));
+        $this->assertMatchesRegularExpression('~<a data-nav="prev"[^>]*href=\'/publications/un\'~', $html);
+        $this->assertStringNotContainsString('/publications/trois', $html);
+
+        // Seulement dans l'ensemble : la navigation reste
+        $this->assertStringContainsString('<a data-nav="next"', $this->get('/publications/trois')->assertOk()->getContent());
+    }
+
+    public function test_series_without_number_on_publication_and_collection_pages(): void
+    {
+        $collection = $this->collection(['Albin']);
+        $cycle = \App\Models\Cycle::create(['name' => 'Percy', 'type' => 'serie', 'quality' => 'vide']);
+        $title = \App\Models\Title::create(['name' => 'Texte', 'type' => 'novel', 'variant_type' => 'premier',
+            'is_genre' => 'oui', 'genre_stat' => 'sf', 'target_audience' => 'inconnu']);
+        $title->cycles()->attach($cycle->id, ['order' => 0]);
+        foreach (['Sans' => null, 'Avec' => '1/3'] as $name => $number) {
+            $publication = \App\Models\Publication::create([
+                'status' => 'paru', 'name' => $name, 'type' => 'roman', 'support' => 'papier', 'format' => 'inconnu',
+                'approximate_parution' => '2024-01-01', 'is_genre' => 'oui', 'genre_stat' => 'sf', 'target_audience' => 'inconnu',
+                'isbn' => '?', 'is_verified' => false, 'cycle' => 'Percy', 'cyclenum' => $number,
+            ]);
+            $publication->titles()->attach($title->id, ['order' => 1]);
+            $publication->collections()->attach($collection->id, ['order' => $number ? 2 : 1]);
+        }
+
+        $this->get('/publications/sans')->assertOk()->assertSee('Percy</a>', false)->assertDontSee('Percy</a> -', false);
+        $this->get('/publications/avec')->assertOk()->assertSee('Percy</a> - 1 à 3', false);
+        $this->view('front.collections._mix', ['results' => $collection->fresh()])
+            ->assertSee('Percy</a>)', false)->assertSee('Percy</a> - 1 à 3)', false);
+    }
 }

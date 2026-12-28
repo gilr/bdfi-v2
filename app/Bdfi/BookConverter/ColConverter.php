@@ -2,6 +2,7 @@
 
 namespace App\Bdfi\BookConverter;
 
+use App\Bdfi\Import\BookPages;
 use App\Enums\IsNovelization;
 
 /**
@@ -341,7 +342,8 @@ class ColConverter extends AbstractBookConverter
             }
         }
 
-        return false;
+        // "!--- GF - 145x215 - DPI 240" : aucun autre mot-clé
+        return preg_match('/\b(DPI|DPU|PTO)\s*\d/u', $line) === 1;
     }
 
     private function defaultInfos(): array
@@ -367,6 +369,9 @@ class ColConverter extends AbstractBookConverter
             if (in_array($upper, ['CHRISTIAN', 'GILLES', 'LAURENT', 'GALLICA'], true)) {
                 $r['verif'] = true;
                 $r['verifpar'][] = ucfirst(strtolower($upper));
+            } elseif (preg_match('/^(DPI|DPU|PTO)\b\s*:?\s*(.*)$/u', $upper, $m)) {
+                // Dernier numéro de page imprimé, de page utile, ou pagination totale
+                $r[strtolower($m[1])] = trim(preg_replace('/\s*pages?$/iu', '', mb_strtolower($m[2])));
             } elseif (str_starts_with($upper, 'DL')) {
                 $r['dl'] = trim(preg_replace('/^DL\s+/iu', '', $data));
             } elseif (str_starts_with($upper, 'AI')) {
@@ -383,16 +388,8 @@ class ColConverter extends AbstractBookConverter
                 || preg_match('/\b(centimes|francs?|frs?\.?|nf)\b/iu', $data)) {
                 $r['prix'] = $data;
             } elseif (str_contains($lower, 'pages')) {
-                $pages = trim(preg_replace('/\s*pages?/iu', '', $data));
-                if ($r['verif']) {
-                    $r['dpu'] = $pages;                 // pagination d'un exemplaire vérifié
-                } else {
-                    $r['pages'] = $pages;
-                }
-            } elseif (str_contains($upper, 'DPI')) {
-                $r['dpi'] = trim(str_replace('DPI', '', $upper));      // dernier numéro de page visible
-            } elseif (str_contains($upper, 'PTO')) {
-                $r['pto'] = trim(str_replace('PTO', '', $upper));      // pagination totale
+                // Sans précision : réparti ensuite entre DPI et pagination totale (BookPages), vérifié ou non
+                $r['pages'] = trim(preg_replace('/\s*pages?/iu', '', $data));
             } elseif (str_contains($data, '18+')) {
                 $r['cible'] = 'adulte';
                 $r['age'] = '18+';
@@ -591,10 +588,7 @@ class ColConverter extends AbstractBookConverter
             'dimensions' => $infos['dim'],
             'imprimeur' => $infos['printer'],
 
-            'approximate_pages' => $infos['pages'],
-            'pages_dpu' => $infos['dpu'],
-            'pages_dpi' => $infos['dpi'],
-            'pagination' => $infos['pto'],
+            ...BookPages::resolve($infos['dpi'], $infos['dpu'], $infos['pto'], $infos['pages']),
             'approximate_parution' => $approx,
             'prix' => $infos['prix'],
             'code_prix' => $infos['codeprix'],

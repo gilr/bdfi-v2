@@ -500,9 +500,8 @@ final class BookImporter
             'dimensions'   => $book['dimensions'] ?? null,
             'printer'      => $book['imprimeur'] ?? null,
 
-            // Nombre de pages approximatif du format d'échange : c'est la valeur de "pagination" (valeur effective
-            // seulement si dpi et dpu sont aussi relevées, ce que l'import ne fait pas)
-            'pagination'           => $book['approximate_pages'] ?? null,
+            // pages_dpi, pages_dpu, pagination ("approximate_pages" : anciens fichiers JSON)
+            ...BookPages::resolve($book['pages_dpi'] ?? '', $book['pages_dpu'] ?? '', $book['pagination'] ?? '', $book['approximate_pages'] ?? ''),
             'number'               => $book['numero'] ?? null,
             'approximate_parution' => $book['approximate_parution'] ?? null,
 

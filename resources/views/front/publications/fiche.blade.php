@@ -379,10 +379,11 @@
                 </div>
             @endif
 
-            {{-- Ouvrage non vérifié : la pagination est une valeur approximative --}}
-            @if ((auth()->user() && auth()->user()->hasGuestRole()) || ($results->pagination))
+            {{-- Ouvrage non vérifié : pages_dpi (façon BNF) sert de valeur approximative --}}
+            @if ((auth()->user() && auth()->user()->hasGuestRole()) || ($results->pages_dpi))
                 <div class='text-base'>
-                    Nombre de pages : {{ $results->pagination }}
+                    Nombre de pages : {{ $results->pages_dpi }}
+
                 </div>
             @endif
         @endif

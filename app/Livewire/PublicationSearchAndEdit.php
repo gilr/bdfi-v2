@@ -46,9 +46,9 @@ class PublicationSearchAndEdit extends Component
 
     // Données indicatives
     public $number = '';
-    // Nombre de pages approximatif : n'est modifiable ici que si les pages effectives (dernière page numérotée
-    // et utile, relevées ouvrage en main dans "vérifier une publication") ne sont pas renseignées
-    public $pagination = '';
+    // Nombre de pages approximatif (façon BNF) : porté par "pages_dpi", modifiable ici seulement si l'ouvrage n'est
+    // pas vérifié et si "pagination" et "pages_dpu" (relevées ouvrage en main dans "vérifier une publication") sont vides
+    public $pages_dpi = '';
     public bool $pagination_is_exact = false;
     public $approximate_parution = '';
     public $approximate_price = '';
@@ -109,8 +109,8 @@ class PublicationSearchAndEdit extends Component
         $this->has_coverflaps = (bool) $publication->has_coverflaps;
 
         $this->number = (string) $publication->number;
-        $this->pagination = (string) $publication->pagination;
-        $this->pagination_is_exact = filled($publication->pages_dpi) || filled($publication->pages_dpu);
+        $this->pages_dpi = (string) $publication->pages_dpi;
+        $this->pagination_is_exact = $publication->is_verified || filled($publication->pagination) || filled($publication->pages_dpu);
         $this->approximate_parution = (string) $publication->approximate_parution;
         $this->approximate_price = (string) $publication->approximate_price;
         $this->is_genre = $publication->is_genre->value;
@@ -136,7 +136,7 @@ class PublicationSearchAndEdit extends Component
             'format'               => ['required', Rule::enum(PublicationFormat::class)],
             'approximate_parution' => ['required', 'max:10', 'regex:' . self::PARUTION_REGEX],
             'number'               => ['nullable', 'max:255'],
-            'pagination'           => ['nullable', 'max:32'],
+            'pages_dpi'            => ['nullable', 'integer', 'min:0', 'max:99999'],
             'approximate_price'    => ['nullable', 'max:32'],
             'is_genre'             => ['required', Rule::enum(GenreAppartenance::class)],
             'genre_stat'           => ['required', Rule::enum(GenreStat::class)],
@@ -155,7 +155,7 @@ class PublicationSearchAndEdit extends Component
             'approximate_parution.regex' => 'Date de publication : formats acceptés AAAA-MM-00, AAAA-00-00, AAAA-MM-JJ, AAAA-Tn-00 (trimestre) ou AAAA-circa.',
         ], [
             'name' => 'titre', 'type' => 'type', 'support' => 'support', 'format' => 'format',
-            'approximate_parution' => 'date de publication', 'number' => 'numéro', 'pagination' => 'pages',
+            'approximate_parution' => 'date de publication', 'number' => 'numéro', 'pages_dpi' => 'pages',
             'approximate_price' => 'prix approx', 'is_genre' => 'genres référencés', 'genre_stat' => 'genre',
             'target_audience' => 'public', 'target_age' => 'âge cible', 'isbn' => 'ISBN',
             'cover' => 'couverture', 'illustrators' => 'illustrations intérieures',
@@ -169,12 +169,12 @@ class PublicationSearchAndEdit extends Component
             return;
         }
 
-        // Pages effectives déjà relevées : la pagination n'est plus une valeur approximative, on n'y touche pas ici
-        $pagination = $this->pagination_is_exact
-            ? ['pagination' => $this->selectedPublication->pagination]
-            : ['pagination' => filled($this->pagination) ? trim($this->pagination) : null];
+        // Pages effectives déjà relevées : le champ pages_dpi n'est plus une valeur approximative, on n'y touche pas ici
+        $pages_dpi = $this->pagination_is_exact
+            ? ['pages_dpi' => $this->selectedPublication->pages_dpi]
+            : ['pages_dpi' => filled($this->pages_dpi) ? trim($this->pages_dpi) : null];
 
-        $this->selectedPublication->update($pagination + [
+        $this->selectedPublication->update($pages_dpi + [
             'name'                 => trim($this->name),
             'type'                 => $this->type,
             'support'              => $this->support,
@@ -205,7 +205,7 @@ class PublicationSearchAndEdit extends Component
         $this->reset([
             'search', 'publications', 'selectedPublication', 'name', 'isbn', 'no_isbn', 'cover', 'illustrators',
             'information', 'private', 'type', 'support', 'format', 'is_hardcover', 'has_dustjacket', 'has_coverflaps',
-            'number', 'pagination', 'pagination_is_exact', 'approximate_parution', 'approximate_price', 'is_genre', 'genre_stat',
+            'number', 'pages_dpi', 'pagination_is_exact', 'approximate_parution', 'approximate_price', 'is_genre', 'genre_stat',
             'target_audience', 'target_age', 'success',
         ]);
         $this->resetErrorBag();

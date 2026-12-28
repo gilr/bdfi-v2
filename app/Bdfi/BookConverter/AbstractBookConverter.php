@@ -71,12 +71,12 @@ abstract class AbstractBookConverter implements BookFormatHandler
                                 // $table->string('thickness', 4)->nullable();
         'imprimeur' => null,    // $table->string('printer', 128)->nullable();
                                 // $table->string('printed_price', 32)->nullable();
-                                // $table->string('pagination', 32)->nullable();
-                                // $table->string('pages_dpi')->nullable();
-                                // $table->string('pages_dpu')->nullable();
+        'pages_dpi' => null,    // $table->string('pages_dpi')->nullable(); (voir BookPages)
+        'pages_dpu' => null,    // $table->string('pages_dpu')->nullable();
+        'pagination' => null,   // $table->string('pagination', 32)->nullable();
 
         // Données indicatives :
-        'approximate_pages' => null,    // nombre de pages approximatif : importé dans publications.pagination
+        'approximate_pages' => null,    // anciens fichiers JSON seulement : nombre de pages sans précision, réparti par BookPages
         'numero' => null,               // $table->string('number')->nullable(); numéro de l'ouvrage chez l'éditeur
             // Format CSV => à remplacer par format base 'approximate parution'
             // 'mois_parution' => null,

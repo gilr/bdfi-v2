@@ -31,8 +31,8 @@ enum PopulateStatus: string implements HasLabel
     {
         return match ($this) {
             self::A_FAIRE  => '#fbcfe0',   // rose clair
-            self::EN_COURS => '#fef3a5',   // jaune clair
-            self::A_FINIR  => '#fed3a2',   // orange clair
+            self::EN_COURS => '#fed3a2',   // orange clair
+            self::A_FINIR  => '#fef3a5',   // jaune clair
             self::QUASI_OK => '#d5f5d0',   // vert clair
             self::OK       => '#86d98f',   // vert
             self::NA       => '#e5e7eb',   // gris clair

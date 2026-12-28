@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-/** Publications : champ "number" (numéro chez l'éditeur) et pagination approximative/effective */
+/** Publications : champ "number" (numéro chez l'éditeur) et nombre de pages approximatif (pages_dpi) ou relevé */
 class PublicationNumberAndPagesTest extends TestCase
 {
     use RefreshDatabase;
@@ -41,7 +41,7 @@ class PublicationNumberAndPagesTest extends TestCase
         $this->assertNull($this->publication(['name' => 'Autre'])->fresh()->number);
     }
 
-    public function test_number_and_pagination_are_in_the_general_tab_after_the_isbn_and_the_approx_tab_is_gone(): void
+    public function test_number_and_pages_are_in_the_general_tab_after_the_isbn_and_the_approx_tab_is_gone(): void
     {
         $tabs = collect(PublicationResource::formTabs());
         $labels = $tabs->map(fn ($t) => $t->getLabel())->all();
@@ -52,12 +52,13 @@ class PublicationNumberAndPagesTest extends TestCase
             ->filter(fn ($c) => $c instanceof Field)->map->getName()->values();
         $isbn = $names->search('isbn');
         $this->assertSame('number', $names[$isbn + 1]);
-        $this->assertSame('pagination', $names[$isbn + 2]);
+        $this->assertSame('pages_dpi', $names[$isbn + 2]);
 
         $others = $tabs->reject(fn ($t) => $t->getLabel() === 'Général')
             ->flatMap(fn ($t) => $t->getChildComponents())
             ->filter(fn ($c) => $c instanceof Field)->map->getName();
         // Répété dans "Infos livre" (même valeur en base), pour les cas où le livre est entre les mains
+        $this->assertContains('pages_dpi', $others->all());
         $this->assertContains('pagination', $others->all());
         $this->assertContains('approximate_price', $others->all());
     }
@@ -71,13 +72,30 @@ class PublicationNumberAndPagesTest extends TestCase
             ->call('selectPublication', $publication->id)
             ->assertSet('pagination_is_exact', false)
             ->set('number', '54bis')
-            ->set('pagination', '320')
+            ->assertSeeHtml('wire:model="pages_dpi"')
+            ->set('pages_dpi', '320')
             ->call('save')
             ->assertHasNoErrors();
 
         $publication->refresh();
         $this->assertSame('54bis', $publication->number);
-        $this->assertSame('320', $publication->pagination);
+        $this->assertSame('320', $publication->pages_dpi);
+        $this->assertNull($publication->pagination);
+    }
+
+    public function test_the_pages_of_a_verified_publication_are_locked_in_the_edit_form(): void
+    {
+        $this->actingAs(User::factory()->role(UserRole::MEMBER)->create());
+        $publication = $this->publication(['pages_dpi' => '270', 'is_verified' => true]);
+
+        Livewire::test(PublicationSearchAndEdit::class)
+            ->call('selectPublication', $publication->id)
+            ->assertSet('pagination_is_exact', true)
+            ->set('pages_dpi', '999')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame('270', $publication->fresh()->pages_dpi);
     }
 
     public function test_effective_pages_are_not_overwritten_by_the_approximate_edit(): void
@@ -88,11 +106,12 @@ class PublicationNumberAndPagesTest extends TestCase
         Livewire::test(PublicationSearchAndEdit::class)
             ->call('selectPublication', $publication->id)
             ->assertSet('pagination_is_exact', true)
-            ->set('pagination', '999')
+            ->set('pages_dpi', '999')
             ->call('save')
             ->assertHasNoErrors();
 
         $this->assertSame('xiv + 256', $publication->fresh()->pagination);
+        $this->assertSame('270', $publication->fresh()->pages_dpi);
     }
 
     public function test_the_collection_tab_still_shows_the_collection_number_not_the_publication_number(): void

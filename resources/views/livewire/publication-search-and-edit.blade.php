@@ -65,14 +65,14 @@
                 <span class="text-xs text-gray-500">Numéro de l'ouvrage chez son éditeur, même hors collection (vide s'il n'y en a pas)</span>
             </div>
             <div class="flex flex-wrap items-center gap-2 mb-1">
-                <label for="pagination" class="w-32 font-semibold">Pages approx</label>
-                <input id="pagination" wire:model="pagination" maxlength="32" @disabled($pagination_is_exact)
+                <label for="pages_dpi" class="w-32 font-semibold">Pages approx</label>
+                <input id="pages_dpi" wire:model="pages_dpi" maxlength="5" @disabled($pagination_is_exact)
                        class="w-32 border rounded font-mono {{ $pagination_is_exact ? 'bg-gray-200' : 'bg-yellow-100' }}">
                 <label for="approximate_price" class="font-semibold ml-2">Prix approx</label>
                 <input id="approximate_price" wire:model="approximate_price" maxlength="32" class="w-32 border rounded bg-yellow-100 font-mono"
                        placeholder="ex. 20 euros">
                 <span class="text-xs text-gray-500">Indicatifs (BNF, revendeur...) ; les valeurs relevées sur le livre se saisissent dans « vérifier une publication »
-                    @if ($pagination_is_exact) (pages effectives déjà relevées : modifiables seulement dans « vérifier une publication ») @endif</span>
+                    @if ($pagination_is_exact) (ouvrage vérifié ou pages effectives déjà relevées : pages modifiables seulement dans « vérifier une publication ») @endif</span>
             </div>
             <div class="flex flex-wrap items-center gap-2 mb-1">
                 <label for="is_genre" class="w-32 font-semibold">Genres réf. *</label>

@@ -203,8 +203,6 @@ final class BookExporter
             'ai'             => self::str($p->ai),
             'dimensions'     => self::str($p->dimensions),
             'imprimeur'      => self::str($p->printer),
-            // Nombre de pages approximatif : la pagination, tant que les pages effectives ne sont pas relevées
-            'approximate_pages'    => (filled($p->pages_dpi) || filled($p->pages_dpu)) ? '' : self::str($p->pagination),
             'numero'               => self::str($p->number),
             'approximate_parution' => self::str($p->approximate_parution),
             'support'        => self::value($p->support),

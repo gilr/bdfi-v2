@@ -2,6 +2,8 @@
 
 namespace App\Bdfi\BookConverter;
 
+use App\Bdfi\Import\BookPages;
+
 /**
  * Conversion d'un CSV (export Excel, séparateur tabulation) vers le JSON canonique.
  *
@@ -222,7 +224,7 @@ class CsvConverter extends AbstractBookConverter
             'imprimeur' => $get('Imprimeur'),
 
             // Données indicatives
-            'approximate_pages' => $get('Pages'),
+            ...BookPages::resolve('', '', '', $get('Pages')),
             'approximate_parution' => $parution,
 
             'support' => $this->getSupport($format),

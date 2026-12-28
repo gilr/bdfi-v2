@@ -139,11 +139,11 @@ class PublicationResource extends Resource
                             ->label('Numéro de l\'ouvrage')
                             ->helperText('Pour les éditeurs qui numérotent tous leurs ouvrages, même hors collection ou groupe. Texte libre (par exemple "54bis"). Laisser vide s\'il n\'y a pas de numéro.')
                             ->maxLength(255),
-                        Forms\Components\TextInput::make('pagination')
-                            ->label('Nombre total de pages')
-                            ->helperText('Deux cas exclusifs. Livre pas entre les mains : nombre de pages approximatif (BNF, revendeur, autre site...), à lui seul. Livre entre les mains : nombre de pages effectif en comptant toutes les pages de fin, y compris blanches (par exemple "xiv + 256" avec des pages en chiffres romains au départ), avec alors la dernière page numérotée et la dernière page utile de l\'onglet "Infos livre" (où ce champ est répété : c\'est la même valeur). Ce champ est affiché dans le formulaire de vérification.')
+                        Forms\Components\TextInput::make('pages_dpi')
+                            ->label('Nombre de pages')
+                            ->helperText('Deux cas exclusifs. Livre pas entre les mains : nombre de pages approximatif (BNF, revendeur, autre site...). Livre entre les mains : dernier numéro de page imprimé visible (façon BNF). Champ répété dans l\'onglet "Infos livre" (même valeur).')
                             ->live(onBlur: true)
-                            ->maxLength(32),
+                            ->numeric(),
                         Forms\Components\TextInput::make('cover')
                             ->label('Illustrateur de couverture')
                             ->helperText('Ne renseigner qu\'en cas de certitude (signature visible sur l\'illustration, indication intérieure du livre, informations croisées).')
@@ -263,20 +263,20 @@ class PublicationResource extends Resource
                             ->helperText('Si indiqué dans le livre, noter l\'indication d\'édition, par exemple "1ère édition", "5ème tirage" ou "Edition VIII". Utilisé surtout dans les ouvrages anciens. Laisser vide sinon.')
                             ->maxLength(64),
                         // Même champ que dans l'onglet "Général" (même valeur en base, les deux se mettent à jour ensemble) :
-                        // valeur effective ici, avec les deux champs suivants, quand le livre est entre les mains
-                        Forms\Components\TextInput::make('pagination')
-                            ->label('Nombre total de pages')
-                            ->helperText('Même champ que dans l\'onglet "Général". Livre entre les mains : nombre de pages effectif en comptant toutes les pages de fin, y compris blanches (par exemple "xiv + 256" avec des pages en chiffres romains au départ), avec la dernière page numérotée et la dernière page utile ci-dessous. Sinon, valeur approximative seule.')
-                            ->live(onBlur: true)
-                            ->maxLength(32),
+                        // dernier numéro de page imprimé visible (façon BNF), approximatif si le livre n'est pas entre les mains
                         Forms\Components\TextInput::make('pages_dpi')
                             ->label('Dernière page numérotée')
-                            ->helperText("Dernier numéro de page visible (façon BNF)")
+                            ->helperText('Livre entre les mains : dernier numéro de page imprimé visible (façon BNF). Même champ que dans l\'onglet "Général". Si le livre n\'est pas possédé, ce champ est également utilisé pour le nombre approximatif de pages.')
+                            ->live(onBlur: true)
                             ->numeric(),
                         Forms\Components\TextInput::make('pages_dpu')
                             ->label('Dernière page utile')
-                            ->helperText("Dernier numéro de page utile (façon Christian :-))")
+                            ->helperText('Dernier numéro de page "utile" (façon Christian)')
                             ->numeric(),
+                        Forms\Components\TextInput::make('pagination')
+                            ->label('Nombre total de pages')
+                            ->helperText('Nombre de pages effectif en comptant toutes les pages de fin, y compris blanches (par exemple "xiv + 256" avec des pages en chiffres romains au départ), avec la dernière page numérotée et la dernière page utile ci-dessus.')
+                            ->maxLength(32),
                         Forms\Components\Select::make('format')
                             ->label('Format')
                             ->enum(PublicationFormat::class)
@@ -390,13 +390,13 @@ class PublicationResource extends Resource
                 Tables\Columns\TextColumn::make('edition')
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->searchable(),
+                Tables\Columns\TextColumn::make('pages_dpi')
+                    ->label('Dernière page numérotée')
+                    ->toggleable(isToggledHiddenByDefault: true)
+                    ->searchable(),
                 Tables\Columns\TextColumn::make('pagination')
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->searchable(),
-                Tables\Columns\TextColumn::make('pages')
-                    ->toggleable(isToggledHiddenByDefault: true)
-                    ->numeric()
-                    ->sortable(),
                 Tables\Columns\TextColumn::make('dimensions')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('thickness')

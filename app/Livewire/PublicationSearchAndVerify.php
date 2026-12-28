@@ -37,9 +37,9 @@ class PublicationSearchAndVerify extends Component
     public $thickness = '';
     public $printer = '';
     public $printed_price = '';
-    public $pagination = '';
     public $pages_dpi = '';
     public $pages_dpu = '';
+    public $pagination = '';
 
     public string $success = '';
 
@@ -98,9 +98,9 @@ class PublicationSearchAndVerify extends Component
         $this->thickness = (string) $publication->thickness;
         $this->printer = (string) $publication->printer;
         $this->printed_price = (string) $publication->printed_price;
-        $this->pagination = (string) $publication->pagination;
         $this->pages_dpi = (string) $publication->pages_dpi;
         $this->pages_dpu = (string) $publication->pages_dpu;
+        $this->pagination = (string) $publication->pagination;
     }
 
     public function save()
@@ -125,9 +125,9 @@ class PublicationSearchAndVerify extends Component
             'thickness'     => ['nullable', 'max:4', 'regex:/^\d{1,3}([.,]\d)?$/'],
             'printer'       => ['nullable', 'max:128'],
             'printed_price' => ['nullable', 'max:32'],
-            'pagination'    => ['nullable', 'max:32'],
             'pages_dpi'     => ['nullable', 'integer', 'min:0', 'max:99999'],
             'pages_dpu'     => ['nullable', 'integer', 'min:0', 'max:99999'],
+            'pagination'    => ['nullable', 'max:32'],
         ], [
             'dl.regex'         => 'DL : formats acceptés AAAA-MM-JJ (00 si inconnu), AAAA-Tn-00 (trimestre) ou « A parution ».',
             'ai.regex'         => 'AI : formats acceptés AAAA-MM-JJ (00 si inconnu) ou AAAA-Tn-00 (trimestre).',
@@ -139,7 +139,7 @@ class PublicationSearchAndVerify extends Component
             'cycle' => 'série', 'cyclenum' => 'n° dans la série', 'verified_by' => 'vérificateur',
             'dl' => 'DL', 'ai' => 'AI', 'edition' => 'édition', 'dimensions' => 'dimensions',
             'thickness' => 'épaisseur', 'printer' => 'imprimeur', 'printed_price' => 'prix ou code prix',
-            'pagination' => 'pagination', 'pages_dpi' => 'dernière page numérotée', 'pages_dpu' => 'dernière page utile',
+            'pages_dpi' => 'dernière page numérotée', 'pages_dpu' => 'dernière page utile', 'pagination' => 'pagination',
         ]);
 
         // Toujours une vérification ; sans vérificateur indiqué : l'utilisateur courant
@@ -174,8 +174,8 @@ class PublicationSearchAndVerify extends Component
     {
         $this->reset([
             'search', 'publications', 'selectedPublication', 'name', 'cycle', 'cyclenum', 'is_verified', 'verified_by',
-            'dl', 'ai', 'edition', 'dimensions', 'thickness', 'printer', 'printed_price', 'pagination',
-            'pages_dpi', 'pages_dpu', 'success',
+            'dl', 'ai', 'edition', 'dimensions', 'thickness', 'printer', 'printed_price',
+            'pages_dpi', 'pages_dpu', 'pagination', 'success',
         ]);
         $this->resetErrorBag();
     }

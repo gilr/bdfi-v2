@@ -75,7 +75,10 @@ final class BookValidator
             'ai'                   => ['nullable', 'string', 'max:10'],
             'dimensions'           => ['nullable', 'string', 'max:10'],
             'imprimeur'            => ['nullable', 'string', 'max:128'],
-            'approximate_pages'    => ['nullable', 'string', 'max:32'],     // publications.pagination(32), valeur approximative
+            'pages_dpi'            => ['nullable', 'regex:/^\d{1,5}$/'],
+            'pages_dpu'            => ['nullable', 'regex:/^\d{1,5}$/'],
+            'pagination'           => ['nullable', 'string', 'max:32'],
+            'approximate_pages'    => ['nullable', 'string', 'max:32'],     // anciens fichiers JSON (voir BookPages)
             'numero'               => ['nullable', 'string', 'max:255'],    // publications.number
             'approximate_parution' => ['nullable', 'string', 'max:10'],
 
@@ -128,7 +131,10 @@ final class BookValidator
         foreach ($books as $index => $book) {
             $book = is_array($book) ? $book : [];
 
-            $validator = Validator::make($book, $rules);
+            $validator = Validator::make($book, $rules, [
+                'pages_dpi.regex' => 'DPI (dernier numéro de page imprimé) : un nombre entier est attendu.',
+                'pages_dpu.regex' => 'DPU (dernier numéro de page utile) : un nombre entier est attendu.',
+            ]);
             $validator->after(fn ($v) => $this->checkScope($book, $v));
 
             if ($validator->fails()) {

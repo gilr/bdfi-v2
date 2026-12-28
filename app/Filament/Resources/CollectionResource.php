@@ -53,6 +53,11 @@ class CollectionResource extends Resource
         return "Collection : " . $record->name;
     }
 
+    private static function hasSubcollections(?Model $record): bool
+    {
+        return $record instanceof Collection && $record->exists && $record->subcollections()->exists();
+    }
+
     public static function form(Form $form): Form
     {
         return $form
@@ -82,8 +87,28 @@ class CollectionResource extends Resource
                     Forms\Components\Select::make('parent_id')
                         ->live()
                         ->label('Collection "parente"')
-                        ->helperText('A utiliser pour les sous-groupes ou séries d\'une collection principale')
-                        ->relationship('parent', 'name')
+                        // Deux niveaux au plus : un parent n'a pas lui-même de parent, et une collection qui a des sous-collections
+                        // n'en a pas. Un parent déjà enregistré reste accepté (et retirable), même hors de cette règle.
+                        ->disabled(fn (?Model $record): bool => self::hasSubcollections($record) && $record->parent_id === null)
+                        ->helperText(fn (?Model $record): string => self::hasSubcollections($record)
+                            ? 'Cette collection a des sous-collections : elle ne peut pas avoir de parent (deux niveaux au plus)'
+                            : 'A utiliser pour les sous-groupes ou séries d\'une collection principale. Deux niveaux au plus : seules les collections sans parent sont proposées')
+                        ->relationship('parent', 'name', fn (Builder $query, ?Model $record) => $query->where(fn (Builder $q) => $q
+                            ->where(fn (Builder $top) => $top->whereNull('parent_id')->whereKeyNot($record instanceof Collection ? $record->id : null))
+                            ->when($record instanceof Collection && $record->parent_id, fn (Builder $q) => $q->orWhere('id', $record->parent_id))))
+                        ->rules([fn (?Model $record) => function (string $attribute, $value, \Closure $fail) use ($record) {
+                            $current = $record instanceof Collection ? $record : null;
+                            if (blank($value) || (int) $value === $current?->parent_id) {
+                                return;
+                            }
+                            if ((int) $value === $current?->id) {
+                                $fail('Une collection ne peut pas être son propre parent.');
+                            } elseif (self::hasSubcollections($current)) {
+                                $fail('Cette collection a des sous-collections : elle ne peut pas avoir de parent (deux niveaux au plus).');
+                            } elseif (Collection::whereKey($value)->whereNotNull('parent_id')->exists()) {
+                                $fail('Cette collection a déjà un parent : elle ne peut pas être choisie (deux niveaux au plus).');
+                            }
+                        }])
                         ->getOptionLabelFromRecordUsing(fn (Collection $record) => "{$record->name} ( " . ($record->publisher->name ?? 'éditeur non renseigné') . ' )')
                         ->searchable(['name']),
                     Forms\Components\Select::make('publisher_id')

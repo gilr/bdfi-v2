@@ -97,6 +97,51 @@ class CollectionTabsTest extends TestCase
         $this->assertSame($fleuve->id, $child->publisher_id);
     }
 
+    /** Deux niveaux au plus : pas de sous-collection sous une collection qui a déjà un parent */
+    public function test_a_third_level_cannot_be_created_from_the_tab(): void
+    {
+        $top = $this->collection();
+        $sub = $this->collection('Sous-groupe', ['parent_id' => $top->id]);
+
+        $this->manager(SubcollectionsRelationManager::class, $top)->assertTableActionVisible('create');
+        $this->manager(SubcollectionsRelationManager::class, $sub)->assertTableActionHidden('create')
+            ->assertSee('elle ne peut pas avoir de sous-collections');
+    }
+
+    public function test_the_parent_must_be_a_top_level_collection(): void
+    {
+        $this->actingAs(User::factory()->role(UserRole::SYSADMIN)->create());
+        $top = $this->collection('Thriller');
+        $sub = $this->collection('Thriller, noir', ['parent_id' => $top->id]);
+        $free = $this->collection('Thriller libre');
+        $edit = fn (Collection $c) => Livewire::test(EditCollection::class, ['record' => $c->getRouteKey()]);
+        $parentField = fn ($component) => $this->field($component->instance()->getForm('form'), 'parent_id');
+
+        // Seules les collections sans parent sont proposées, sauf elle-même
+        $this->assertSame([$top->id], array_keys($parentField($edit($free))->getSearchResults('Thriller')));
+
+        $edit($free)->fillForm(['parent_id' => $sub->id])->call('save')->assertHasFormErrors(['parent_id']);
+        $edit($free)->fillForm(['parent_id' => $free->id])->call('save')->assertHasFormErrors(['parent_id']);
+        $this->assertNull($free->fresh()->parent_id);
+
+        // Une collection qui a des sous-collections ne peut pas recevoir de parent
+        $component = $edit($top);
+        $this->assertTrue($parentField($component)->isDisabled());
+        $component->set('data.parent_id', $free->id)->call('save');
+        $this->assertNull($top->fresh()->parent_id);
+
+        $edit($free)->fillForm(['parent_id' => $top->id])->call('save')->assertHasNoFormErrors();
+        $this->assertSame($top->id, $free->fresh()->parent_id);
+
+        // Troisième niveau déjà en base : la fiche reste modifiable, et son parent retirable
+        $third = $this->collection('Troisième', ['parent_id' => $sub->id]);
+        $edit($third)->fillForm(['name' => 'Troisième bis'])->call('save')->assertHasNoFormErrors();
+        $this->assertSame($sub->id, $third->fresh()->parent_id);
+        $edit($sub)->fillForm(['parent_id' => $free->id])->call('save')->assertHasFormErrors(['parent_id']);
+        $edit($third)->fillForm(['parent_id' => null])->call('save')->assertHasNoFormErrors();
+        $this->assertNull($third->fresh()->parent_id);
+    }
+
     public function test_publications_can_be_attached_with_order_and_number_and_detached(): void
     {
         $collection = $this->collection();

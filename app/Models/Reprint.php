@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Venturecraft\Revisionable\RevisionableTrait;
 use Wildside\Userstamps\Userstamps;
 use Cviebrock\EloquentSluggable\Sluggable;
+use App\Support\PublicVisibility;
 
 class Reprint extends Model
 {
@@ -30,6 +31,12 @@ class Reprint extends Model
     protected $revisionCreationsEnabled = true;
 
     protected $dontKeepRevisionOf = ['deleted_by'];
+
+    protected static function booted(): void
+    {
+        // Pages publiques seulement : voir PublicVisibility
+        static::addGlobalScope('visible', PublicVisibility::scope('publication_id', fn () => PublicVisibility::hiddenPublicationIds()));
+    }
 
     /**
      * Return the sluggable configuration array for this model.

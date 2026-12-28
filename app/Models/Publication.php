@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Venturecraft\Revisionable\RevisionableTrait;
 use Wildside\Userstamps\Userstamps;
 use Cviebrock\EloquentSluggable\Sluggable;
+use App\Support\PublicVisibility;
 use App\Enums\PublicationSupport;
 use App\Enums\PublicationContent;
 use App\Enums\PublicationFormat;
@@ -49,6 +50,12 @@ class Publication extends Model
     protected $revisionCreationsEnabled = true;
 
     protected $dontKeepRevisionOf = ['deleted_by'];
+
+    protected static function booted(): void
+    {
+        // Pages publiques seulement : voir PublicVisibility
+        static::addGlobalScope('visible', PublicVisibility::scope('id', fn () => PublicVisibility::hiddenPublicationIds()));
+    }
 
     /**
      * Return the sluggable configuration array for this model.

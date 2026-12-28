@@ -36,7 +36,7 @@ use App\Http\Controllers\TranslatorController;
 |
 */
 
-Route::middleware(['public.maintenance'])->group(function () {
+Route::middleware(['public.maintenance', 'public.visibility'])->group(function () {
     // Les routes publiques, consultables sauf maintenance en cours
 
     Route::get('/', [HomeController::class, 'index'])->name('welcome');
@@ -160,7 +160,7 @@ Route::middleware(['public.maintenance'])->group(function () {
 // Authentification
 Route::middleware(['auth:sanctum', 'verified'])->group(function () {
     // Accès restreint aux utilisateurs connectés - Roles "user" et tout type d'admin (y compris "visitor")
-    Route::middleware(['public.maintenance'])->group(function () {
+    Route::middleware(['public.maintenance', 'public.visibility'])->group(function () {
         // ... Mais seulement si la partie publique n'est pas en maintenance // TO DO voir si 'admin' ou 'public'
         Route::get('/user', function () { return view('user/welcome'); })->name('user');
         Route::get('/user/preferences', function () { return view('user/preferences'); })->name('preferences.show');

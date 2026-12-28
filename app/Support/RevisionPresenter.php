@@ -53,6 +53,10 @@ class RevisionPresenter
         if (!$withPrivate) {
             $query->whereNotIn('key', config('revisions.champs_prives', []));
         }
+        // Page publique : rien sur les publications masquées
+        foreach (PublicVisibility::active() ? PublicVisibility::hiddenRecords() : [] as $class => $ids) {
+            $query->whereNot(fn ($q) => $q->where('revisionable_type', $class)->whereIn('revisionable_id', $ids));
+        }
 
         return (new static)->present($query->limit($limit)->get());
     }

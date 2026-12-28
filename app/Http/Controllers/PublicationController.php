@@ -145,6 +145,36 @@ class PublicationController extends Controller
         }
     }
 
+    /**
+     * Navigation dans chaque collection de la publication : slugs des première, précédente, suivante et dernière
+     * (0 si aucune), et progression. Les publications masquées ou supprimées sont sautées ; un ordre à 0 = non ordonné.
+     *
+     * @return array{array, array, array, array, array} même indice que $publication->collections
+     */
+    private function navigation(Publication $publication): array
+    {
+        $first = $prev = $next = $last = $progression = [];
+        foreach ($publication->collections as $collection)
+        {
+            $order = (int) $collection->pivot->order;
+            $links = fn () => DB::table('collection_publication as cp')
+                ->join('publications as p', 'p.id', '=', 'cp.publication_id')
+                ->where('cp.collection_id', $collection->id)->where('cp.order', '>', 0)
+                ->where('cp.publication_id', '<>', $publication->id)
+                ->whereNull('cp.deleted_at')->whereNull('p.deleted_at')->where('p.is_visible', true);
+
+            $first[] = $links()->when($order > 0, fn ($q) => $q->where('cp.order', '<', $order))
+                ->orderBy('cp.order')->value('p.slug') ?? 0;
+            $prev[] = $links()->where('cp.order', '<', $order)->orderByDesc('cp.order')->value('p.slug') ?? 0;
+            $next[] = $links()->where('cp.order', '>', $order)->orderBy('cp.order')->value('p.slug') ?? 0;
+            $last[] = $links()->where('cp.order', '>', $order)->where('p.status', PublicationStatus::PUBLIE->value)
+                ->orderByDesc('cp.order')->value('p.slug') ?? 0;
+            $progression[] = $order / max(1, $collection->publications()->count());
+        }
+
+        return [$first, $prev, $next, $last, $progression];
+    }
+
     public function page(Request $request, $text)
     {
         if ($results=Publication::with(['titles.authors', 'titles.cycles', 'publisher', 'authors', 'reprints', 'collections'])->firstWhere('slug', $text))
@@ -152,45 +182,7 @@ class PublicationController extends Controller
             // /publications/{slug}
             $this->context['page'] = $results->name;
 
-            $first = array();
-            $prev = array();
-            $next = array();
-            $last = array();
-            $progression = array();
-            $ipn = 0;
-            foreach ($results->collections as $collection)
-            {
-                $nb = $collection->publications->count();
-                $numprev = $collection->pivot->order - 1;
-                $numnext = $collection->pivot->order + 1;
-                $pivot_first = DB::table('collection_publication')->where('collection_id', $collection->id)->where('order', 1)->first();
-                $pivot_prev = DB::table('collection_publication')->where('collection_id', $collection->id)->where('order', $numprev)->first();
-                $pivot_next = DB::table('collection_publication')->where('collection_id', $collection->id)->where('order', $numnext)->first();
-                $pivot_last = DB::table('collection_publication')->where('collection_id', $collection->id)->where('order', $nb)->first();
-
-                $first[$ipn] = ($collection->pivot->order !== 1 && $pivot_first !== null) ?
-                    DB::table('publications')
-                        ->where('id', $pivot_first->publication_id)
-                        ->whereNull('deleted_at')
-                        ->value('slug') : 0;
-                $prev[$ipn] = $pivot_prev ?
-                    DB::table('publications')
-                        ->where('id', $pivot_prev->publication_id)
-                        ->whereNull('deleted_at')
-                        ->value('slug') : 0;
-                $next[$ipn] = $pivot_next ?
-                    DB::table('publications')
-                        ->where('id', $pivot_next->publication_id)
-                        ->whereNull('deleted_at')
-                        ->value('slug') : 0;
-                $last[$ipn] = ($collection->pivot->order !== $nb && $pivot_last !== null) ?
-                    DB::table('publications')
-                        ->where('id', $pivot_last->publication_id)
-                        ->whereNull('deleted_at')
-                        ->value('slug') : 0;
-                $progression[$ipn] = $collection->pivot->order / $nb;
-                $ipn++;
-            }
+            [$first, $prev, $next, $last, $progression] = $this->navigation($results);
 
             // Tableau de correspondance entre les noms des images et les propriétés du résultat
             $mapping = [
@@ -252,29 +244,7 @@ class PublicationController extends Controller
                     $this->context['page'] = "$text";
                 }
 
-                $first = array();
-                $prev = array();
-                $next = array();
-                $last = array();
-                $progression = array();
-                $ipn = 0;
-                foreach ($results->collections as $collection)
-                {
-                    $nb = $collection->publications->count();
-                    $numprev = $collection->pivot->order - 1;
-                    $numnext = $collection->pivot->order + 1;
-                    $pivot_first = DB::table('collection_publication')->where('collection_id', $collection->id)->where('order', 1)->first();
-                    $pivot_prev = DB::table('collection_publication')->where('collection_id', $collection->id)->where('order', $numprev)->first();
-                    $pivot_next = DB::table('collection_publication')->where('collection_id', $collection->id)->where('order', $numnext)->first();
-                    $pivot_last = DB::table('collection_publication')->where('collection_id', $collection->id)->where('order', $nb)->first();
-
-                    $first[$ipn] = $collection->pivot->order !== 1 ? $pivot_first->publication_id : 0;
-                    $prev[$ipn] = $pivot_prev ? $pivot_prev->publication_id : 0;
-                    $next[$ipn] = $pivot_next ? $pivot_next->publication_id : 0;
-                    $last[$ipn] = $collection->pivot->order !== $nb ? ($pivot_last !== NULL ? $pivot_last->publication_id : 0) : 0;
-                    $progression[$ipn] = $collection->pivot->order / $nb;
-                    $ipn++;
-                }
+                [$first, $prev, $next, $last, $progression] = $this->navigation($results);
 
                 $images = array();
                 // Tableau de correspondance entre les noms des images et les propriétés du résultat

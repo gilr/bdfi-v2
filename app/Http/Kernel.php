@@ -58,6 +58,7 @@ class Kernel extends HttpKernel
         'auth' => \App\Http\Middleware\Authenticate::class,
         'admin.maintenance' => \App\Http\Middleware\MaintenanceModeAdmin::class,
         'public.maintenance' => \App\Http\Middleware\MaintenanceModePublic::class,
+        'public.visibility' => \App\Http\Middleware\HideInvisiblePublications::class,
         'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
         'auth.bdfiadmin' => \App\Http\Middleware\AuthorizeAdminZone::class,
         'cache.headers' => \Illuminate\Http\Middleware\SetCacheHeaders::class,

@@ -13,6 +13,7 @@ use Venturecraft\Revisionable\RevisionableTrait;
 use Wildside\Userstamps\Userstamps;
 use Cviebrock\EloquentSluggable\Sluggable;
 use App\Bdfi\AuthorCounters;
+use App\Support\PublicVisibility;
 use App\Bdfi\Translators\TranslatorLinker;
 use App\Enums\TitleType;
 use App\Enums\GenreAppartenance;
@@ -55,6 +56,9 @@ class Title extends Model
      */
     protected static function booted(): void
     {
+        // Pages publiques seulement : voir PublicVisibility
+        static::addGlobalScope('visible', PublicVisibility::scope('id', fn () => PublicVisibility::hiddenTitleIds()));
+
         static::created(fn (Title $title) => TranslatorLinker::syncTitle($title));
         static::updated(function (Title $title) {
             if ($title->wasChanged('translators')) {

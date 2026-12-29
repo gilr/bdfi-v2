@@ -157,6 +157,28 @@ class CollectionFullNameTest extends TestCase
             ->assertSee('Percy</a>)', false)->assertSee('Percy</a> - 1 à 3)', false);
     }
 
+    public function test_badly_ordered_report_ignores_deleted_publications(): void
+    {
+        $collection = $this->collection(['Albin']);
+        $publications = [];
+        foreach ([1, 2, 2, 0] as $i => $order) {
+            $publications[$i] = \App\Models\Publication::create([
+                'status' => 'paru', 'name' => "Livre $i", 'type' => 'roman', 'support' => 'papier', 'format' => 'inconnu',
+                'approximate_parution' => '2024-01-01', 'is_genre' => 'oui', 'genre_stat' => 'sf', 'target_audience' => 'inconnu',
+                'isbn' => '?', 'is_verified' => false,
+            ]);
+            $publications[$i]->collections()->attach($collection->id, ['order' => $order]);
+        }
+
+        $row = \App\Bdfi\Reports\CollectionsBadlyOrdered::list()->sole();
+        $this->assertEquals([$collection->id, 4, 3, 1], [$row->collection_id, $row->total, $row->distinct_orders, $row->zero_orders]);
+
+        $publications[2]->delete();
+        $this->assertSame(1, \App\Bdfi\Reports\CollectionsBadlyOrdered::count());
+        $publications[3]->delete();
+        $this->assertSame(0, \App\Bdfi\Reports\CollectionsBadlyOrdered::count());
+    }
+
     public function test_out_of_genre_publications_are_marked_on_the_collection_page(): void
     {
         $collection = $this->collection(['Albin']);

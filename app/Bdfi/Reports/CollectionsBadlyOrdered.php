@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
  * collection_publication) : au moins deux publications de la collection partagent le même
  * "order", ou l'une d'elles a un "order" à 0 - signe qu'elle n'a jamais été (ré)ordonnée.
  * Une collection d'une seule publication n'est jamais signalée (l'ordre n'a pas de sens).
+ * Les publications supprimées ne comptent pas : leur liaison avec la collection reste en base.
  * À corriger via l'outil « outils/reordonner-collection ».
  */
 final class CollectionsBadlyOrdered
@@ -18,12 +19,13 @@ final class CollectionsBadlyOrdered
     public static function list(): SupportCollection
     {
         return collect(DB::select('
-            SELECT collection_id, COUNT(*) AS total, COUNT(DISTINCT `order`) AS distinct_orders, SUM(`order` = 0) AS zero_orders
-            FROM collection_publication
-            WHERE deleted_at IS NULL
-            GROUP BY collection_id
+            SELECT cp.collection_id, COUNT(*) AS total, COUNT(DISTINCT cp.`order`) AS distinct_orders, SUM(cp.`order` = 0) AS zero_orders
+            FROM collection_publication cp
+            JOIN publications p ON p.id = cp.publication_id AND p.deleted_at IS NULL
+            WHERE cp.deleted_at IS NULL
+            GROUP BY cp.collection_id
             HAVING total > 1 AND (distinct_orders < total OR zero_orders > 0)
-            ORDER BY collection_id
+            ORDER BY cp.collection_id
         '));
     }
 

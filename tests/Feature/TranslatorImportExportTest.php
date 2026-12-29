@@ -166,6 +166,20 @@ class TranslatorImportExportTest extends TestCase
         $this->assertSame(1, Title::count());
     }
 
+    public function test_illustrators_are_stored_with_the_copyright_sign(): void
+    {
+        $book = ['illustrateur_couv' => '(c)Mark Owen / (C) Arcangel Images', 'illustrateurs' => 'Manchu et (c)Corbis'] + $this->book('');
+        $this->import($book, $this->book('', '2-226-02156-6'));
+
+        [$with, $without] = Publication::orderBy('id')->get()->all();
+        $this->assertSame(['© Mark Owen / © Arcangel Images', 'Manchu et © Corbis'], [$with->cover, $with->illustrators]);
+        $this->assertNull($without->cover);
+
+        // Le fichier d'origine ne diffère pas de la base
+        $exported = ['illustrateur_couv' => $with->cover, 'illustrateurs' => $with->illustrators] + $this->book('');
+        $this->assertSame([], (new BookComparator())->compare([$book], [$exported])['differences']);
+    }
+
     public function test_existing_title_copyright_fr_is_brought_back_to_an_earlier_import_date(): void
     {
         $title = $this->title('HILLING Simone & GOIMARD Jacques');

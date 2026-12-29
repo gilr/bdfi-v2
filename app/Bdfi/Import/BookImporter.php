@@ -508,8 +508,8 @@ final class BookImporter
             'is_visible'   => $this->bool($book['est_visible'] ?? null),
             'isbn'         => BookLookup::storedIsbn($book['isbn'] ?? ''),   // ISBN, "-" (pas d'ISBN) ou "?" (inconnu)
 
-            'cover'        => $book['illustrateur_couv'] ?? null,
-            'illustrators' => $book['illustrateurs'] ?? null,
+            'cover'        => BookLookup::copyrightSign((string) ($book['illustrateur_couv'] ?? '')),
+            'illustrators' => BookLookup::copyrightSign((string) ($book['illustrateurs'] ?? '')),
             'information'  => $book['information'] ?? null,
             'private'      => $book['private'] ?? null,
 

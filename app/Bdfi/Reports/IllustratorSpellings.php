@@ -2,6 +2,7 @@
 
 namespace App\Bdfi\Reports;
 
+use App\Bdfi\Import\BookLookup;
 use App\Bdfi\Translators\NameLookalikes;
 use App\Bdfi\Translators\TranslatorLabel;
 use App\Bdfi\Translators\TranslatorMatcher;
@@ -284,7 +285,7 @@ final class IllustratorSpellings
     /** « (c)Corbis » → « © Corbis » ; de même « ? Corbis », où le signe a été perdu par un ancien import */
     private static function copyright(string $text): string
     {
-        $text = preg_replace('/\s*(?:\(c\)|©)\s*/iu', ' © ', $text);
+        $text = BookLookup::copyrightSign($text);
         $text = preg_replace('/(^|[&,;+\/]\s*|\s(?:et|-)\s+)\?\s+(?=\p{L})(?!(?:et|ou)\s)/u', '$1© ', $text);
 
         return trim($text);

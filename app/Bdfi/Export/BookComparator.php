@@ -241,6 +241,9 @@ final class BookComparator
             $value = ($value === null || $value === '') ? '0' : (string) (float) $value;
         } else {
             $value = self::norm(is_bool($value) ? ($value ? '1' : '0') : (string) $value);
+            if (in_array($field, ['illustrateur_couv', 'illustrateurs'], true)) {
+                $value = BookLookup::copyrightSign($value);
+            }
         }
 
         return ($value === '' && isset(self::DEFAULTS[$field])) ? self::DEFAULTS[$field] : $value;

@@ -38,6 +38,12 @@ final class BookLookup
         return trim(preg_replace('/\s+/u', ' ', (string) $value));
     }
 
+    /** Illustrateurs : « (c)Corbis » → « © Corbis », écriture retenue en base */
+    public static function copyrightSign(string $value): string
+    {
+        return trim(preg_replace('/\s*(?:\(c\)|©)\s*/iu', ' © ', $value));
+    }
+
     public static function key(string $value): string
     {
         return mb_strtolower(self::norm($value));

@@ -62,7 +62,7 @@
     @endif
 
     <div class='text-base'>
-        Nombre de publications : <span class='font-semibold'>{{ count($results->publications) }}</span>
+        Publications référencées : <span class='font-semibold'>{{ count($results->publications) }}</span>
     </div>
 
     <div class='text-base'>

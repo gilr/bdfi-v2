@@ -22,7 +22,7 @@ class PopulateItem extends Model
     /** États de détail : champ => libellé, dans l'ordre d'affichage */
     public const STATUSES = [
         'control_status'      => 'Contrôle ctr_tit',
-        'check_status'        => 'Check CM-GR',
+        'check_status'        => 'Contrôle CM-GR',
         'import_status'       => 'Import en base',
         'publications_status' => 'Contrôle après import',
         'cover_scans_status'  => 'Scans couvertures',

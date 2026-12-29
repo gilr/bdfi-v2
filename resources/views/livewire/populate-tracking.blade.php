@@ -29,7 +29,7 @@
         </div>
     @elseif ($canEdit)
         <div class="border border-yellow-800 bg-yellow-100 rounded-lg p-2 mb-4 text-sm">
-            Les changements d'états et des autres champs sont enregistrés à la volée, sans validation.
+            <span class="font-semibold">Attention !</span> Les changements d'états et des autres champs sont enregistrés à la volée, sans validation.
         </div>
     @endif
 

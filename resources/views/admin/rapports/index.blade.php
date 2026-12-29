@@ -12,7 +12,7 @@
             <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg">
                 <div class="p-6">
                     <div class="p-2 text-2xl border-b border-yellow-800">
-                        Rapports critiques (ayant un raccourci en page d'accueil)
+                        Rapports critiques (avec raccourci en page d'accueil administration)
                     </div>
                     <div class="p-2">
                         <ul class="list-disc pl-4">
@@ -38,8 +38,8 @@
                                 <li><x-admin.link lien='rapports/collections-mal-ordonnees'>Collections mal ordonnées</x-admin.link> (ordres à 0 ou en double entre publications d'une même collection)</li>
                             @endif
                             <li><x-admin.link lien='rapports/collections-annees'>Collections aux années incohérentes</x-admin.link> (création après la première publication rattachée, ou fin avant la dernière)</li>
-                            <li><x-admin.link lien='rapports/doublons-textes'>Doublons de textes</x-admin.link> (non critique : textes saisis plusieurs fois, certains ou probables, à fusionner)</li>
-                            <li><x-admin.link lien='rapports/variantes-manquantes'>Variantes de textes potentiellement manquantes</x-admin.link> (non critique : même œuvre, d'un même auteur ou de ses signatures, mais titre, signature ou traduction différents)</li>
+                            <li><x-admin.link lien='rapports/doublons-textes'>Doublons de textes</x-admin.link> (textes saisis plusieurs fois, certains ou probables, à fusionner)</li>
+                            <li><x-admin.link lien='rapports/variantes-manquantes'>Variantes de textes potentiellement manquantes</x-admin.link> (même œuvre, d'un même auteur ou de ses signatures, mais titre, signature ou traduction différents)</li>
                             <li><x-admin.link lien='rapports/traducteurs-controle'>Contrôle des traducteurs</x-admin.link> (traducteurs non rattachés à une fiche, compteurs d'œuvres et de traductions faux, avec leur correction)</li>
                             <li><x-admin.link lien='rapports/illustrateurs-ecritures'>Écritures des illustrateurs</x-admin.link> (noms inversés, textes abîmés, séparateurs, écritures différentes d'un même nom)</li>
                         </ul>

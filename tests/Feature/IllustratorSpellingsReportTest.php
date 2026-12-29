@@ -163,7 +163,8 @@ class IllustratorSpellingsReportTest extends TestCase
         $bare = $this->publication('Fotolia.com');
         $this->publication('(c)Fotolia');
 
-        $this->get('/admin/rapports/illustrateurs-ecritures')->assertSee('modifier (choix 1)')->assertSee('modifier (choix 2)');
+        $this->get('/admin/rapports/illustrateurs-ecritures')->assertSee('garder cette écriture')
+            ->assertSee(trim((string) \Illuminate\Support\Js::from('Remplacer « Guillaume Sorrel » par « Guillaume Sorel » dans 1 publication(s) ?')), false);
         $this->fix('lookalikes', 'Guillaume Sorel', 'Guillaume Sorel');
         $this->fix('variants', '© Fotolia', 'Fotolia.com');
 

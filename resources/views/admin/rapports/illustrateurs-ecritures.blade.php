@@ -6,8 +6,8 @@
         'separators' => ['Séparateurs entre plusieurs noms', 'Écriture retenue : « A et B », « A, B et C ». Attention, une virgule ou un « & » peuvent faire partie du nom d\'une société, ou précéder une agence.'],
         'copyright' => ['Signe copyright à remplacer', '« (c) » devient « © », comme à l\'affichage sur le site.'],
         'unknown' => ['Inconnus mal notés', 'Un illustrateur inconnu se note « ? », seul. Un « ? » devant un nom est le plus souvent un « © » perdu (agence, studio, marque).'],
-        'variants' => ['Même nom, écritures différentes', 'Seuls changent la casse, les accents, les points, l\'ordre des mots, « © » ou « .com ». La plus fréquente est en tête, mais n\'est pas forcément la bonne. « Modifier (choix N) » garde l\'écriture N et remplace les autres par elle.'],
-        'lookalikes' => ['Noms presque identiques', 'Une ou deux lettres d\'écart : faute de frappe probable, mais ce peut être deux personnes différentes. « Modifier (choix N) » garde l\'écriture N et remplace l\'autre par elle.'],
+        'variants' => ['Même nom, écritures différentes', 'Seuls changent la casse, les accents, les points, l\'ordre des mots, « © » ou « .com ». La plus fréquente est en tête, mais n\'est pas forcément la bonne. « Garder cette écriture » l\'applique aux publications des autres lignes du cas.'],
+        'lookalikes' => ['Noms presque identiques', 'Une ou deux lettres d\'écart : faute de frappe probable, mais ce peut être deux personnes différentes. « Garder cette écriture » l\'applique aux publications de l\'autre ligne.'],
         'ambiguous' => ['Séparateurs au sens à préciser', '« © Illustrateur / Studio » est accepté. Ailleurs, « / » et « + » séparent tantôt deux personnes, tantôt une personne et son agence, tantôt une image et sa mise en page : la proposition ne corrige que le « © » et les « & », le reste est à voir au cas par cas.'],
     ];
 @endphp
@@ -65,7 +65,11 @@
                                         <td class="{{ $cell }}">
                                             @foreach ($row['spellings'] as $i => $spelling)
                                                 <div class="py-1">
-                                                    @include('admin.rapports._illustrateurs-modifier', ['choice' => $row['choices'][$i], 'label' => 'modifier (choix ' . ($i + 1) . ')'])
+                                                    @include('admin.rapports._illustrateurs-modifier', [
+                                                        'choice' => $row['choices'][$i],
+                                                        'label' => 'garder cette écriture',
+                                                        'replaced' => array_diff(array_column($row['spellings'], 'text'), [$spelling['text']]),
+                                                    ])
                                                     <span class="font-semibold">{{ $spelling['text'] }}</span> :
                                                     @include('admin.rapports._illustrateurs-publications', ['ids' => $spelling['ids']])
                                                 </div>

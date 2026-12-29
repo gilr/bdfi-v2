@@ -124,6 +124,34 @@ class InvisiblePublicationsTest extends TestCase
         $this->get("/oeuvres/{$variant->slug}")->assertOk()->assertSee('Texte Masque');
     }
 
+    public function test_a_hidden_text_disappears_but_not_its_publication(): void
+    {
+        Title::where('name', 'Texte Alpha')->first()->update(['is_visible' => false]);
+        $urls = ["/auteurs/{$this->author->slug}", "/traducteurs/{$this->translator->slug}", "/series/{$this->cycle->slug}",
+            '/oeuvres', '/oeuvres/index/t', '/oeuvres/search?s=Texte', '/site', '/publications/livre-alpha'];
+        foreach ($urls as $url) {
+            $this->get($url)->assertOk()->assertDontSee('Texte Alpha');
+        }
+        $this->get('/publications/livre-alpha')->assertSee('Livre Alpha');
+        $this->get('/oeuvres/texte-alpha')->assertRedirect('oeuvres');
+        $this->get('/oeuvres/texte-gamma')->assertOk();
+    }
+
+    public function test_variants_follow_a_hidden_text_but_not_the_other_way_round(): void
+    {
+        $text = Title::where('name', 'Texte Alpha')->first();
+        $variant = Title::where('name', 'Texte Gamma')->first();
+        $variant->update(['parent_id' => $text->id, 'variant_type' => 'titre', 'is_visible' => false]);
+        $this->get("/oeuvres/{$text->slug}")->assertOk()->assertSee('Texte Alpha')->assertDontSee('Texte Gamma');
+        $this->get("/oeuvres/{$variant->slug}")->assertRedirect('oeuvres');
+
+        $variant->update(['is_visible' => true]);
+        $text->update(['is_visible' => false]);
+        $this->get("/oeuvres/{$variant->slug}")->assertRedirect('oeuvres');
+        $this->get("/auteurs/{$this->author->slug}")->assertOk()->assertDontSee('Texte');
+        $this->get('/publications/livre-gamma')->assertOk()->assertDontSee('Texte Gamma');
+    }
+
     public function test_its_reprints_are_hidden_too(): void
     {
         Reprint::create(['publication_id' => $this->hidden->id, 'approximate_parution' => '2025-05-12', 'ai' => '2025-05-12', 'is_verified' => false]);

@@ -105,6 +105,7 @@ class GuestRoleAccessTest extends AccessTestCase
         ['POST', '/admin/rapports/evenements-a-completer/clore'],
         ['POST', '/admin/rapports/publications-dates-textes/corriger-traduits'],
         ['POST', '/admin/rapports/publications-dates-textes/dater-texte'],
+        ['POST', '/admin/rapports/illustrateurs-ecritures/corriger'],
         ['GET',  '/admin/telechargements'],
         ['GET',  '/admin/telechargements/Author'],
         ['GET',  '/admin/telechargements/User'],

@@ -394,6 +394,24 @@ class ReportController extends Controller
     }
 
     /**
+     * Respond to request post /admin/rapports/illustrateurs-ecritures/corriger
+     * Applique une des corrections proposées par le rapport ; réservé aux membres.
+     */
+    public function fixIllustratorSpelling(Request $request)
+    {
+        abort_unless(auth()->user()?->hasMemberRole(), 403);
+
+        $fixed = IllustratorSpellings::fix((string) $request->input('correction'));
+
+        return $fixed
+            ? redirect("/admin/rapports/illustrateurs-ecritures#{$fixed['section']}")
+                ->with('status', "« {$fixed['value']} » : {$fixed['count']} publication(s) modifiée(s).")
+                ->with('section', $fixed['section'])
+            : redirect('/admin/rapports/illustrateurs-ecritures')
+                ->with('error', 'Ce cas ne figure plus dans le rapport : rien n\'a été modifié.');
+    }
+
+    /**
      * Respond to request get /admin/rapports/evenements-a-completer
      * Évènements toujours actifs (sans année de fin) dont la dernière occurrence est terminée depuis plus d'un
      * certain délai, à peu près la moitié de l'intervalle entre deux occurrences (5 mois pour un annuel) :

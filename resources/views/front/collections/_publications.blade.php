@@ -30,5 +30,12 @@
             @endforeach
         @endif
          - {{ StrDateYear($publication->approximate_parution) }}
+        <span class='hidden sm:inline italic text-stone-500'>
+            @if ($publication->is_genre == App\Enums\GenreAppartenance::NON)
+                (Hors genres référencés)
+            @elseif ($publication->is_genre == App\Enums\GenreAppartenance::INCONNU)
+                (Genre à confirmer)
+            @endif
+        </span>
     </div>
 @endforeach

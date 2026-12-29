@@ -156,4 +156,21 @@ class CollectionFullNameTest extends TestCase
         $this->view('front.collections._mix', ['results' => $collection->fresh()])
             ->assertSee('Percy</a>)', false)->assertSee('Percy</a> - 1 à 3)', false);
     }
+
+    public function test_out_of_genre_publications_are_marked_on_the_collection_page(): void
+    {
+        $collection = $this->collection(['Albin']);
+        foreach (['oui', 'partiel', 'non', 'inconnu'] as $order => $genre) {
+            \App\Models\Publication::create([
+                'status' => 'paru', 'name' => "Livre $genre", 'type' => 'roman', 'support' => 'papier', 'format' => 'inconnu',
+                'approximate_parution' => '2024-01-01', 'is_genre' => $genre, 'genre_stat' => 'sf', 'target_audience' => 'inconnu',
+                'isbn' => '?', 'is_verified' => false,
+            ])->collections()->attach($collection->id, ['order' => $order]);
+        }
+
+        $html = $this->get("/collections/{$collection->slug}")->assertOk()->assertSeeInOrder(
+            ['Livre oui', 'Livre partiel', 'Livre non', '(Hors genres référencés)', 'Livre inconnu', '(Genre à confirmer)'])->getContent();
+        $this->assertSame(1, substr_count($html, '(Hors genres référencés)'));
+        $this->assertSame(1, substr_count($html, '(Genre à confirmer)'));
+    }
 }

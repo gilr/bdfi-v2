@@ -12,7 +12,7 @@
                             {{ StrConvCycleNum($title->pivot->number) }} -
                         @endif
                         <a class='border-b border-dotted border-purple-700 hover:text-purple-700 focus:text-purple-900' href='/oeuvres/{{ $title->slug }}'>{{ $title->name }}</a>
-                        ({{ $title->copyright }}{{ $title->title_vo != NULL ? ", $title->title_vo), " . StrDateformat($title->copyright_fr) : ")"}}
+                        ({{ StrDateformat($title->copyright) }}{{ $title->title_vo != NULL ? ", $title->title_vo), " . StrDateformat($title->copyright_fr) : ")"}}
 
                         @if(count($title->authors) != 0)
                         -

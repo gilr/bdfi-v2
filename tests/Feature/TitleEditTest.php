@@ -85,4 +85,15 @@ class TitleEditTest extends TestCase
         $this->get('/admin/formulaires/ajout-texte')->assertNotFound();
         $this->post('/admin/formulaires/ajout-texte', ['name' => 'x'])->assertStatus(404);
     }
+
+    public function test_year_alone_is_completed_when_a_title_is_saved(): void
+    {
+        $title = Title::where('name', 'Silo')->first() ?? $this->title();
+        foreach (['1981' => '1981-00-00', '1981-05-00' => '1981-05-00', '1976-T1-00' => '1976-T1-00', '?' => '?', '' => ''] as $typed => $stored) {
+            $title->update(['copyright' => (string) $typed, 'copyright_fr' => (string) $typed]);
+            $this->assertSame([$stored, $stored], [$title->fresh()->copyright, $title->fresh()->copyright_fr]);
+        }
+        $title->update(['copyright' => null]);
+        $this->assertNull($title->fresh()->copyright);
+    }
 }

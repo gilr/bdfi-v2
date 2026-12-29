@@ -28,7 +28,7 @@
                         @foreach($titles as $title)
                             <div>
                                 <x-admin.link-ext lien='/oeuvres/{{ $title->slug }}'>
-                                    {{ $title->name }}, {{ $title->copyright }} {{ $title->title_vo }}
+                                    {{ $title->name }}, {{ StrDateYear($title->copyright) }} {{ $title->title_vo }}
                                 </x-admin.link-ext>
                             </div>
                         @endforeach

@@ -59,7 +59,7 @@ class TitleFrenchDateFixerTest extends TestCase
         $this->assertSame('1980-05-00', $voOnly->fresh()->copyright_fr);
         $this->assertSame('1960-00-00', $fine->fresh()->copyright_fr);
         $this->assertSame('1990-00-00', $untranslated->fresh()->copyright_fr);
-        $this->assertSame('1950', $several->fresh()->copyright);
+        $this->assertSame('1950-00-00', $several->fresh()->copyright);
         $this->assertSame(['Non traduit'], collect(PublicationTextDateErrors::list())->pluck('title')->all());
         $this->assertDatabaseHas('revisions', ['revisionable_id' => $several->id, 'key' => 'copyright_fr',
             'old_value' => '1990-06-00', 'new_value' => '1972-00-00']);
@@ -82,7 +82,7 @@ class TitleFrenchDateFixerTest extends TestCase
 
         $this->assertSame(2, TitleFrenchDateFixer::fixTranslated());
         $this->assertSame('1990-00-00', $variant->fresh()->copyright_fr);
-        $this->assertSame('1985', $copyrightOnly->fresh()->copyright);
+        $this->assertSame('1985-00-00', $copyrightOnly->fresh()->copyright);
         $this->assertNull(collect(VariantErrors::detect()['errors'])->flatten()->first(fn ($e) => str_contains($e, 'antérieure à celle du parent')));
 
         $this->login(UserRole::MEMBER);
@@ -101,7 +101,7 @@ class TitleFrenchDateFixerTest extends TestCase
         $this->get(self::URL)->assertSee('dater le texte de 1993-11-00');
         $this->post(self::URL . '/dater-texte', ['title' => $title->id, 'publication' => $publication($title)])->assertSessionHas('status');
 
-        $this->assertSame(['1993-11-00', '1993'], [$title->fresh()->copyright_fr, $title->fresh()->copyright]);
+        $this->assertSame(['1993-11-00', '1993-00-00'], [$title->fresh()->copyright_fr, $title->fresh()->copyright]);
         $this->assertSame('1994-00-00', $other->fresh()->copyright_fr);
 
         // Déjà corrigé, publication d'un autre texte, texte traduit : refusés

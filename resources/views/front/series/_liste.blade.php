@@ -21,7 +21,7 @@
                             {{ StrConvCycleNum($title->pivot->number) }} -
                         @endif
                         <x-front.lien-texte link='/oeuvres/{{ $title->slug }}'>{!! $title->name !!}</x-front.lien-texte>
-                        ({{ $title->copyright }}{{ $title->title_vo != NULL ? ", $title->title_vo), " . StrDateformat($title->copyright_fr) : ")"}}
+                        ({{ StrDateformat($title->copyright) }}{{ $title->title_vo != NULL ? ", $title->title_vo), " . StrDateformat($title->copyright_fr) : ")"}}
                         - <span class='hidden md:inline text-gray-800'>{{ $title->type->getLabel() }}</span>
                         @if(count($title->authors) != 0)
                             de

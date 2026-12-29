@@ -69,6 +69,22 @@ class Title extends Model
         static::restored(fn (Title $title) => AuthorCounters::refreshTitle($title->id));
     }
 
+    /** Dates internes au format AAAA-MM-JJ : une année seule (import, Filament...) est complétée en AAAA-00-00 */
+    private static function fullDate(?string $date): ?string
+    {
+        return preg_match('/^\d{4}$/', trim((string) $date)) ? trim($date) . '-00-00' : $date;
+    }
+
+    public function setCopyrightAttribute(?string $value): void
+    {
+        $this->attributes['copyright'] = self::fullDate($value);
+    }
+
+    public function setCopyrightFrAttribute(?string $value): void
+    {
+        $this->attributes['copyright_fr'] = self::fullDate($value);
+    }
+
     /**
      * Return the sluggable configuration array for this model.
      *

@@ -114,8 +114,9 @@ final class TitleFrenchDateFixer
             $title->copyright_fr = $row->pub_date;
         }
         if (VariantDates::isEarlier($row->pub_date, $title->copyright)) {
-            // Le copyright est normalement une année seule : on garde la forme en place
-            $title->copyright = strlen((string) $title->copyright) === 4 ? substr($row->pub_date, 0, 4) : $row->pub_date;
+            // Le copyright est normalement connu à l'année près (AAAA-00-00) : on garde la précision en place
+            $title->copyright = preg_match('/^\d{4}(-00-00)?$/', (string) $title->copyright)
+                ? substr($row->pub_date, 0, 4) : $row->pub_date;
         }
         $title->save();
         CriticalReports::forget();

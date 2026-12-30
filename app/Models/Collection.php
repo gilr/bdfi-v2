@@ -139,23 +139,11 @@ class Collection extends Model
     /*
      * Accesseurs supplémentaires
     */
-    public function qualifiedName(): Attribute
-    {
-        return Attribute::make(
-            get: fn($value) =>
-            $this->format === CollectionFormat::GF ?
-                $this->name . ", grand format" :
-            ($this->support === CollectionSupport::NUMERIQUE ?
-                $this->name . ", numérique" :
-                $this->name),
-        );
-    }
-
     public function fullName(): Attribute
     {
        //get: fn($value) => Str::limit($this->name . " (" . $this->publisher->name . ")", 50),
         return Attribute::make(
-            get: fn($value) => $this->qualifiedName . " (" . $this->publishersLabel() . ")",
+            get: fn($value) => $this->name . " (" . $this->publishersLabel() . ")",
         );
     }
     public function fullShortName(): Attribute

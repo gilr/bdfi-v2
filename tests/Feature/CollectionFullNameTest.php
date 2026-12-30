@@ -29,6 +29,10 @@ class CollectionFullNameTest extends TestCase
 
         $this->assertSame('Thriller (sans éditeur)', $c->fullName);
         $this->assertSame('Thr. (sans éditeur)', $c->fullShortName);
+
+        // Ni le format ni le support ne sont ajoutés au nom
+        $c->update(['format' => 'gf', 'support' => 'numerique']);
+        $this->assertSame('Thriller (sans éditeur)', $c->fresh()->fullName);
     }
 
     public function test_full_names_with_one_two_or_three_publishers(): void

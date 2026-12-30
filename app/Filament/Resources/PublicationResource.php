@@ -292,10 +292,10 @@ class PublicationResource extends Resource
                             ->maxLength(4),
                         Forms\Components\TextInput::make('printed_price')
                             ->label('Prix ou code prix')
-                            ->helperText('Tel qu\'imprimé sur ou dans le livre. Par exemple "Code Prix LP13". Laisser vide si aucune indication, dans ce cas le prix approximatif peut être utilisé')
+                            ->helperText('Tel qu\'imprimé sur ou dans le livre. Par exemple "Code Prix LP13". Laisser vide si aucune indication, dans ce cas le prix à parution peut être utilisé')
                             ->maxLength(32),
                         Forms\Components\TextInput::make('approximate_price')
-                            ->label('Prix approximatif')
+                            ->label('Prix à parution')
                             ->helperText('Prix indicatif (BNF, revendeur, autre site...), à utiliser lorsque le prix imprimé n\'est pas connu.')
                             ->maxLength(32),
                         ])

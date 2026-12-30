@@ -260,12 +260,14 @@
                     @error('newAssigned') <div class="text-red-700">{{ $message }}</div> @enderror
                 </form>
 
+                {{-- Lien caché pour l'instant, trop dangereux : suppression définitive de la ligne et de ses commentaires.
                 @if ($canEdit)
                     <div class="pt-6 text-sm">
                         <button type="button" wire:click="deleteItem" class="text-red-700 border-b border-red-800"
                                 wire:confirm="Retirer « {{ $item->fullName() }} » du suivi, avec ses commentaires ? La fiche de la base n'est pas touchée.">Retirer cette ligne du suivi</button>
                     </div>
                 @endif
+                --}}
             @elseif ($itemId)
                 <p class="italic">Cette ligne n'existe pas ou n'existe plus.</p>
                 <button type="button" wire:click="close" class="text-sm text-yellow-800 border-b border-yellow-600">Retour à la liste</button>

@@ -298,7 +298,9 @@ class PopulateTrackingTest extends TestCase
 
         $item->comments()->create(['content' => 'x']);
         $this->as(UserRole::ADMIN);
-        Livewire::test(PopulateTracking::class)->call('show', $item->id)->call('deleteItem')->assertSet('itemId', null);
+        Livewire::test(PopulateTracking::class)->call('show', $item->id)
+            ->assertSee('Commenter')->assertDontSee('Retirer cette ligne') // lien caché pour l'instant
+            ->call('deleteItem')->assertSet('itemId', null);
         $this->assertSame(1, PopulateItem::count());
         $this->assertDatabaseCount('populate_comments', 0);
         $this->assertNotNull($collection->fresh());

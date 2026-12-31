@@ -282,6 +282,9 @@ class AuthorController extends Controller
                 $bibliofull = $full2;
             }
 
+            // Un texte et sa variante signés du même nom mènent au même parent : il n'est affiché qu'une fois
+            $bibliofull = $bibliofull->unique('id')->values();
+
             // Traductions et révisions, sous les mêmes noms que la bibliographie
             $traducteurIds = $plucked->map(fn ($i) => (int) $i)->all();
             $traductions = Title::whereIn('id', DB::table('title_translator')->whereIn('author_id', $traducteurIds)->whereNull('deleted_at')->select('title_id'))

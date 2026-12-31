@@ -673,7 +673,7 @@ class ColConverter extends AbstractBookConverter
     // ---------------------------------------------------------------- Auteurs
 
     /**
-     * Auteurs bruts ("NOM Prénom") => format canonique. Les "****" (anonyme) et "?" sont ignorés.
+     * Auteurs bruts ("NOM Prénom") => format canonique. Les "****" (anonyme), "?" et "--- (inconnu)" sont ignorés.
      * @return array<int, array{auteur_prenom: string, auteur_nom: string, auteur_role: string}>
      */
     private function toAuthors(array $credits): array
@@ -704,7 +704,8 @@ class ColConverter extends AbstractBookConverter
     {
         $credit = trim($credit);
 
-        if ($credit === '' || trim($credit, '*') === '' || $credit === '?') {
+        // "****", "?" (anonyme) et "--- (inconnu)" (auteur non crédité) : aucun auteur, pas une fiche à créer
+        if ($credit === '' || trim($credit, '*') === '' || $credit === '?' || self::isUnknownAuthorMarker($credit)) {
             return null;
         }
 
@@ -728,6 +729,12 @@ class ColConverter extends AbstractBookConverter
             'nom' => self::surnameCase(implode(' ', array_slice($tokens, 0, $count))),
             'prenom' => implode(' ', array_slice($tokens, $count)),
         ];
+    }
+
+    /** "---", "--- (inconnu)", "---- (inconnue)"... : marque COL d'un auteur non crédité, pas un nom */
+    private static function isUnknownAuthorMarker(string $credit): bool
+    {
+        return (bool) preg_match('/^-{2,}\s*(?:\(inconnue?\))?$/iu', $credit);
     }
 
     /**

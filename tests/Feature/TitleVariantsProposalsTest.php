@@ -60,6 +60,18 @@ class TitleVariantsProposalsTest extends TestCase
         $this->assertSame('traduction', $other->getRawOriginal('variant_type'));
     }
 
+    public function test_original_title_is_shown_after_the_original_date(): void
+    {
+        $first = $this->title('Une odyssée martienne', ['copyright' => '1934-07-00', 'title_vo' => 'A Martian Odyssey']);
+        $other = $this->title('Sans date', ['title_vo' => 'Undated']);
+        $french = $this->title('Texte français', ['copyright' => '1950-00-00']);
+
+        $this->open($first, [$other->id, $french->id])
+            ->assertSee('VO 1934-07-00 « A Martian Odyssey »')
+            ->assertSee('VO « Undated »')
+            ->assertSee('VO 1950-00-00')->assertDontSee('VO 1950-00-00 «');
+    }
+
     public function test_a_text_of_another_set_is_shown_but_cannot_be_attached(): void
     {
         $first = $this->title('Le Cercle de zéro');

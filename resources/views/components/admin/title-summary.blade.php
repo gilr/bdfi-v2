@@ -5,7 +5,8 @@
         $authors !== '' ? $authors : 'auteur ?',
         filled($title->translators) ? 'trad. ' . $title->translators : null,
         filled($title->copyright_fr) ? 'fr ' . $title->copyright_fr : null,
-        filled($title->copyright) ? 'VO ' . $title->copyright : null,
+        filled($title->copyright) || filled($title->title_vo)
+            ? 'VO' . (filled($title->copyright) ? ' ' . $title->copyright : '') . (filled($title->title_vo) ? ' « ' . $title->title_vo . ' »' : '') : null,
         $title->type?->getLabel(),
     ]);
 @endphp

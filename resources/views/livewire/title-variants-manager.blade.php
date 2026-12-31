@@ -6,7 +6,8 @@
                 $authors !== '' ? $authors : 'auteur ?',
                 filled($t->translators) ? 'trad. ' . $t->translators : null,
                 filled($t->copyright_fr) ? 'fr ' . $t->copyright_fr : null,
-                filled($t->copyright) ? 'VO ' . $t->copyright : null,
+                filled($t->copyright) || filled($t->title_vo)
+                    ? 'VO' . (filled($t->copyright) ? ' ' . $t->copyright : '') . (filled($t->title_vo) ? ' « ' . $t->title_vo . ' »' : '') : null,
                 $t->type?->getLabel(),
             ]);
             return implode(' — ', $parts);

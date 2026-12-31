@@ -25,7 +25,7 @@
                     {{ count($rows) }} cas.<br />
                     Soit la date de la publication est trop ancienne, soit celle du texte est trop récente (ou le texte n'est pas le bon).
                     Seules les antériorités certaines sont listées (les dates inconnues ou « circa » ne sont pas comparées, ni les ouvrages
-                    « jamais parus »). « Publication » ouvre le formulaire de modification de la publication, « texte » celui du texte.
+                    « jamais parus »). Les noms mènent aux pages du site ; en dernière colonne, « publication » ouvre le formulaire de modification de la publication, « texte » celui du texte.
                 </div>
             </div>
 

@@ -98,7 +98,9 @@ class TitleFrenchDateFixerTest extends TestCase
         $publication = fn (Title $t) => $t->publications()->first()->id;
         $this->login(UserRole::MEMBER);
 
-        $this->get(self::URL)->assertSee('dater le texte de 1993-11-00');
+        $this->get(self::URL)->assertSee('dater le texte de 1993-11-00')
+            ->assertSee("href=\"/publications/{$title->publications()->first()->slug}\" target=\"_blank\"", false)
+            ->assertSee("href=\"/oeuvres/{$title->slug}\" target=\"_blank\"", false);
         $this->post(self::URL . '/dater-texte', ['title' => $title->id, 'publication' => $publication($title)])->assertSessionHas('status');
 
         $this->assertSame(['1993-11-00', '1993-00-00'], [$title->fresh()->copyright_fr, $title->fresh()->copyright]);

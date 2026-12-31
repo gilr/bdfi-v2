@@ -12,13 +12,13 @@
         @foreach ($list as $r)
             <tr class="border border-blue-500">
                 <td class="py-1 px-2 border border-blue-500">
-                    <span class="font-semibold">{{ $r->publication }}</span>
+                    <span class="font-semibold"><x-admin.link-ext lien='/publications/{{ $r->publication_slug }}'>{{ $r->publication }}</x-admin.link-ext></span>
                     <span class="text-xs text-gray-500">#{{ $r->publication_id }}</span><br />
                     <span class="text-xs italic text-red-700">{{ $r->publisher }}</span>
                     <span class="font-mono text-xs">{{ $r->pub_date }}</span>
                 </td>
                 <td class="py-1 px-2 border border-blue-500">
-                    <span class="font-semibold">{{ $r->title }}</span>
+                    <span class="font-semibold"><x-admin.link-ext lien='/oeuvres/{{ $r->title_slug }}'>{{ $r->title }}</x-admin.link-ext></span>
                     <span class="text-xs text-gray-500">#{{ $r->title_id }}</span><br />
                     <span class="font-mono text-xs">fr {{ $r->copyright_fr ?: '?' }} · VO {{ $r->copyright ?: '?' }}</span>
                 </td>

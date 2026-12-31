@@ -30,7 +30,7 @@ final class PublicationTextDateErrors
     ];
 
     /**
-     * @return array<int, object> couples (publication_id, publication, publisher, pub_date, status, title_id, title,
+     * @return array<int, object> couples (publication_id, publication, publication_slug, publisher, pub_date, status, title_id, title,
      *         title_slug, copyright, copyright_fr, kind, problems[]), triés par date de publication puis titre
      */
     public static function list(): array
@@ -52,7 +52,8 @@ final class PublicationTextDateErrors
                         ->whereRaw("SUBSTR(p.approximate_parution, 1, 4) <= SUBSTR(t.{$column}, 1, 4)"));
                 }
             })
-            ->select('p.id as publication_id', 'p.name as publication', 'pu.name as publisher', 'p.approximate_parution as pub_date',
+            ->select('p.id as publication_id', 'p.name as publication', 'p.slug as publication_slug', 'pu.name as publisher',
+                'p.approximate_parution as pub_date',
                 'p.status', 't.id as title_id', 't.name as title', 't.slug as title_slug', 't.copyright', 't.copyright_fr',
                 't.translators', 't.title_vo')
             ->orderBy('p.approximate_parution')->orderBy('p.name')->orderBy('t.name');

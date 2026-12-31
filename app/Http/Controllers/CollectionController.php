@@ -20,7 +20,7 @@ class CollectionController extends Controller
     public $context = [
         'area'     => 'collections',
         'title'    => 'Collections, ensembles',
-        'extended' => 'aux variantes de noms et éditeurs',
+        'extended' => 'aux sous-ensembles, variantes de noms et éditeurs',
         'icon'     => 'collection.png',
         'filament' => 'collections',
         'page'     => '',

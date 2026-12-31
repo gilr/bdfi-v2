@@ -41,15 +41,7 @@
                             </li>
                         @endif
                         @foreach ($title->publications as $publication)
-                            <li class='ml-5 md:ml-24'>
-                                <i>in</i> <a class='text-blue-800 text-black border-b border-dotted border-black hover:text-purple-700' href='/publications/{{ $publication->slug }}'> {!! $publication->name !!}</a>, {{ $publication->publisher->name ?? 'éditeur non renseigné' }} {{ count($publication->collections) ? ", " . $publication->collections[0]->name : "" }} {{ $publication->is_hardcover ? " (relié)" : "" }},  {{ StrDateformat($publication->approximate_parution) }}
-                                @if ($publication->status === App\Enums\PublicationStatus::ANNONCE)
-                                    <span class="font-semibold">(publication annoncée)</span>
-                                @endif
-                                @if ($publication->status === App\Enums\PublicationStatus::ABANDONNE)
-                                    <span class="font-semibold">(ouvrage annoncé mais non paru)</span>
-                                @endif
-                            </li>
+                            @include ('front.series._publication', ['publication' => $publication, 'title' => $title])
                         @endforeach
                     </ul>
 
@@ -81,6 +73,11 @@
                                     @endforelse
                                 @endif
                             </div>
+                            <ul class='pub list-disc'>
+                                @foreach ($variant->publications as $publication)
+                                    @include ('front.series._publication', ['publication' => $publication, 'title' => $variant])
+                                @endforeach
+                            </ul>
                         @endforeach
                     @endif
                 @endif

@@ -278,6 +278,8 @@ final class BookImporter
             'type'            => $text['type_texte'] ?? null,
             'variant_type'    => TitleVariantType::PREMIER->value,   // première publication connue
             'copyright'       => BookLookup::norm($text['copyright'] ?? ''),
+            // Texte nouveau en base : cette publication est la plus ancienne connue (seule une date bien formée est reprise)
+            'copyright_fr'    => preg_match('/^\d{4}(-(\d{2}-\d{2}|T[1-4]-00))?$/', $parution = trim((string) ($book['approximate_parution'] ?? ''))) ? $parution : null,
             'title_vo'        => BookLookup::norm($text['titre_vo'] ?? ''),
             'translators'     => BookLookup::translators($text),
             'is_genre'        => ($text['est_genre'] ?? null) ?: ($book['est_genre'] ?? null),

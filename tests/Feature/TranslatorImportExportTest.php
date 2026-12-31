@@ -180,6 +180,18 @@ class TranslatorImportExportTest extends TestCase
         $this->assertSame([], (new BookComparator())->compare([$book], [$exported])['differences']);
     }
 
+    public function test_new_title_takes_the_date_of_the_publication(): void
+    {
+        $this->import($this->book('HILLING Simone'));
+        $this->assertSame('1982-05-00', Title::sole()->copyright_fr);
+    }
+
+    public function test_new_title_ignores_a_malformed_publication_date(): void
+    {
+        $this->import(['approximate_parution' => 'inconnue'] + $this->book('HILLING Simone'));
+        $this->assertNull(Title::sole()->copyright_fr);
+    }
+
     public function test_existing_title_copyright_fr_is_brought_back_to_an_earlier_import_date(): void
     {
         $title = $this->title('HILLING Simone & GOIMARD Jacques');

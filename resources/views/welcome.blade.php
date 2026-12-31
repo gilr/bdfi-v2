@@ -38,7 +38,7 @@
     {{-- Annonces et programmes : pas de bloc s'il n'y a rien à y mettre, les autres blocs occupent la ligne --}}
     <div class='grid grid-cols-1 lg:grid-cols-2 {{ $events->isEmpty() ? 'xl:grid-cols-3' : 'xl:grid-cols-4' }} gap-1 text-sm m-4 self-center w-11/12'>
         <div class='border border-orange-400 px-2 sm:pl-5 sm:pr-2 md:pl-4 md:pr-4'>
-            <div class='text-center font-bold mb-2'>Anniversaires de naissance le {{ now()->format('d/m') }}</div>
+            <div class='text-center font-bold mb-2'>Anniversaires de naissance le {{ \App\Models\Author::anniversaryDay()->format('d/m') }}</div>
             @foreach($births as $auteur)
                 <div>{{ substr($auteur->birth_date, 0, 4) }} :
                     <x-front.lien-auteur link='/auteurs/{{ $auteur->slug }}'>{{ $auteur->first_name }} {{ $auteur->name }}</x-front.lien-auteur>
@@ -80,7 +80,7 @@
 
     <div class='grid grid-cols-1 lg:grid-cols-2 {{ $programme->isEmpty() ? 'xl:grid-cols-3' : 'xl:grid-cols-4' }} gap-1 text-sm m-4 self-center w-11/12'>
         <div class='border border-orange-400 px-2 sm:pl-5 sm:pr-2 md:pl-4 md:pr-4'>
-            <div class='text-center font-bold mb-2'>Auteurs décédés un {{ now()->day === 1 ? '1er' : now()->day }} {{ now()->translatedFormat('F') }}</div>
+            <div class='text-center font-bold mb-2'>Auteurs décédés un {{ \App\Models\Author::anniversaryDay()->day === 1 ? '1er' : \App\Models\Author::anniversaryDay()->day }} {{ \App\Models\Author::anniversaryDay()->translatedFormat('F') }}</div>
             @foreach($deaths as $auteur)
                 <div>{{ substr($auteur->birth_date, 0, 4) }}-{{ substr($auteur->date_death, 0, 4) }} :
                     <x-front.lien-auteur link='/auteurs/{{ $auteur->slug }}'>{{ $auteur->first_name }} {{ $auteur->name }}</x-front.lien-auteur>

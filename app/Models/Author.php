@@ -354,9 +354,15 @@ class Author extends Model
     /*
      * autres Fonctions publices
     */
+    /** Jour des anniversaires, en heure de Paris : le site tourne en UTC et changerait de jour avec une ou deux heures de retard */
+    public static function anniversaryDay(): \Illuminate\Support\Carbon
+    {
+        return now("Europe/Paris");
+    }
+
     public static function getBirthsOfDay()
     {
-        $today = date("-m-d");
+        $today = self::anniversaryDay()->format("-m-d");
 
         $auteurs = DB::select ("SELECT id, slug, nom_bdfi, name, first_name, birth_date, date_death FROM authors WHERE
             SUBSTR(birth_date,5,6) = '$today'
@@ -367,7 +373,7 @@ class Author extends Model
     }
     public static function getDeathsOfDay()
     {
-        $today = date("-m-d");
+        $today = self::anniversaryDay()->format("-m-d");
 
         $auteurs = DB::select ("SELECT id, slug, nom_bdfi, name, first_name, birth_date, date_death FROM authors WHERE
             SUBSTR(date_death,5,6) = '$today'

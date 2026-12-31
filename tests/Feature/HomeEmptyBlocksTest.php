@@ -32,6 +32,21 @@ class HomeEmptyBlocksTest extends TestCase
         }
     }
 
+    /** Le site tourne en UTC : à minuit et demi à Paris, il est encore la veille en UTC */
+    public function test_birthday_blocks_follow_the_paris_day(): void
+    {
+        \App\Models\Author::create(['name' => 'Néjanvier', 'birth_date' => '1920-01-01', 'date_death' => '1990-05-05', 'is_author' => true]);
+        \App\Models\Author::create(['name' => 'Mortjanvier', 'birth_date' => '1910-05-05', 'date_death' => '1980-01-01', 'is_author' => true]);
+        \App\Models\Author::create(['name' => 'Nédécembre', 'birth_date' => '1930-12-31', 'date_death' => '1990-05-05', 'is_author' => true]);
+
+        $this->travelTo('2026-12-31 23:30:00');
+        foreach (['/', '/auteurs'] as $url) {
+            $this->get($url)->assertOk()->assertSee('naissance le 01/01</div>', false)->assertSee('un 1er janvier</div>', false)
+                ->assertViewHas('births', fn ($births) => array_column($births, 'name') === ['Néjanvier'])
+                ->assertViewHas('deaths', fn ($deaths) => array_column($deaths, 'name') === ['Mortjanvier']);
+        }
+    }
+
     public function test_blocks_with_content_are_displayed(): void
     {
         Publication::create([

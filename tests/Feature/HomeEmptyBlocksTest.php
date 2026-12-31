@@ -21,6 +21,17 @@ class HomeEmptyBlocksTest extends TestCase
             ->assertSee('xl:grid-cols-3', false)->assertDontSee('xl:grid-cols-4', false);
     }
 
+    public function test_birthday_blocks_show_the_day(): void
+    {
+        foreach (['2026-12-31' => ['31/12', '31 décembre'], '2027-01-01' => ['01/01', '1er janvier']] as $date => [$short, $long]) {
+            $this->travelTo($date . ' 12:00:00');
+            foreach (['/', '/auteurs'] as $url) {
+                $this->get($url)->assertOk()->assertSee(">Anniversaires de naissance le $short</div>", false)
+                    ->assertSee(">Auteurs décédés un $long</div>", false);
+            }
+        }
+    }
+
     public function test_blocks_with_content_are_displayed(): void
     {
         Publication::create([

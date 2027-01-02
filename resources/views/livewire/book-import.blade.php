@@ -142,6 +142,24 @@
                 </ul>
             @endif
 
+            @if ($s['episodes_attached'] ?? [])
+                <div class="font-semibold text-yellow-800 mt-2">Épisodes de feuilleton rattachés au texte complet ({{ count($s['episodes_attached']) }})</div>
+                <ul class="list-disc pl-6 text-sm">
+                    @foreach ($s['episodes_attached'] as $line)
+                        <li>{{ $line }}</li>
+                    @endforeach
+                </ul>
+            @endif
+
+            @if ($s['episodes_not_attached'] ?? [])
+                <div class="font-semibold text-yellow-800 mt-2">Épisodes de feuilleton à rattacher à la main, texte complet introuvable ou ambigu ({{ count($s['episodes_not_attached']) }})</div>
+                <ul class="list-disc pl-6 text-sm">
+                    @foreach ($s['episodes_not_attached'] as $line)
+                        <li>{{ $line }}</li>
+                    @endforeach
+                </ul>
+            @endif
+
             @if ($s['cycles_missing_parent'])
                 <div class="font-semibold text-yellow-800 mt-2">Cycles en base sans parent, alors que le fichier en indique un (non modifiés)</div>
                 <ul class="list-disc pl-6 text-sm">

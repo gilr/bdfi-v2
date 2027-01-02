@@ -109,6 +109,8 @@ class ImportBooks extends Command
         $this->renderList('Traducteurs sans fiche, gardés en texte (voir le rapport « Contrôle des traducteurs »)', array_keys($stats['unlinked_translators']));
         $this->renderList('1ère parution fr ramenée à la date de la publication', $stats['copyright_fr_updated']);
         $this->renderList('Publications rattachées aussi à une collection ancêtre', $stats['attached_to_ancestor_collections']);
+        $this->renderList('Épisodes de feuilleton rattachés au texte complet', $stats['episodes_attached']);
+        $this->renderList('Épisodes de feuilleton à rattacher à la main (texte complet introuvable ou ambigu)', $stats['episodes_not_attached']);
 
         return $stats['aborted'] ? self::FAILURE : self::SUCCESS;
     }

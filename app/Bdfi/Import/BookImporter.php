@@ -49,6 +49,10 @@ final class BookImporter
         'copyright_fr_updated' => [],
         // #id (titre) → collection ancêtre : rattachement implicite à une collection parente de la sous-collection importée
         'attached_to_ancestor_collections' => [],
+        // « titre épisode » → « titre complet » #id : épisode de feuilleton rattaché comme variante
+        'episodes_attached' => [],
+        // « titre épisode » : texte complet introuvable ou ambigu, à rattacher à la main
+        'episodes_not_attached' => [],
         // {id, title, slug} : publications créées (commitées), dans l'ordre du fichier
         'created' => []];
 
@@ -227,7 +231,11 @@ final class BookImporter
         $title = $this->lookup->findTitle($text, $authorIds);
 
         if (!$title) {
-            $title = Title::create($this->titleAttributes($text, $book));
+            $attrs = $this->titleAttributes($text, $book);
+            if ($this->bool($text['feuilleton'] ?? null) === true) {
+                $attrs = $this->attachToSerialParent($text, $attrs);
+            }
+            $title = Title::create($attrs);
             $title->authors()->attach($authorIds);                  // author_title
             AuthorCounters::refresh($authorIds);
             $this->noteUnlinkedTranslators($title);
@@ -236,6 +244,56 @@ final class BookImporter
         }
 
         return $title;
+    }
+
+    /**
+     * Épisode d'un feuilleton (marque ")" du COL, ex. "Premier contact avec l'univers - 35") : cherche le texte
+     * complet, même titre une fois le numéro d'épisode retiré et même type, sans parent (racine d'un ensemble de
+     * variantes). Un seul trouvé => rattaché comme variante "épisode" ; sinon laissé en "première publication"
+     * (signalé, à rattacher à la main - la mise à jour du texte complet lui-même reste manuelle).
+     */
+    private function attachToSerialParent(array $text, array $attrs): array
+    {
+        $titre = (string) $text['titre'];
+        $baseTitre = self::stripEpisodeNumber($titre);
+
+        if ($baseTitre === null) {
+            return $attrs;
+        }
+
+        $candidates = Title::where('name', BookLookup::norm($baseTitre))
+            ->where('type', $text['type_texte'] ?? null)
+            ->whereNull('parent_id')
+            ->get();
+
+        if ($candidates->count() !== 1) {
+            $this->stats['episodes_not_attached'][] = "« {$titre} » : " . ($candidates->isEmpty()
+                ? "texte complet « {$baseTitre} » introuvable"
+                : "{$candidates->count()} textes « {$baseTitre} » trouvés (ambigu)");
+
+            return $attrs;
+        }
+
+        $parent = $candidates->first();
+        $this->stats['episodes_attached'][] = "« {$titre} » → « {$parent->name} » #{$parent->id}";
+
+        return array_merge($attrs, [
+            'parent_id' => $parent->id,
+            'variant_type' => TitleVariantType::EPISODE->value,
+        ]);
+    }
+
+    /** "Titre - 35" => "Titre" (numéro d'épisode, convention COL : " - " suivi de chiffres) ; null sinon */
+    private static function stripEpisodeNumber(string $titre): ?string
+    {
+        $pos = mb_strrpos($titre, ' - ');
+        if ($pos === false) {
+            return null;
+        }
+
+        $suffix = trim(mb_substr($titre, $pos + 3));
+
+        return ctype_digit($suffix) ? trim(mb_substr($titre, 0, $pos)) : null;
     }
 
     /** Texte déjà référencé : si sa 1ère parution fr est postérieure à cette publication, elle est ramenée à sa date */

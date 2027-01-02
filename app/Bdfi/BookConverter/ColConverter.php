@@ -148,9 +148,10 @@ class ColConverter extends AbstractBookConverter
                 case ':':
                 case '»':
                 case '=':
-                case ')':                               // texte inclus (sommaire)
+                case ')':                               // texte inclus (sommaire) ; ")" = épisode d'un feuilleton
                     $ref = $this->parseReference($line);
                     $ref['niveau'] = ($first === '=') ? 2 : 1;
+                    $ref['feuilleton'] = ($first === ')');
                     $unit['inclus'][] = $ref;
                     $lastIncluded = true;
                     break;
@@ -548,7 +549,7 @@ class ColConverter extends AbstractBookConverter
         // Sommaire : le contenu principal (niveau 0), puis les textes inclus
         $sommaire = [$this->buildText($content, $authors, 0)];
         foreach ($raw['inclus'] as $included) {
-            $sommaire[] = $this->buildText($included, $this->toAuthors($included['auteurs']), $included['niveau']);
+            $sommaire[] = $this->buildText($included, $this->toAuthors($included['auteurs']), $included['niveau'], $included['feuilleton'] ?? false);
         }
 
         return [
@@ -625,7 +626,7 @@ class ColConverter extends AbstractBookConverter
      * Une section (regroupement intermédiaire, visible dans le sommaire complet mais pas dans les
      * bibliographies) se place un demi-niveau au-dessus des textes qu'elle regroupe : 0.5, ou 1.5 au niveau 2.
      */
-    private function buildText(array $ref, array $authors, int $level): array
+    private function buildText(array $ref, array $authors, int $level, bool $feuilleton = false): array
     {
         $type = $this->textType($ref['type'], $ref['stype'], $ref['hg']);
 
@@ -653,6 +654,8 @@ class ColConverter extends AbstractBookConverter
             'traducteurs' => $ref['traducteurs'],
             'niveau' => $level,
             'page' => $ref['page'],
+            // épisode d'un feuilleton (")") : à rattacher comme variante au texte complet (BookImporter)
+            'feuilleton' => $feuilleton ? 'oui' : 'non',
         ];
     }
 

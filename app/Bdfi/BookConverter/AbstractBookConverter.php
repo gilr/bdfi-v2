@@ -106,6 +106,7 @@ abstract class AbstractBookConverter implements BookFormatHandler
                 'serie' => null,
                 'num_serie' => null,
                 'type_texte' => null,
+                'feuilleton' => null,   // "oui" (COL : ")") : épisode à rattacher au texte complet, voir BookImporter
                 'traducteurs' => [
                 ],
             ]
